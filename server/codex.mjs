@@ -16,6 +16,7 @@ import { taskEventActivity } from './task-event-activity.mjs';
 
 const execFileAsync = promisify(execFile);
 const MAX_MESSAGE_BYTES = MULTIMODAL_REQUEST_LIMIT;
+const MODEL_PROVIDER_ID = 'secondu';
 const API_KEY_ENV = 'HITHER_PROVIDER_API_KEY';
 const clientInfo = { name: 'hither', title: `${brand.name}`, version: '0.1.0' };
 // Native capabilities disabled only for the bounded material-extraction turn.
@@ -252,8 +253,8 @@ export async function runCodex({ workspace, settings, apiKey, prompt='', images=
   const config = {
     ...(allowSubagents ? {} : {'features.multi_agent':false,'features.multi_agent_v2':false}),
     ...(extractOnly?Object.fromEntries(EXTRACTION_DISABLED_FEATURES.map(feature=>[`features.${feature}`,false])):{}),
-    model_provider: 'hither', model: settings.model.trim(),
-    'model_providers.hither': provider,
+    model_provider: MODEL_PROVIDER_ID, model: settings.model.trim(),
+    [`model_providers.${MODEL_PROVIDER_ID}`]: provider,
     approval_policy: policy.approvalPolicy, approvals_reviewer: policy.approvalsReviewer,
     // The legacy workspace-write policy allows reads across the whole host.
     // This named profile instead permits minimal OS reads and this directory only.
@@ -482,7 +483,7 @@ export async function runCodex({ workspace, settings, apiKey, prompt='', images=
       if(skills.some(skill=>!available.some(item=>item.name===skill.name&&item.path===skill.path&&item.enabled!==false)))throw runtimeError('执行器未确认加载所选技能，未启动模型。请检查技能格式与运行时版本。','CODEX_SKILLS_UNAVAILABLE');
       await emit({type:'capability.skills_loaded',label:'执行器已加载本轮专业技能',detail:JSON.stringify(skills.map(({name,path})=>({name,path})))});
     }
-    const threadParams = { cwd: workspace, model: settings.model.trim(), modelProvider: 'hither',
+    const threadParams = { cwd: workspace, model: settings.model.trim(), modelProvider: MODEL_PROVIDER_ID,
       approvalPolicy: policy.approvalPolicy, approvalsReviewer: policy.approvalsReviewer,
       ...(extractOnly?{environments:[],permissions:'hither'}:approvalMode === 'full' ? { sandbox: 'danger-full-access' } : {}),
       baseInstructions: HITHER_BASE_INSTRUCTIONS, developerInstructions: HITHER_DEVELOPER_INSTRUCTIONS };
