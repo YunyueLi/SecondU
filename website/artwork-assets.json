@@ -185,19 +185,6 @@
           "quality": 92
         }
       ]
-    },
-    {
-      "namespace": "website",
-      "source": "assets/privacy-boundaries.png",
-      "sourceSha256": "bc2930d43ebf041c91502209573836f4de91e5c7ff7b24a8ba0914fc0621752f",
-      "sizeReason": "The 410 by 250 CSS-pixel illustration box contains a 3:2 image at up to 375 by 250 pixels; 768 by 512 covers 2x display.",
-      "variants": [
-        {
-          "name": "default",
-          "size": 768,
-          "quality": 92
-        }
-      ]
     }
   ]
 }

@@ -8,10 +8,24 @@ export function useDesktopFrame() {
   useEffect(() => {
     const state = bridge?.windowState;
     if (!native || !state) return;
-    let active = true, received = false;
-    const stop = state.onChange(next => { received = true; if (active) setFullscreen(next.fullscreen); });
-    void state.get().then(next => { if (active && !received) setFullscreen(next.fullscreen); }).catch(() => {});
-    return () => { active = false; stop(); };
+    let active = true,
+      received = false;
+    const stop = state.onChange(next => {
+      received = true;
+      if (active) setFullscreen(next.fullscreen);
+    });
+    void state
+      .get()
+      .then(next => {
+        if (active && !received) setFullscreen(next.fullscreen);
+      })
+      .catch(err => {
+        console.warn('Could not read initial desktop window state:', err);
+      });
+    return () => {
+      active = false;
+      stop();
+    };
   }, [native, bridge]);
   return { native, fullscreen };
 }

@@ -38,7 +38,7 @@ await copyShareCard({ root, output });
 // local screenshots and personal API responses can never enter this asset list.
 const assets = [
   ...['secondu-mark.svg', 'secondu-wordmark.svg', 'secondu-favicon.svg'].map(file => [`brand/${file}`, `assets/${file}`]),
-  ...['pencil-garden.png', 'tidal-pencil.png', 'moon-voyage.png', 'background-presets.prompts.json', 'dating-first-meeting-v1.png', 'dating-first-meeting-v1.prompt.json'].map(file => [`art/${file}`, `assets/${file}`]),
+  ...['pencil-garden.png', 'tidal-pencil.png', 'moon-voyage.png', 'background-presets.prompts.json'].map(file => [`art/${file}`, `assets/${file}`]),
   ...['pencil', 'tidal', 'night', 'plain'].flatMap(theme => [`art/themes/${theme}-atlas-v1.png`, `art/themes/${theme}-atlas-v1.prompt.json`].map(file => [file, file])),
   ['art/twin-badge-v1.png', 'art/twin-badge-v1.png'],
   ['art/twin-badge-v1.prompt.json', 'art/twin-badge-v1.prompt.json'],
@@ -103,7 +103,33 @@ for (const name of built) if (name.endsWith('.css')) {
   await writeFile(file, artwork.rewriteCss(css).replaceAll('https://cdn.openai.com/common/fonts/katex/', `${base}fonts/`).replace(/url\((['"]?)\/art\//g, `url($1${base}art/`));
 }
 await writeFile(path.join(output, '.nojekyll'), '');
-await writeFile(path.join(output, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${config.url}sitemap.xml\n`);
+const robotsTxt = [
+  '# Disallow Anthropic and Claude crawlers from indexing, scraping, or training.',
+  'User-agent: ClaudeBot',
+  'Disallow: /',
+  '',
+  'User-agent: Claude-Web',
+  'Disallow: /',
+  '',
+  'User-agent: Claude-User',
+  'Disallow: /',
+  '',
+  'User-agent: Claude-SearchBot',
+  'Disallow: /',
+  '',
+  'User-agent: anthropic-ai',
+  'Disallow: /',
+  '',
+  'User-agent: Anthropic-AI',
+  'Disallow: /',
+  '',
+  'User-agent: *',
+  'Allow: /',
+  `Sitemap: ${config.url}sitemap.xml`,
+  '',
+].join('\n');
+await writeFile(path.join(output, 'robots.txt'), robotsTxt);
+await cp(path.join(root, 'public/llms.txt'), path.join(output, 'llms.txt'));
 await writeFile(path.join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${config.url}</loc></url><url><loc>${config.url}en.html</loc></url><url><loc>${config.url}benchmark/</loc></url></urlset>\n`);
 await verifyWebsiteArtwork({ output, base, records: artwork.records });
 const files = await readdir(output, { recursive: true, withFileTypes: true });

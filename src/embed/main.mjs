@@ -11,7 +11,11 @@ if (!entry.searchParams.has('space')) {
 }
 const dispose = installScrollBridge(window);
 const disposePresentation = installPresentation(window);
-if (import.meta.hot) import.meta.hot.dispose(() => { dispose(); disposePresentation(); });
+if (import.meta.hot)
+  import.meta.hot.dispose(() => {
+    dispose();
+    disposePresentation();
+  });
 
 if (entry.searchParams.get('surface') === 'mobile') {
   await import('../mobile/main.tsx');

@@ -19,11 +19,18 @@ export function financeHref(section) {
 }
 
 export function financeFeatureDismissed(storage, key) {
-  try { return storage.getItem(key) === 'true'; }
-  catch { return false; }
+  try {
+    return storage.getItem(key) === 'true';
+  } catch {
+    return false;
+  }
 }
 
 export function dismissFinanceFeature(storage, key) {
-  try { storage.setItem(key, 'true'); return true; }
-  catch { return false; }
+  try {
+    storage.setItem(key, 'true');
+    return true;
+  } catch {
+    return false;
+  }
 }

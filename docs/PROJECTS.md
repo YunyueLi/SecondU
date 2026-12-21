@@ -35,10 +35,8 @@ Editing an artifact fails with 409 if the project file has changed outside Secon
 
 桌面桥仅接受当前 SecondU 主 frame 的请求，同一时间只打开一个原生选择窗口。用户完成选择后再次验证请求页面；期间发生页面重载、导航或窗口关闭时不返回旧页面的选择结果。`tests/directory-picker.test.mjs` 同时覆盖桌面桥和浏览器端点的选择、取消、重复调用及失败恢复。
 
-端点复用 localhost、来源与 JSON 防护，拒绝额外命令或路径参数；一台服务同时只允许一个选择窗口，选择超时为两分钟。macOS 使用固定 AppleScript 的 `choose folder`，Windows 使用固定 PowerShell `FolderBrowserDialog`，Linux 使用已安装的 Zenity；缺少桌面环境或选择器时显示错误并提供手填路径。所有平台均不拼接用户字符串到命令中；不会把取消误报为路径。Windows/Linux 目前只有调用夹具验证，没有该系统实机验收。
+端点复用 localhost、来源与 JSON 防护，拒绝额外命令或路径参数；一台服务同时只允许一个选择窗口，选择超时为两分钟。macOS 使用固定 AppleScript 的 `choose folder`，Windows 使用固定 PowerShell `FolderBrowserDialog`，Linux 使用已安装的 Zenity；缺少桌面环境或选择器时显示错误并提供手填路径。所有平台均不拼接用户字符串到命令中，且严格区分用户取消与有效路径。Windows 与 Linux 路径目前通过调用夹具验证，macOS 路径已在本地 Electron 桌面环境验证。
 
-2026-09-29 在当前源码构建的开发版 Electron 中完成 macOS 实机验收：点击“添加”打开系统目录窗口，选择专用空目录后返回绝对路径并自动填入项目名；再次打开选择器并取消，原选择与名称保持不变。最终取消创建，没有新增项目或读取目录文件。此证据覆盖当前开发构建，不等同于重新打包或已安装应用更新。
-
-远程项目仍仅保存链接并显示 Dev，未连接远程执行器。没有加入项目专属记忆开关。
+远程项目当前仅保存仓库链接并标记为 Dev，尚未接入远程执行器，也不包含项目级独立记忆开关。
 
 官方依据：[Apple 目录选择](https://developer.apple.com/library/archive/documentation/LanguagesUtilities/Conceptual/MacAutomationScriptingGuide/PromptforaFileorFolder.html)、[Microsoft FolderBrowserDialog](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.folderbrowserdialog)。

@@ -55,7 +55,9 @@ export function normalizeCatalogueQuery(query) {
 export function catalogueMatches(spec, query) {
   const terms = normalizeCatalogueQuery(query).split(' ').filter(Boolean);
   if (!terms.length) return true;
-  const text = normalizeCatalogueQuery([...spec, groupAliases[spec[1]] || '', specAliases[spec[0]] || ''].join(' '));
+  const text = normalizeCatalogueQuery(
+    [...spec, groupAliases[spec[1]] || '', specAliases[spec[0]] || ''].join(' '),
+  );
   return terms.every(term => text.includes(term));
 }
 
@@ -65,7 +67,9 @@ export function catalogueGroupFromHash(hash, groups) {
   try {
     const id = decodeURIComponent(match[1]);
     return groups.find(group => group === id);
-  } catch { return undefined; }
+  } catch {
+    return undefined;
+  }
 }
 
 /** Headings arrive in document order; the last one above the reading line owns it. */

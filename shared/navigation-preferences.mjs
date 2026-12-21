@@ -1,8 +1,16 @@
 export const OPTIONAL_WORKSPACE_IDS = Object.freeze(['agents', 'artifacts', 'finance']);
-export const defaultNavigationPreferences = Object.freeze({ pinned: Object.freeze([]), financeExpanded: false, agentsExpanded: true });
+export const defaultNavigationPreferences = Object.freeze({
+  pinned: Object.freeze([]),
+  financeExpanded: false,
+  agentsExpanded: true,
+});
 
 export function normalizeNavigationPreferences(value) {
-  return { ...defaultNavigationPreferences, ...value, agentsExpanded: value?.agentsExpanded ?? true };
+  return {
+    ...defaultNavigationPreferences,
+    ...value,
+    agentsExpanded: value?.agentsExpanded ?? true,
+  };
 }
 
 export function normalizePinnedModules(value) {

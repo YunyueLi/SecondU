@@ -7,7 +7,10 @@ export function createHash(algorithm) {
   if (algorithm !== 'sha256') throw new Error('Unsupported browser hash');
   const hash = sha256.create();
   return {
-    update(value) { hash.update(typeof value === 'string' ? utf8ToBytes(value) : value); return this; },
+    update(value) {
+      hash.update(typeof value === 'string' ? utf8ToBytes(value) : value);
+      return this;
+    },
     digest(encoding) {
       if (encoding !== 'hex') throw new Error('Unsupported browser hash encoding');
       return bytesToHex(hash.digest());

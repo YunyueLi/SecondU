@@ -2,7 +2,7 @@
   "name": "secondu-team-product-delivery",
   "version": "1.0.0",
   "description": "Turn evidence into product decisions, engineering checks and a reviewable delivery plan.",
-  "license": "MIT",
+  "license": "LicenseRef-MIT-No-Anthropic",
   "author": {
     "name": "SecondU contributors"
   },

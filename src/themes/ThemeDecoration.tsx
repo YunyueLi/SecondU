@@ -1,8 +1,18 @@
 import type { CSSProperties } from 'react';
 import './theme-decoration.css';
 
-export const decorationKinds = ['profile', 'now', 'conversations', 'timeline', 'relationships', 'sources', 'agents', 'library', 'automations'] as const;
-export type ThemeDecorationKind = typeof decorationKinds[number];
+export const decorationKinds = [
+  'profile',
+  'now',
+  'conversations',
+  'timeline',
+  'relationships',
+  'sources',
+  'agents',
+  'library',
+  'automations',
+] as const;
+export type ThemeDecorationKind = (typeof decorationKinds)[number];
 
 const legacyDecorations: Record<string, ThemeDecorationKind> = {
   '/art/page-timeline-v1.png': 'timeline',
@@ -23,8 +33,24 @@ export function decorationForIllustration(illustration?: string) {
 }
 
 /** One cached atlas per atmosphere. CSS selects the image and preserves its generated alpha. */
-export function ThemeDecoration({ kind, className = '' }: { kind: ThemeDecorationKind; className?: string }) {
+export function ThemeDecoration({
+  kind,
+  className = '',
+}: {
+  kind: ThemeDecorationKind;
+  className?: string;
+}) {
   const index = decorationKinds.indexOf(kind);
-  const style = { '--decoration-x': `${(index % 3) * 50}%`, '--decoration-y': `${Math.floor(index / 3) * 50}%` } as CSSProperties;
-  return <span className={`theme-decoration ${className}`} data-decoration={kind} style={style} aria-hidden="true" />;
+  const style = {
+    '--decoration-x': `${(index % 3) * 50}%`,
+    '--decoration-y': `${Math.floor(index / 3) * 50}%`,
+  } as CSSProperties;
+  return (
+    <span
+      className={`theme-decoration ${className}`}
+      data-decoration={kind}
+      style={style}
+      aria-hidden="true"
+    />
+  );
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { createPdfFixture, pdfFixture } from '../src/dev/pdfFixture.mjs';
+import { createPdfFixture, pdfFixture } from './fixtures/pdfFixture.mjs';
 import { artifactContentSize, embeddedFile } from '../src/artifacts/format.mjs';
 
 const assets = fileURLToPath(new URL('../node_modules/pdfjs-dist/', import.meta.url));

@@ -6,7 +6,7 @@ SecondU 从 v0.1.5 起提供 macOS 应用内更新。本页说明更新入口、
 
 更新引擎直接使用 [Sparkle 2.9.6 官方分发](https://github.com/sparkle-project/Sparkle/releases/tag/2.9.6)。SecondU 的 Objective-C++ / N-API 适配只转接标准更新窗口、可公开读取的状态和重启握手；下载、验签、解压、替换和重启由 Sparkle 处理。适配源码位于 `desktop/native/`，主进程白名单位于 `desktop/updater.cjs`。没有自行复制替换正在运行的 `.app`，也不要求用户关闭系统安全检查。
 
-正式更新源固定为 `https://github.com/YunyueLi/SecondU/releases/latest/download/appcast.xml`。`desktop/native/updater-config.json` 保存此地址及 Ed25519 公钥，打包时写入 `SUFeedURL` / `SUPublicEDKey`。下载和安装始终由用户操作。Sparkle 自带的自动弹窗调度、自动下载和静默安装保持关闭；主进程负责版本信息检查：启动约 10 秒后、此后每 6 小时，仅在空闲且没有进行中的更新会话时调用公开 `checkForUpdateInformation`，发现版本后显示应用入口，不自动弹窗或下载。该 API 尊重用户跳过的版本，主进程不得重置跳过记录。开启 `SUVerifyUpdateBeforeExtraction`，关闭系统画像上报与更新说明中的 JavaScript。当前应用未启用 `SURequireSignedFeed`：HTTPS 保护传输，封包的 Ed25519 签名验证更新代码；不可把这写成整个 feed 已有密码学签名。完整后台检查周期及跳过保留仍需独立的原生端到端测试。
+正式更新源固定为 `https://github.com/YunyueLi/SecondU/releases/latest/download/appcast.xml`。`desktop/native/updater-config.json` 保存此地址及 Ed25519 公钥，打包时写入 `SUFeedURL` / `SUPublicEDKey`。下载和安装始终由用户操作。Sparkle 自带的自动弹窗调度、自动下载和静默安装保持关闭；主进程负责版本信息检查：启动约 10 秒后、此后每 6 小时，仅在空闲且没有进行中的更新会话时调用公开 `checkForUpdateInformation`，发现版本后显示应用入口，不自动弹窗或下载。该 API 尊重用户跳过的版本，主进程不得重置跳过记录。开启 `SUVerifyUpdateBeforeExtraction`，关闭系统画像上报与更新说明中的 JavaScript。当前应用未启用 `SURequireSignedFeed`，由 HTTPS 保护 feed 传输，并由封包的 Ed25519 签名验证更新代码本身。完整后台检查周期及跳过保留仍需独立的原生端到端测试。
 
 更新包由官方 `sign_update` 使用受系统保护的签名凭据签署，应用只包含公开验证密钥。私钥不得进入仓库、环境变量、更新源、日志或前端。首次安装包来源、Developer ID / notarization 与后续更新包验签是不同环节；当前发行包使用 ad-hoc 签名，未经 Apple 公证。v0.1.4 及更早版本没有更新入口，需要先手动安装支持更新的版本。
 
@@ -37,7 +37,7 @@ SecondU 从 v0.1.5 起提供 macOS 应用内更新。本页说明更新入口、
 
 ## 构建与封包顺序
 
-1. 完成本轮源码、类型、构建与对应界面检查；将 release version 固定到根包、原生 bundle 和 runtime 的一致值。
+1. 完成源码、类型、构建与对应界面检查；将 release version 固定到根包、原生 bundle 和 runtime 的一致值。
 2. `desktop/build-updater.mjs` 根据 `desktop/native/vendor-lock.json` 下载并校验固定版本归档，重新解出 Sparkle 和 Node headers，编译本机 N-API 适配。构建依赖 macOS、Xcode Command Line Tools 和 SDK。
 3. 保留 Sparkle 原始 framework 字节、权限与符号链接，嵌入 `Contents/Frameworks/Sparkle.framework`；写入已编译的适配、资源、许可证和最终 Info.plist。
 4. 由内向外签署自有适配与 Electron 代码，再签外层应用；保留官方 Sparkle helpers 的签名和 entitlement，不递归覆盖它们。用严格验证与 framework 清单核对复制、签名前后的完整性。
@@ -55,15 +55,15 @@ node scripts/generate-appcast.mjs \
 
 以上为参数格式示例。实际执行前使用最终版本、发布说明与日期，输出目录必须已存在且目标 `appcast.xml` 不存在。可用 `--account` 选择签名凭据，对应公钥必须匹配应用。脚本拒绝自定义下载域名、私钥文件或私钥参数、版本与文件名不一致、非法说明文本、变化的 ZIP 和覆写已生成 feed。先核验固定官方归档及其 `sign_update` 字节，原生工具只输出签名；脚本再对嵌入公钥验签，记录 ZIP 大小／SHA-256，写入固定 GitHub asset URL、版本和 arm64 要求。最低系统版本复用构建脚本的 `minimumMacOSVersion`，目前生成 13.0.0。说明使用 Sparkle 2.9 支持的内嵌 Markdown，XML 转义后写入。生成器属于源码发布工具，不随应用承担周期检查或下载任务。
 
-正式发布应先在同一受审 Release 中准备最终 ZIP、`SHA256SUMS` 和 `appcast.xml`，再核验实际公开下载的字节、签名与版本。更新 feed 的 latest 地址只指向已发布且被标为 latest 的 Release；公开前的 404 或当前 feed 尚未包含候选版本不代表新实现已经升级成功。公开资产不得包含私钥、个人数据、内部日志或测试更新源。
+正式发布应先在同一受审 Release 中准备最终 ZIP、`SHA256SUMS` 和 `appcast.xml`，再核验实际公开下载的字节、签名与版本。更新 feed 的 latest 地址只指向已发布且被标为 latest 的 Release，需待 Release 公开后验证实际升级链路。公开资产不得包含私钥、个人数据、内部日志或测试更新源。
 
 ## 测试范围
 
 退出相关测试覆盖慢请求、各空间活动任务、等待审批、不确定的远端执行、委派调用、调度暂停与恢复、取消、超时，以及失败后保持冻结。真实子进程检查分别确认准备退出时保持运行、提交退出后结束进程。
 
-appcast 测试覆盖固定下载地址、摘要与长度、XML 转义、非法参数、签名期间文件变化和禁止覆盖。模拟签名测试不能替代正式更新包的签名验证。Sparkle 许可证见 [Sparkle-2.9.6.txt](licenses/Sparkle-2.9.6.txt)。
+appcast 测试覆盖固定下载地址、摘要与长度、XML 转义、非法参数、签名期间文件变化和禁止覆盖；正式发布前仍需对实际更新包执行真实签名验证。Sparkle 许可证见 [Sparkle-2.9.6.txt](licenses/Sparkle-2.9.6.txt)。
 
-v0.1.5 的隔离原生测试覆盖以下场景。测试的两个应用都包含更新器，不代表历史发布的 v0.1.4 支持应用内更新。
+v0.1.5 的隔离原生测试在两个均包含更新器的应用版本间验证了以下场景（v0.1.4 及更早版本需手动升级至支持应用内更新的版本）：
 
 | 场景 | 已验证行为 |
 | --- | --- |

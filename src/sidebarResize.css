@@ -1,4 +1,6 @@
-.app-shell:has(> .sidebar-resize-handle) { position: relative; }
+.app-shell:has(> .sidebar-resize-handle) {
+  position: relative;
+}
 .sidebar-resize-handle {
   position: absolute;
   inset-block: 0;
@@ -19,11 +21,24 @@
   background: var(--color-text-secondary);
   opacity: 0;
 }
-.sidebar-resize-handle:hover::after { opacity: .3; }
-.sidebar-resize-handle:focus-visible::after,
-.sidebar-resize-handle[data-resizing='true']::after { opacity: .65; }
-.app-shell:has(> .sidebar-resize-handle[data-resizing='true']) * { cursor: col-resize !important; user-select: none !important; }
-@media (min-width: 801px) {
-  .app-shell:has(> .sidebar-resize-handle[data-resizing='true']) > .app-sidebar { transition: none; }
+.sidebar-resize-handle:hover::after {
+  opacity: 0.3;
 }
-@media (max-width: 800px), print { .sidebar-resize-handle { display: none; } }
+.sidebar-resize-handle:focus-visible::after,
+.sidebar-resize-handle[data-resizing='true']::after {
+  opacity: 0.65;
+}
+.app-shell:has(> .sidebar-resize-handle[data-resizing='true']) * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+@media (min-width: 801px) {
+  .app-shell:has(> .sidebar-resize-handle[data-resizing='true']) > .app-sidebar {
+    transition: none;
+  }
+}
+@media (max-width: 800px), print {
+  .sidebar-resize-handle {
+    display: none;
+  }
+}

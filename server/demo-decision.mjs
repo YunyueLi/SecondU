@@ -9,16 +9,41 @@ const stories = {
     title: '讨论下一阶段的职业方向',
     contextFactIds: ['fact-identity', 'fact-clear', 'fact-time', 'fact-small'],
     name: '职业方向讨论提纲.md',
-    notice: '这段对话与提纲为万叶的虚构示例，预先编写，未调用模型；讨论中的意向未写入个人事实，也未执行求职或对外联系。',
+    notice:
+      '这段对话与提纲为万叶的虚构示例，预先编写，未调用模型；讨论中的意向未写入个人事实，也未执行求职或对外联系。',
     messages: [
-      ['user', '最近做工作台内测，我发现自己最有兴趣的是把用户反馈变成能验证的问题。接下来两年，我应该继续做产品工程师，还是往产品研究的方向走？先陪我想清楚，不急着给职业标签。'],
-      ['assistant', '可以先看你希望保留哪类工作。你有软件工程背景，也在参与工作台内测试用；把问题做成原型、再看真实使用结果，是现在已有的连接点。\n\n这支持“值得继续探索”，还不足以判断你更适合哪条职业路径。你更想减少纯交付，还是增加从访谈到验证的完整责任？'],
-      ['user', '我想增加完整责任，还想保持动手能力。也不想靠晚上和假期再堆一份工作。现在没有决定离职，国庆回家和休息的安排照常。'],
-      ['assistant', '那可以先在现岗位内比较两种工作方式：一条偏产品工程，自己把问题做到原型和验收；一条偏产品研究，更深入地做访谈、问题归纳和后续验证。\n\n你的工作日上午九点到十一点尽量不排会，节假日也不默认加班。试验应替换一部分现有工作，先确认负责人同意和可用时间。模型调用的项目预算不能当作你个人转职的经济缓冲。'],
-      ['user', '如果只试四周，怎么知道自己是喜欢这个过程，还是只是喜欢这次题目？我也担心一直做小实验，最后没有积累。'],
-      ['assistant', '四周可以先观察，不能据此给职业下定论。用一个已有的内测问题走完“访谈—原型—验证”，再向一位实际做产品研究的同事了解普通一周的工作。\n\n每周只记三件事：哪段工作愿意反复做；哪段工作消耗明显；最终留下了什么可复用材料。把第二周和第四周放在一起比较，区分短期新鲜感与持续兴趣。评估仍缺岗位空间、收入底线和转职成本，这些先留待确认。'],
-      ['user', '好，先把这些留成讨论提纲。我倾向于从当前岗位试起，但这不是最终决定，也不要替我约人或投简历。'],
-      ['assistant', '提纲已留在右侧，可以继续编辑。当前讨论方向是：保留动手能力，在现岗位内试一次更完整的研究与验证过程。\n\n- 先确认四周内能替换的工作范围与负责人支持。\n- 保留深度工作、回家和休息的时间。\n- 四周后再看兴趣、成果与代价，不把试验计划记成职业决定。\n\n这份会话和提纲是预先编写的示例，未调用模型；没有约人、投递或更新个人事实。'],
+      [
+        'user',
+        '最近做工作台内测，我发现自己最有兴趣的是把用户反馈变成能验证的问题。接下来两年，我应该继续做产品工程师，还是往产品研究的方向走？先陪我想清楚，不急着给职业标签。',
+      ],
+      [
+        'assistant',
+        '可以先看你希望保留哪类工作。你有软件工程背景，也在参与工作台内测试用；把问题做成原型、再看真实使用结果，是现在已有的连接点。\n\n这支持“值得继续探索”，还不足以判断你更适合哪条职业路径。你更想减少纯交付，还是增加从访谈到验证的完整责任？',
+      ],
+      [
+        'user',
+        '我想增加完整责任，还想保持动手能力。也不想靠晚上和假期再堆一份工作。现在没有决定离职，国庆回家和休息的安排照常。',
+      ],
+      [
+        'assistant',
+        '那可以先在现岗位内比较两种工作方式：一条偏产品工程，自己把问题做到原型和验收；一条偏产品研究，更深入地做访谈、问题归纳和后续验证。\n\n你的工作日上午九点到十一点尽量不排会，节假日也不默认加班。试验应替换一部分现有工作，先确认负责人同意和可用时间。模型调用的项目预算不能当作你个人转职的经济缓冲。',
+      ],
+      [
+        'user',
+        '如果只试四周，怎么知道自己是喜欢这个过程，还是只是喜欢这次题目？我也担心一直做小实验，最后没有积累。',
+      ],
+      [
+        'assistant',
+        '四周可以先观察，不能据此给职业下定论。用一个已有的内测问题走完“访谈—原型—验证”，再向一位实际做产品研究的同事了解普通一周的工作。\n\n每周只记三件事：哪段工作愿意反复做；哪段工作消耗明显；最终留下了什么可复用材料。把第二周和第四周放在一起比较，区分短期新鲜感与持续兴趣。评估仍缺岗位空间、收入底线和转职成本，这些先留待确认。',
+      ],
+      [
+        'user',
+        '好，先把这些留成讨论提纲。我倾向于从当前岗位试起，但这不是最终决定，也不要替我约人或投简历。',
+      ],
+      [
+        'assistant',
+        '提纲已留在右侧，可以继续编辑。当前讨论方向是：保留动手能力，在现岗位内试一次更完整的研究与验证过程。\n\n- 先确认四周内能替换的工作范围与负责人支持。\n- 保留深度工作、回家和休息的时间。\n- 四周后再看兴趣、成果与代价，不把试验计划记成职业决定。\n\n这份会话和提纲是预先编写的示例，未调用模型；没有约人、投递或更新个人事实。',
+      ],
     ],
     content: `# 职业方向讨论提纲
 
@@ -68,18 +93,48 @@ const stories = {
   },
   en: {
     title: 'Discussing the next chapter of my career',
-    contextFactIds: ['demo-us-fact-identity', 'demo-us-fact-short-notes', 'demo-us-fact-music', 'demo-us-fact-sends'],
+    contextFactIds: [
+      'demo-us-fact-identity',
+      'demo-us-fact-short-notes',
+      'demo-us-fact-music',
+      'demo-us-fact-sends',
+    ],
     name: 'career-direction-discussion.md',
-    notice: 'This conversation and outline are authored fictional examples for Caspian. No model was called, no career decision became a profile fact, and no outreach or application was sent.',
+    notice:
+      'This conversation and outline are authored fictional examples for Caspian. No model was called, no career decision became a profile fact, and no outreach or application was sent.',
     messages: [
-      ['user', 'The front-desk work has made me think about my next few years. I enjoy going into a recreation center, understanding the problem, and making something staff can use. Should I stay a hands-on designer or try to lead a broader service-design effort? Help me think before we pick a title.'],
-      ['assistant', 'There is a useful thread in your existing background: studio design in Chicago, then work on recreation-center software at Cedar Loop. You now have a concrete setting in which to connect field observations with product decisions.\n\nThat gives us something to explore, not proof of a best career path. Do you want more responsibility for the whole problem, or less time doing detailed design?'],
-      ['user', 'More responsibility, but I still want to make things. I am not planning to quit. I also do not want a second job in my evenings. Wednesday rehearsal and the repair café are part of the life I want to keep.'],
-      ['assistant', 'Then an internal experiment seems worth discussing first. One path is deeper hands-on ownership, from field observation through a shipped change. Another is coordinating a service problem across staff, design and engineering, with less direct design time.\n\nNeither needs to start as a promotion or a job search. The experiment should replace some current work, with your manager’s agreement. Keep Wednesday 6:30–8:30 clear; the repair-café budget and family-travel budget do not tell us what career risk you can afford.'],
-      ['user', 'What could I learn in a month? I am worried that I just like this particular project. I do not want to mistake a good week for a new direction.'],
-      ['assistant', 'Use the month to gather observations, not settle the decision. Follow one existing front-desk problem from field notes through a small design and a staff review. Separately, ask a service-design lead what an ordinary week involves; draft the questions before contacting anyone.\n\nEach week, note what you would willingly repeat, what drained you, and what you produced that others could reuse. Compare weeks two and four. We would still need to discuss role scope, income needs and the practical cost of a transition before considering a larger move.'],
-      ['user', 'Save that as a discussion outline. I lean toward trying it inside my current role, but that is not a final decision. Do not arrange any conversations or send an application for me.'],
-      ['assistant', 'The outline is available on the right for editing. The working direction is to keep making things while trying broader responsibility within your current role.\n\n- Confirm a four-week scope that replaces existing work.\n- Keep rehearsal, volunteering and rest in the plan.\n- Review interest, useful output and costs before choosing another step.\n\nThis is an authored example, not a model run. No outreach, application or profile-fact update has taken place.'],
+      [
+        'user',
+        'The front-desk work has made me think about my next few years. I enjoy going into a recreation center, understanding the problem, and making something staff can use. Should I stay a hands-on designer or try to lead a broader service-design effort? Help me think before we pick a title.',
+      ],
+      [
+        'assistant',
+        'There is a useful thread in your existing background: studio design in Chicago, then work on recreation-center software at Cedar Loop. You now have a concrete setting in which to connect field observations with product decisions.\n\nThat gives us something to explore, not proof of a best career path. Do you want more responsibility for the whole problem, or less time doing detailed design?',
+      ],
+      [
+        'user',
+        'More responsibility, but I still want to make things. I am not planning to quit. I also do not want a second job in my evenings. Wednesday rehearsal and the repair café are part of the life I want to keep.',
+      ],
+      [
+        'assistant',
+        'Then an internal experiment seems worth discussing first. One path is deeper hands-on ownership, from field observation through a shipped change. Another is coordinating a service problem across staff, design and engineering, with less direct design time.\n\nNeither needs to start as a promotion or a job search. The experiment should replace some current work, with your manager’s agreement. Keep Wednesday 6:30–8:30 clear; the repair-café budget and family-travel budget do not tell us what career risk you can afford.',
+      ],
+      [
+        'user',
+        'What could I learn in a month? I am worried that I just like this particular project. I do not want to mistake a good week for a new direction.',
+      ],
+      [
+        'assistant',
+        'Use the month to gather observations, not settle the decision. Follow one existing front-desk problem from field notes through a small design and a staff review. Separately, ask a service-design lead what an ordinary week involves; draft the questions before contacting anyone.\n\nEach week, note what you would willingly repeat, what drained you, and what you produced that others could reuse. Compare weeks two and four. We would still need to discuss role scope, income needs and the practical cost of a transition before considering a larger move.',
+      ],
+      [
+        'user',
+        'Save that as a discussion outline. I lean toward trying it inside my current role, but that is not a final decision. Do not arrange any conversations or send an application for me.',
+      ],
+      [
+        'assistant',
+        'The outline is available on the right for editing. The working direction is to keep making things while trying broader responsibility within your current role.\n\n- Confirm a four-week scope that replaces existing work.\n- Keep rehearsal, volunteering and rest in the plan.\n- Review interest, useful output and costs before choosing another step.\n\nThis is an authored example, not a model run. No outreach, application or profile-fact update has taken place.',
+      ],
     ],
     content: `# Career direction: a discussion outline
 
@@ -133,16 +188,56 @@ Role scope, manager support, income needs, savings and transition costs need Cas
 export function createDecisionExample(language) {
   const story = stories[language];
   if (!story) throw new Error('Unknown decision-example locale.');
-  const taskId = decisionExampleTaskId(language), artifactId = `demo-decision-artifact-${language}`;
+  const taskId = decisionExampleTaskId(language),
+    artifactId = `demo-decision-artifact-${language}`;
   const at = minute => new Date(Date.UTC(2026, 8, 30, 7, minute)).toISOString();
-  const messages = story.messages.map(([role, content], i) => ({ id: `${taskId}-m${i}`, role, content, createdAt: at(i + 1) }));
+  const messages = story.messages.map(([role, content], i) => ({
+    id: `${taskId}-m${i}`,
+    role,
+    content,
+    createdAt: at(i + 1),
+  }));
   const updatedAt = at(messages.length + 1);
   return {
-    task: { id: taskId, title: story.title, prompt: messages[0].content, agentIds: [], contextFactIds: story.contextFactIds,
-      digitalTwinEnabled: true, connectorIds: [], mode: 'demo', status: 'completed', interaction: 'task', createdAt: at(0), updatedAt,
-      messages, events: [{ id: `${taskId}-record`, type: 'showcase.recorded', label: language === 'zh' ? '预先编写的示例' : 'Authored example', detail: story.notice, createdAt: updatedAt }], artifactIds: [artifactId], approvals: [] },
-    artifact: { id: artifactId, taskId, name: story.name, type: 'markdown', classification: 'artifact', origin: { kind: 'demo' },
-      reviewStatus: 'ready', content: story.content, version: 1, versions: [{ version: 1, content: story.content, createdAt: updatedAt, author: 'SecondU' }], updatedAt },
+    task: {
+      id: taskId,
+      title: story.title,
+      prompt: messages[0].content,
+      agentIds: [],
+      contextFactIds: story.contextFactIds,
+      digitalTwinEnabled: true,
+      connectorIds: [],
+      mode: 'demo',
+      status: 'completed',
+      interaction: 'task',
+      createdAt: at(0),
+      updatedAt,
+      messages,
+      events: [
+        {
+          id: `${taskId}-record`,
+          type: 'showcase.recorded',
+          label: language === 'zh' ? '预先编写的示例' : 'Authored example',
+          detail: story.notice,
+          createdAt: updatedAt,
+        },
+      ],
+      artifactIds: [artifactId],
+      approvals: [],
+    },
+    artifact: {
+      id: artifactId,
+      taskId,
+      name: story.name,
+      type: 'markdown',
+      classification: 'artifact',
+      origin: { kind: 'demo' },
+      reviewStatus: 'ready',
+      content: story.content,
+      version: 1,
+      versions: [{ version: 1, content: story.content, createdAt: updatedAt, author: 'SecondU' }],
+      updatedAt,
+    },
   };
 }
 
@@ -155,19 +250,42 @@ export function ensureDecisionExample(store) {
   const baseline = language === 'en' ? createUSSeed() : createSeed();
   return store.transaction(() => {
     if (store.get('meta', DECISION_EXAMPLE_MARKER)) return;
-    const records = [['tasks', bundle.task], ['artifacts', bundle.artifact]];
-    const collisions = records.filter(([collection, record]) => store.get(collection, record.id)).map(([collection, record]) => `${collection}/${record.id}`);
+    const records = [
+      ['tasks', bundle.task],
+      ['artifacts', bundle.artifact],
+    ];
+    const collisions = records
+      .filter(([collection, record]) => store.get(collection, record.id))
+      .map(([collection, record]) => `${collection}/${record.id}`);
     const missingFacts = bundle.task.contextFactIds.filter(id => !store.get('facts', id));
     const changedFacts = bundle.task.contextFactIds.filter(id => {
-      const current = store.get('facts', id), expected = baseline.facts.find(fact => fact.id === id);
-      return current && (!expected || current.statement !== expected.statement || current.status !== expected.status);
+      const current = store.get('facts', id),
+        expected = baseline.facts.find(fact => fact.id === id);
+      return (
+        current &&
+        (!expected ||
+          current.statement !== expected.statement ||
+          current.status !== expected.status)
+      );
     });
     const profileChanged = profile.name !== baseline.profile.name;
-    const report = { installedAt: new Date().toISOString(), language, installed: [], preserved: collisions, missingFacts, changedFacts, profileChanged };
+    const report = {
+      installedAt: new Date().toISOString(),
+      language,
+      installed: [],
+      preserved: collisions,
+      missingFacts,
+      changedFacts,
+      profileChanged,
+    };
     if (!collisions.length && !missingFacts.length && !changedFacts.length && !profileChanged) {
       for (const [collection, record] of records) {
         store.put(collection, record);
-        report.installed.push({ collection, id: record.id, sha256: createHash('sha256').update(JSON.stringify(record)).digest('hex') });
+        report.installed.push({
+          collection,
+          id: record.id,
+          sha256: createHash('sha256').update(JSON.stringify(record)).digest('hex'),
+        });
       }
     }
     store.setMeta(DECISION_EXAMPLE_MARKER, report);

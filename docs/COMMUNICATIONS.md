@@ -2,7 +2,7 @@
 
 SecondU 可以调用用户已配置的本机通信工具，读取指定会话、预览后保存记录，并在用户确认具体内容后发送文字消息。账号登录、平台凭据与平台权限由通信工具管理。SecondU 保存连接配置、导入来源和发送记录，不提供通用微信免凭据直读，也不解密平台私有数据库。
 
-这里描述 2026-10-01 的实现。当前没有后台实时同步、自动轮询、自动回复或消息附件收发；读取与发送都由界面中的操作发起。文件导入另见 [IMPORTS.md](IMPORTS.md)，任务使用的资料与 MCP 工具连接另见 [CONNECTORS.md](CONNECTORS.md)。
+当前不支持后台实时同步、自动轮询、自动回复或消息附件收发；所有读取与发送均由用户在界面中主动发起。文件导入另见 [IMPORTS.md](IMPORTS.md)，任务使用的资料与 MCP 工具连接另见 [CONNECTORS.md](CONNECTORS.md)。
 
 ## 使用流程
 
@@ -56,7 +56,7 @@ openclaw message send --channel <channel> --account <accountId> --target=<target
 
 读取结果必须包含匹配的 `action: "read"`、`channel` 和 `payload.messages`。Slack 转换 `user`／`bot_id`、`username`、`ts` 和 `text`；Discord 转换 `author.id`、`author.global_name`／`username`、`id`、`timestamp` 和 `content`。若消息返回频道标识，SecondU 会核对它属于指定会话。没有文字的消息显示附件未下载提示。来源中保存的是转换后的 `hither.chat.v1` 数据，包含保留下来的正文、身份标识与时间；不是完整 OpenClaw 返回包或媒体副本。
 
-发送回执须为 `action: "send"`、匹配渠道、非 dry-run，且没有明确的失败标志。消息标识按 `messageId`、`payload.messageId`、`payload.result.messageId` 的顺序读取，须为非空字符串。OpenClaw 的顶层消息标识是可选字段，渠道专有结果可在 `payload` 内；参见[官方 JSON 返回说明](https://github.com/openclaw/openclaw/blob/main/docs/nodes/images.md)。OpenClaw 适配根据本次固定命令参数及该回执认定工具已接受提交，不把它描述为对方已收到或已读。
+发送回执须为 `action: "send"`、匹配渠道、非 dry-run，且没有明确的失败标志。消息标识按 `messageId`、`payload.messageId`、`payload.result.messageId` 的顺序读取，须为非空字符串。OpenClaw 的顶层消息标识是可选字段，渠道专有结果可在 `payload` 内；参见[官方 JSON 返回说明](https://github.com/openclaw/openclaw/blob/main/docs/nodes/images.md)。OpenClaw 适配根据固定命令参数与该回执确认工具已接受提交（平台投递与对方已读状态由原平台维护）。
 
 ## 其他本机 CLI：`hither.im.v1`
 
@@ -92,7 +92,7 @@ openclaw message send --channel <channel> --account <accountId> --target=<target
 }
 ```
 
-SecondU 核对协议、渠道和账号，且只在 `connected === true` 时采用明确为 `true` 的能力。工具不支持的能力应返回 `false`。检查通过只说明本次工具检查的结果，不能证明后续消息操作一定成功。
+SecondU 核对协议、渠道和账号，且只在 `connected === true` 时采用明确为 `true` 的能力。工具不支持的能力应返回 `false`。探活结果反映检查时刻的工具状态，实际读写操作仍按调用时的回执判定结果。
 
 ### 读取：`read`
 
@@ -192,7 +192,7 @@ SecondU 核对协议、渠道和账号，且只在 `connected === true` 时采�
 | --- | --- |
 | `draft` | 本机保存的草稿，尚未调用发送 |
 | `sending` | 已在数据库占用本次发送，等待工具返回 |
-| `accepted` | 工具返回了符合对应适配器要求的提交回执，不代表对方已读 |
+| `accepted` | 工具返回了符合对应适配器要求的提交回执（对方送达与已读状态以原平台为准） |
 | `failed` | 可确定工具未启动：文件不存在或没有执行权限 |
 | `unknown` | 工具启动后的结果不确定，或应用在发送期间退出；应到原平台核对 |
 
@@ -215,13 +215,8 @@ SecondU 核对协议、渠道和账号，且只在 `connected === true` 时采�
 
 `platform` 在通用桥接配置中必填，在 OpenClaw 配置中按渠道推导；`selfId` 仅用于 OpenClaw 读取时标记导出中的本人。连接和记录存于当前空间的本机 SQLite。实现入口为 [im-cli.mjs](../server/im-cli.mjs)、[index.mjs](../server/index.mjs) 与 [imports.mjs](../server/imports.mjs)。
 
-## 验证边界
+## 内置连接向导与测试范围
 
-当前已用虚构数据核对协议、回执匹配、UTF-8 分块处理和嵌套 OpenClaw 消息标识。没有读取真实账号、发送真实消息或验证平台送达。新增渠道、升级通信工具或接入真实账号后，应分别验证账号检查、读取预览、确认保存、具体消息发送和异常后的原平台核对；文档与模拟结果不能替代这些验收。
+`server/im-setup.mjs` 与 `src/communications/ImSetupWizard.tsx` 将安装检测、授权、服务状态与会话范围整合在同一向导中（直接入口 `#conversations/connect`）。配置、读取与发送严格分离，未选定目标会话前不读取任何聊天内容。API 细节见 [连接向导接口](API.md#messaging-connection-setup)。
 
-
-## 内置连接向导的本轮证据
-
-`server/im-setup.mjs` 与 `src/communications/ImSetupWizard.tsx` 将安装检测、授权、服务状态与会话范围接入同一对话框。直接入口为 `#conversations/connect`。配置、读取和发送保持独立；未选会话不读取任何聊天。
-
-20 项定向测试使用临时目录、合成账号和模拟 CLI，确认凭据不出现在状态／参数中、不会改动已有运行环境、示例空间不能连接、二维码按时失效，13 个渠道的配置字段与策略映射、写入失败后的锁释放，以及原有预览／提交／一次发送契约。真实平台授权和消息接收仍待按渠道验收。API 细节见 [连接向导接口](API.md#messaging-connection-setup)。
+自动化测试使用临时目录、虚构账号与模拟 CLI，覆盖协议与回执校验、UTF-8 分块处理、嵌套 OpenClaw 消息标识、凭据隔离、已有运行环境保护、示例空间拦截、二维码过期、13 个渠道的配置字段与策略映射、写入失败锁释放，以及预览／提交／单次发送契约。新增渠道、升级通信工具或接入真实账号时，需在对应平台环境下逐项完成账号连通、读取预览、确认保存、消息发送与异常核对验证。

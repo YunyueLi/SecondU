@@ -1,0 +1,545 @@
+/* ChatGPT's measured desktop composer is capped at 768 px. */
+:root {
+  --hither-conversation-width: 768px;
+}
+.ag-chat-only {
+  --ag-reading-width: var(--hither-conversation-width);
+  --ag-reading-gutter: var(--hither-conversation-gutter);
+}
+.ag-chat-only .ag-message-column {
+  max-width: var(--hither-conversation-width);
+}
+.ag-chat-only .ag-compose-column {
+  max-width: var(--hither-conversation-width);
+}
+.assistant-welcome {
+  width: calc(100% - 2 * var(--hither-conversation-gutter));
+  max-width: var(--hither-conversation-width);
+  padding-inline: 0;
+}
+.welcome-start .composer-wrap {
+  max-width: none;
+  width: 100%;
+  padding-inline: 0;
+}
+
+/* One-line empty composer; extra room appears only when the content needs it. */
+.composer,
+.is-home .composer,
+.welcome-start .composer {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px;
+  border-radius: 30px;
+  backdrop-filter: none;
+  box-shadow: 0 2px 9px rgb(0 0 0 / 0.04);
+}
+.composer-leading {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+}
+.composer-input {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.composer-trailing {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.composer .composer-input > div {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+.composer .composer-input textarea,
+.welcome-start .composer textarea {
+  font-size: 16px;
+  line-height: 24px;
+  min-height: 24px !important;
+  padding: 4px 0 !important;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.composer-trailing button[type='submit'],
+.composer-trailing > button:last-child {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.composer-trailing button[type='submit']:disabled {
+  background: var(--color-surface-tertiary);
+  color: var(--color-text-tertiary);
+}
+.composer .composer-model-picker {
+  font-size: 13px;
+  padding-inline: 6px;
+}
+.composer.is-expanded {
+  grid-template-columns: auto minmax(0, 1fr);
+  border-radius: 24px;
+  padding: 10px 12px;
+}
+.composer.is-expanded .composer-input {
+  grid-column: 1/-1;
+  grid-row: 2;
+  padding: 0 6px 5px;
+}
+.composer.is-expanded .composer-leading {
+  grid-row: 3;
+}
+.composer.is-expanded .composer-trailing {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
+  max-width: 100%;
+}
+.composer > .attachment-drafts,
+.composer > .attachment-limit {
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+.composer-add-trigger {
+  width: 36px;
+  height: 36px;
+}
+.composer-tools-popover {
+  padding: 6px;
+}
+.composer-add-files {
+  width: 100%;
+  justify-content: flex-start !important;
+  font-size: 14px !important;
+}
+.composer-tools-popover .context-menu-main {
+  padding: 13px 10px;
+}
+.composer-tools-popover .context-menu-footer {
+  padding: 10px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+.welcome-start .welcome-intro h1 {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.welcome-start .welcome-intro {
+  margin-bottom: 34px;
+}
+.welcome-start .welcome-artwork {
+  margin-bottom: 18px;
+}
+@media (max-width: 600px) {
+  .composer-trailing {
+    gap: 0;
+  }
+  .composer,
+  .is-home .composer {
+    gap: 3px;
+    padding: 7px;
+  }
+  .composer .composer-input textarea {
+    font-size: 15px;
+  }
+  .welcome-start .welcome-intro h1 {
+    font-size: 25px;
+  }
+  .composer .composer-model-picker {
+    font-size: 12px;
+  }
+}
+.ag-composer.composer {
+  display: grid;
+  min-height: 56px;
+}
+.ag-composer.composer .composer-input textarea {
+  padding: 4px 0 !important;
+  min-height: 24px !important;
+}
+.ag-composer .ag-reply-reference {
+  grid-column: 1/-1;
+  grid-row: 1;
+  margin: 3px 0 8px;
+}
+.ag-composer:has(> .ag-reply-reference) > .attachment-drafts {
+  grid-row: 2;
+}
+.ag-composer:has(> .ag-reply-reference) .composer-input {
+  grid-row: 3;
+}
+.ag-composer:has(> .ag-reply-reference) .composer-leading,
+.ag-composer:has(> .ag-reply-reference) .composer-trailing {
+  grid-row: 4;
+}
+.composer-model-picker > span > svg:first-child {
+  display: none;
+}
+.composer:has(.attachment-limit) .attachment-limit {
+  grid-row: auto;
+}
+
+.composer {
+  position: relative;
+  z-index: 1;
+}
+.composer-context-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin: -13px 10px 0;
+  padding: 17px 10px 6px;
+  min-height: 51px;
+  border-radius: 0 0 21px 21px;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+}
+.composer-context-bar button {
+  height: 30px;
+  min-height: 30px;
+  padding-inline: 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+.composer-context-bar button svg {
+  width: 17px;
+  height: 17px;
+}
+.composer-context-bar .project-picker {
+  width: auto;
+  max-width: 200px;
+}
+.composer-context-bar .project-picker > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer-context-bar .connector-count {
+  position: static;
+  display: inline-block;
+  min-width: 15px;
+  line-height: 15px;
+  margin-left: 2px;
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+}
+.composer-twin-trigger i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-text-tertiary);
+  opacity: 0.6;
+}
+.composer-twin-trigger i.is-on {
+  background: #6a826b;
+  opacity: 1;
+}
+.ag-compose-area .composer-context-bar {
+  margin-top: -13px;
+}
+.composer-context-bar .composer-connectors-trigger.has-selection {
+  background: transparent;
+}
+@media (max-width: 520px) {
+  .composer-context-bar {
+    padding-inline: 5px;
+    gap: 0;
+    margin-inline: 7px;
+  }
+  .composer-context-bar button {
+    font-size: 11px;
+    padding-inline: 7px;
+  }
+  .composer-context-bar .project-picker {
+    max-width: 130px;
+  }
+}
+/* Lock the application shell. Only the active content panes can scroll. */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.app-shell {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.app-workspace,
+.assistant-workspace,
+.conversation-pane,
+.ag-conversation {
+  min-height: 0;
+  overflow: hidden;
+}
+.main-workspace,
+.conversation-scroll,
+.workbench-body,
+.artifact-body,
+.settings-detail {
+  overscroll-behavior: contain;
+}
+.artifact-chrome,
+.ag-compose-area {
+  flex-shrink: 0;
+}
+.assistant-workspace.is-home .conversation-scroll {
+  display: flex;
+  overscroll-behavior: none;
+}
+.assistant-welcome {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-block: 0;
+}
+.welcome-start {
+  min-height: 0;
+  flex: 1;
+  padding: 36px 0 64px;
+  justify-content: center;
+}
+@media (max-height: 720px) {
+  .welcome-start {
+    min-height: 0;
+    padding: 24px 0 58px;
+  }
+}
+@media (max-width: 800px) {
+  .immersive-main {
+    overflow: hidden;
+  }
+  .welcome-start {
+    min-height: 0;
+    padding: 24px 0 40px;
+  }
+}
+@media (max-width: 700px) {
+  .assistant-workspace:not(.is-mobile) .welcome-start {
+    justify-content: center;
+    padding: 24px 0 40px;
+  }
+  .assistant-workspace:not(.is-mobile) .welcome-start .welcome-artwork {
+    height: 72px;
+    margin: 0 auto 20px;
+    border-radius: 16px;
+  }
+  .assistant-workspace:not(.is-mobile) .welcome-start .welcome-lettering {
+    max-height: 52px;
+  }
+  .assistant-workspace:not(.is-mobile) .welcome-start .welcome-intro {
+    margin-bottom: 22px;
+  }
+  .assistant-workspace:not(.is-mobile) .welcome-start .welcome-intro h1 {
+    font-size: 22px;
+    line-height: 1.4;
+  }
+}
+@media (max-width: 700px) and (max-height: 640px) {
+  .assistant-workspace:not(.is-mobile) .welcome-start {
+    justify-content: flex-start;
+    padding-block: 20px;
+  }
+  .assistant-workspace:not(.is-mobile) .welcome-start .welcome-artwork {
+    height: 52px;
+    margin-bottom: 14px;
+  }
+  .assistant-workspace:not(.is-mobile) .welcome-start .welcome-intro {
+    margin-bottom: 16px;
+  }
+}
+@media (max-height: 520px) {
+  .welcome-start {
+    padding: 24px 0;
+  }
+  .welcome-start .welcome-artwork {
+    height: 80px;
+  }
+}
+.composer-menu-tools {
+  border-top: 1px solid var(--color-border-subtle);
+  margin-top: 6px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.composer-menu-tools > button {
+  justify-content: flex-start;
+  min-height: 36px;
+  font-size: 13px;
+}
+.composer-menu-tools > button > span {
+  justify-content: flex-start;
+}
+.composer-menu-tools .connector-count {
+  position: static;
+  margin-left: auto;
+  display: inline-block;
+  line-height: 16px;
+  min-width: 16px;
+  font-size: 10px;
+  background: var(--color-surface-tertiary);
+  color: var(--color-text-secondary);
+}
+/* Project and context controls belong to the same input surface. */
+.composer:has(> .composer-context-bar) {
+  border-radius: 25px;
+  row-gap: 3px;
+  padding-bottom: 9px;
+}
+.composer > .composer-context-bar {
+  grid-column: 1/-1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  padding: 3px 3px 0;
+  min-height: 34px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.composer.is-expanded > .composer-context-bar {
+  grid-row: 4;
+  margin: 0;
+}
+.composer > .composer-context-bar .project-picker {
+  flex: 0 1 auto;
+  max-width: 200px;
+  min-width: 0;
+}
+.composer > .composer-context-bar button {
+  border-radius: 8px;
+  padding-inline: 8px;
+}
+@media (max-width: 520px) {
+  .composer:has(> .composer-context-bar) {
+    border-radius: 22px;
+  }
+  .composer > .composer-context-bar {
+    gap: 0;
+    padding-inline: 0;
+  }
+  .composer > .composer-context-bar button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .composer > .composer-context-bar .project-picker {
+    max-width: 145px;
+  }
+}
+.composer > .composer-context-bar .project-picker select {
+  field-sizing: content;
+  max-width: 178px;
+}
+@media (max-width: 520px) {
+  .composer > .composer-context-bar .project-picker select {
+    max-width: 123px;
+  }
+}
+/* White input and one continuous inset tool layer form a single composer. */
+.composer-main-layer {
+  display: contents;
+}
+.composer-main-layer > .attachment-drafts,
+.composer-main-layer > .attachment-limit {
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+.is-home .composer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  isolation: isolate;
+}
+.is-home .composer-main-layer {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 38%, transparent);
+  border-radius: 30px;
+  background: var(--color-surface);
+  box-shadow: 0 3px 13px rgb(0 0 0 / 0.045);
+  position: relative;
+  z-index: 1;
+}
+.is-home .composer-main-layer:focus-within {
+  border-color: color-mix(in srgb, var(--color-border) 38%, transparent);
+  outline: none;
+  box-shadow: 0 3px 13px rgb(0 0 0 / 0.045);
+}
+.is-home .composer.is-expanded .composer-main-layer {
+  padding: 10px 12px;
+  border-radius: 24px;
+}
+@media (max-width: 520px) {
+  .is-home .composer-main-layer {
+    gap: 3px;
+    padding: 7px;
+  }
+  .is-home .composer.is-expanded .composer-main-layer {
+    padding-inline: 10px;
+  }
+}
+
+/* All composer context tools use the same button and type scale. */
+.composer > .composer-context-bar > button,
+.composer > .composer-context-bar .project-picker {
+  height: 32px;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  border-radius: 8px;
+  padding-inline: 7px;
+}
+.composer > .composer-context-bar .project-picker {
+  gap: 6px;
+}
+.composer > .composer-context-bar .project-picker > svg:first-child,
+.composer > .composer-context-bar > button > svg {
+  width: 18px;
+  height: 18px;
+}
+.composer > .composer-context-bar .project-picker > svg:last-child {
+  width: 12px;
+  height: 12px;
+}
+@media (max-width: 520px) {
+  .composer > .composer-context-bar > button,
+  .composer > .composer-context-bar .project-picker {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}

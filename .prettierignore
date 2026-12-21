@@ -1,0 +1,16 @@
+dist/
+dist-site/
+node_modules/
+website/node_modules/
+out/
+.hither/
+.local/
+.archify/
+package-lock.json
+website/package-lock.json
+docs/diagrams/
+docs/licenses/
+benchmarks/results/
+server/fixtures/
+src/agents/zcode/
+src/welcomeLetteringData.ts

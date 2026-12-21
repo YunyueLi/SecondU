@@ -1,31 +1,31 @@
 # 内置 Codex CLI 与版本更新
 
-SecondU 的桌面构建内置固定版本的 Codex CLI，通过本地 `stdio` app-server 驱动任务。CLI 随应用整体升级。用户只安装 SecondU，然后配置自己的模型连接；无需另装 Codex App、Node.js 或 CLI。从 v0.3.0 起，桌面发行包包含该组件；以往版本的归档不变。
+从 v0.3.0 起，SecondU 桌面构建内置固定版本的 Codex CLI，通过本地 `stdio` app-server 驱动任务执行，并随桌面应用整体升级。用户安装 SecondU 后只需配置模型连接即可使用，无需单独安装 Codex App、Node.js 或 CLI。
 
-## 版本与打包
+## 版本清单与打包机制
 
-- 唯一版本清单：[`shared/codex-runtime.json`](../shared/codex-runtime.json)。仅接受明确的稳定版本、官方 npm 地址、目标架构和 SHA-512 完整性值。
-- [`scripts/package-codex-runtime.mjs`](../scripts/package-codex-runtime.mjs) 在构建时下载并校验原始包；缓存也要重新校验。每次从原始包重新解压，核对版本、布局和可执行文件，保留配套程序、资源与上游声明。
-- `npm run desktop:package` 将组件放入 `SecondU.app/Contents/Resources/app/runtime/codex/`，再完成应用签名。源码仓库只保存清单与许可证；下载缓存和应用产物均忽略跟踪。
-- 已打包应用只接受自身组件。组件缺失或版本不符时报告不可用，不借用 PATH、其他应用或开发环境指定的 CLI。源码开发保留 `HITHER_CODEX_BIN` 和原有发现方式。
-- CLI 状态继续使用 SecondU 原有隔离目录；应用更新不改用户的独立 Codex 安装及其账户目录。组件构建记录进入后端身份，避免复用不同组件的旧服务。
+- **版本清单**：[`shared/codex-runtime.json`](../shared/codex-runtime.json) 是唯一版本源，固定记录稳定版本号、官方 npm 下载地址、目标架构与 SHA-512 校验值。
+- **构建校验**：[`scripts/package-codex-runtime.mjs`](../scripts/package-codex-runtime.mjs) 在打包阶段下载并校验原始压缩包（命中缓存时同样重新校验），每次从原始包干净解压，核对版本号、目录布局和可执行文件，并保留配套程序、资源与上游许可声明。
+- **打包封装**：`npm run desktop:package` 将组件放入 `SecondU.app/Contents/Resources/app/runtime/codex/` 后执行应用签名。仓库仅跟踪清单与许可文件，下载缓存与应用构建产物均被忽略。
+- **运行时隔离**：已打包应用严格加载内置组件；若组件缺失或版本不符则报告不可用，不回退到 `PATH`、其他应用或开发环境变量。源码开发模式继续支持 `HITHER_CODEX_BIN` 与本地发现机制。
+- **状态隔离**：内置 CLI 使用 SecondU 专属隔离目录，升级应用不会影响用户独立安装的 Codex 及其账户配置。组件版本与构建标识写入后端身份，防止旧服务跨版本复用。
 
-当前桌面打包器仍只支持 macOS；清单中的 Linux x64 用于兼容性 CI。macOS arm64 已在本机验证；Intel Mac 与 Linux 的运行结果以对应 CI 为准，不能由文件存在推定通过。
+当前桌面打包器支持 macOS；清单中的 Linux x64 条目用于兼容性 CI。各架构（macOS arm64、Intel Mac、Linux x64）的运行状态以对应平台的实测与 CI 结果为准。
 
-## 跟进上游
+## 上游版本跟踪
 
-[`ci.yml`](../.github/workflows/ci.yml) 对固定版本运行真实 CLI 与本地合成模型的协议检查；不使用私人数据、提供方密钥或收费模型请求。检查涵盖启动、权限、工具进程、取消、结构化抽取、三种接口、动态工具、文件结果和跨进程恢复。
+[`ci.yml`](../.github/workflows/ci.yml) 对清单锁定的版本执行真实 CLI 与本地合成模型的协议回归，覆盖启动、权限、工具进程、取消、结构化抽取、三种协议接口、动态工具、文件结果和跨进程恢复，全程不接触私人数据或真实计费模型。
 
-[`codex-compatibility.yml`](../.github/workflows/codex-compatibility.yml) 每天检查官方稳定版，也支持手动触发。有新版本时，下载明确版本的候选组件和声明，在 macOS 与 Linux 执行兼容性检查。候选仅写入 `.local`，不改正式版本清单，也不自动发布。
+[`codex-compatibility.yml`](../.github/workflows/codex-compatibility.yml) 按日定时（并支持手动触发）检查官方稳定版；发现新版本后在 macOS 与 Linux 运行兼容性测试，候选产出仅写入 `.local`，不修改正式清单，也不触发自动发布。
 
-维护者流程：
+维护者升级流程：
 
-1. 审阅候选测试结果、上游变更和许可证变化。
-2. 将已通过的候选清单更新到 `shared/codex-runtime.json`，保留对应 `docs/licenses/codex-版本-LICENSE.txt`、`NOTICE.txt`。
-3. 构建桌面应用，检查实际任务、旧会话恢复、资料保留和安装包。
-4. 按原有应用发布流程生成签名更新与发布说明。应用后台发现更新；安装与重启继续经过现有任务、保存状态检查，不在任务中途替换 CLI。
+1. 审阅候选兼容性测试结果、上游变更日志与许可证更新。
+2. 将通过验证的清单写入 `shared/codex-runtime.json`，同步更新 `docs/licenses/codex-版本-LICENSE.txt` 与 `NOTICE.txt`。
+3. 构建桌面应用，验证真实任务、旧会话恢复、资料保留和安装包完整性。
+4. 按正式发布流程生成签名更新包与发布说明。客户端后台检测更新后，仅在确认无进行中任务且数据已保存时执行安装与重启，避免在任务中途替换 CLI。
 
-本地检查命令：
+本地候选检查命令：
 
 ```sh
 node scripts/check-codex-update.mjs
@@ -34,12 +34,12 @@ node scripts/package-codex-runtime.mjs .local/codex-candidate/runtime .local/cod
 HITHER_CODEX_BIN="$PWD/.local/codex-candidate/runtime/bin/codex" HITHER_TEST_REAL_CODEX=1 node --test tests/codex.test.mjs tests/codex-extraction-runtime.test.mjs tests/codex-runtime-integration.test.mjs
 ```
 
-自动检查只有在工作流进入 GitHub 默认分支后才会按计划运行。本地文件和测试通过不代表公开发布或远端 CI 已启用。
+定时检查工作流在合并至 GitHub 默认分支后自动按计划执行。
 
-## 安装与升级验收
+## 隔离安装与升级验证
 
-隔离验收使用 `HITHER_USER_DATA_DIR` 指定新的桌面资料目录，或 `HITHER_DATA_DIR` 指定后端资料目录。默认用户目录保持原位置。验收使用干净 PATH、故意无效的外部 CLI 覆盖，核对应用报告的内置版本、实际工具结果及会话恢复。
+可使用 `HITHER_USER_DATA_DIR` 指定独立桌面资料目录，或使用 `HITHER_DATA_DIR` 指定独立后端资料目录进行隔离测试，无需改动默认用户目录。验证时应搭配干净 `PATH` 与故意失效的外部 CLI 路径，确认应用准确报告内置版本、正常完成工具调用并支持会话恢复。
 
-本机隔离目录验收与另一台全新设备、真实模型提供方、正式签名更新下载和安装分别记录。未完成的项目不得用协议夹具、旧版本验收或成功构建替代。
+本机隔离目录验证、全新设备安装、真实模型连通性与正式签名自动更新属于不同阶段的验证范围，需分别执行并记录结果。
 
-参考：[OpenAI app-server 文档](https://learn.chatgpt.com/docs/app-server)。该接口用于产品嵌入，协议结构与具体 CLI 版本对应。
+参考文档：[OpenAI app-server 文档](https://learn.chatgpt.com/docs/app-server)（协议结构随 CLI 版本演进）。

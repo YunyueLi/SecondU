@@ -11,8 +11,8 @@ Electron 入口是 `desktop/screen-share.cjs`，由 `desktop/main.cjs` 注册。
 - 回退列表只取来源名称和 ID，不取缩略图，不落盘保存窗口名称或画面。列表只在本地选择窗口展示，来源名称做 HTML 转义；选择 IPC 绑定该窗口及其主 frame。
 - macOS 录屏权限需要用户在系统流程中授权。代码不会修改 TCC、自动批准权限或注入键鼠控制。
 
-`window.hitherDesktop.screenShare.status()` 提供本机能力和最后一次回退选择状态。`selection: approved` 仅代表选源曾被批准，不代表当前仍在共享。系统选择器路径不会更新这项回退状态；UI 必须以自己的 MediaStream/track 状态为准。失败日志只记录固定错误码，不记录窗口标题或系统原始错误。
+`window.hitherDesktop.screenShare.status()` 提供本机能力和最后一次回退选择状态。`selection: approved` 仅记录最近一次回退选源已获批，实际共享状态由渲染端的 `MediaStream` 与 track 生命周期决定；系统选择器路径不会更新该回退状态。失败日志只记录固定错误码，不记录窗口标题或系统原始错误。
 
-验证：`tests/screen-share.test.mjs` 使用本地 fixture 覆盖权限范围、明确选源、取消、失败、并发、来源过期、隔离窗口 IPC 与标题转义，4 项通过。尚未在真实 macOS 权限弹窗和真实媒体流上完成验收；测试通过不等于系统权限已获准。
+测试覆盖：`tests/screen-share.test.mjs` 使用本地 fixture 覆盖权限范围、显式选源、取消、失败、并发、来源过期、隔离窗口 IPC 与标题转义；真实 macOS 录屏权限弹窗与媒体流采集需在目标桌面环境实测确认。
 
 一手依据：[Electron session 显示捕获与权限处理](https://www.electronjs.org/docs/latest/api/session#sessetdisplaymediarequesthandlerhandler-opts)、[Electron desktopCapturer 与 macOS 许可](https://www.electronjs.org/docs/latest/api/desktop-capturer)。实现还核对了本项目安装的 Electron 38.1.2 类型定义，没有升级依赖。

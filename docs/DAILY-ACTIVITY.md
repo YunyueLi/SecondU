@@ -40,4 +40,4 @@ Timestamps must include seconds and explicit `Z` or numeric offset. Up to three 
 
 The source ID/activity ID pair identifies a record. Matching normalized records deduplicate across files, retaining every source association. Conflicting contents fail without overwriting; a correction requires a new activity ID. Retrying an import is idempotent. Referenced sources cannot be deleted. Import does not trigger source-import automations or model requests. Main/demo spaces have separate previews, records and originals. Export includes records and sources; no capture or model credential is included.
 
-Backend verification uses temporary local databases and fictional input. Native computer recording has no acceptance claim. Actual frontend review is recorded separately by the main task.
+Backend verification uses temporary local databases and fictional input; native computer activity capture remains unimplemented.

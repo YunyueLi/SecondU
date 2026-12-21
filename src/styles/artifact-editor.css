@@ -1,0 +1,407 @@
+/* Artifact chrome is compact; the document owns the page. */
+.artifact-page {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 16px 36px 40px;
+}
+.artifact-page > .artifact-editor {
+  margin-top: 15px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--hither-radius-panel);
+  overflow: hidden;
+  min-height: 76vh;
+}
+.artifact-editor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+.artifact-chrome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 0 18px;
+  gap: 0 12px;
+  background: var(--color-surface-secondary);
+}
+.artifact-header {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 14px 0;
+  min-width: 190px;
+}
+.artifact-header > div:first-child {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.artifact-header > div > svg {
+  width: 19px;
+  height: 19px;
+  color: var(--color-text-secondary);
+}
+.artifact-header h2 {
+  font-size: var(--hither-font-label);
+  line-height: 1.5;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  letter-spacing: 0;
+}
+.artifact-header span {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+.artifact-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  gap: 10px 14px;
+}
+.artifact-toolbar button {
+  font-size: var(--hither-font-meta);
+}
+.compact .artifact-header,
+.compact .artifact-toolbar {
+  width: 100%;
+  flex: auto;
+}
+.compact .artifact-toolbar {
+  padding-top: 0;
+  padding-bottom: 13px;
+}
+.artifact-body {
+  padding: 42px clamp(24px, 5vw, 64px) 60px;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.compact .artifact-body {
+  padding: 30px 28px 48px;
+}
+.artifact-body iframe {
+  border: 0;
+  background: white;
+  min-height: 65vh;
+  width: 100%;
+}
+.artifact-textarea {
+  width: 100%;
+  min-height: 50vh;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: var(--hither-font-caption);
+  line-height: 1.8;
+}
+.document-markdown {
+  max-width: 70ch;
+  margin: 0 auto;
+  font-size: var(--hither-font-body);
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.document-markdown h1 {
+  font-size: 26px;
+  line-height: 1.45;
+  margin: 0 0 24px;
+}
+.document-markdown h2 {
+  font-size: 19px;
+  line-height: 1.5;
+  margin: 30px 0 13px;
+}
+.document-markdown h3 {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 24px 0 10px;
+}
+.document-markdown p {
+  margin: 12px 0;
+}
+.document-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+}
+.document-markdown th,
+.document-markdown td {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.document-markdown blockquote {
+  font-size: var(--hither-font-caption);
+  color: var(--color-text-secondary);
+  margin: 18px 0 24px;
+}
+.compact .document-markdown h1 {
+  font-size: 22px;
+}
+.artifact-editor > [role='alert'] {
+  margin: 12px 20px;
+}
+.history-picker {
+  padding: 14px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.artifact-version-select {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 100%;
+}
+.artifact-version-select > * {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.history-picker .artifact-history-edit {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin-left: auto;
+  white-space: normal;
+}
+.editor-footnote {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  padding: 12px 24px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+.artifact-list {
+  border-top: 1px solid var(--color-border-subtle);
+}
+.artifact-list-item {
+  width: 100%;
+  height: auto;
+  padding: 20px 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  border-radius: 0;
+}
+.artifact-list-item > span {
+  justify-content: flex-start;
+  gap: 17px;
+}
+.artifact-list-item > span > span {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+}
+.artifact-list-item strong {
+  display: block;
+  font-size: var(--hither-font-body);
+  font-weight: 500;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.artifact-list-item small {
+  display: block;
+  font-size: var(--hither-font-caption);
+  color: var(--color-text-secondary);
+  font-weight: 400;
+  margin-top: 6px;
+}
+.artifact-list-item time {
+  font-size: var(--hither-font-meta);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+.artifact-list-item svg {
+  width: 21px;
+  height: 21px;
+}
+.artifact-list-item svg:last-child {
+  width: 16px;
+  height: 16px;
+}
+.app-dialog {
+  margin: auto;
+  border: 1px solid var(--color-border);
+  padding: 26px;
+  width: min(580px, 100%);
+  max-height: 85dvh;
+  overflow: auto;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: 22px;
+  box-shadow: var(--shadow-xl);
+}
+.app-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+.app-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+.app-dialog h2 {
+  font-size: var(--hither-font-modal-title);
+  font-weight: 600;
+}
+.app-dialog h3 {
+  font-size: var(--hither-font-section-title);
+  font-weight: 550;
+}
+.app-dialog > p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 25px;
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 20px 0;
+}
+.field-label {
+  font-size: 13px;
+  font-weight: 500;
+}
+.field-hint {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+.form-field input,
+.form-field textarea {
+  width: 100%;
+}
+.saved-notice {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  padding: 12px 0;
+}
+
+.settings-page {
+  max-width: 850px;
+}
+.settings-section {
+  padding: 6px 0 34px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.settings-section h2 {
+  font-size: 18px;
+  font-weight: 550;
+  margin-bottom: 16px;
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.section-heading h2 {
+  margin-bottom: 0;
+}
+.settings-section > .secondary {
+  font-size: 13px;
+  margin-top: 14px;
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.settings-facts {
+  margin-top: 20px;
+}
+.settings-facts > div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 10px 0;
+}
+.settings-facts dt {
+  color: var(--color-text-secondary);
+}
+.settings-facts dd {
+  margin: 0;
+}
+.agent-check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.sidebar-backdrop {
+  display: none;
+}
+
+.app-dialog {
+  border-radius: var(--hither-radius-dialog);
+  padding: 24px;
+}
+.settings-section h2 {
+  font-size: 17px;
+}
+.settings-grid {
+  gap: 24px;
+}
+.dialog-overlay {
+  --dialog-edge: clamp(8px, 2vmin, 24px);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog, 70);
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(var(--dialog-edge), env(safe-area-inset-top))
+    max(var(--dialog-edge), env(safe-area-inset-right))
+    max(var(--dialog-edge), env(safe-area-inset-bottom))
+    max(var(--dialog-edge), env(safe-area-inset-left));
+}
+.dialog-overlay .app-dialog {
+  position: relative;
+  display: block;
+  outline: none;
+  margin: auto;
+  min-width: 0;
+  max-width: 100%;
+  max-height: min(
+    900px,
+    calc(100dvh - 2 * var(--dialog-edge) - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+  );
+  overscroll-behavior: contain;
+}
+.app-dialog > header {
+  flex: none;
+  min-width: 0;
+}
+.app-dialog > header > h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-dialog > header > button {
+  flex: none;
+}
+[data-radix-popper-content-wrapper] {
+  z-index: var(--z-popover, 110) !important;
+}

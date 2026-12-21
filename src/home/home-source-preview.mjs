@@ -7,7 +7,10 @@ function withoutSnapshotEnvelope(lines) {
   let start = 1;
   while (start < lines.length) {
     const line = lines[start].trim();
-    if (!line) { start++; break; }
+    if (!line) {
+      start++;
+      break;
+    }
     if (!snapshotField.test(line) && line !== snapshotNotice) break;
     start++;
   }
@@ -17,17 +20,28 @@ function withoutSnapshotEnvelope(lines) {
 // Split actual Markdown tables, preserving escaped pipes and inline code.
 function tableCells(line) {
   const cells = [];
-  let cell = '', code = 0, separators = 0;
+  let cell = '',
+    code = 0,
+    separators = 0;
   for (let index = 0; index < line.length; index++) {
     const char = line[index];
-    if (char === '\\' && line[index + 1] === '|') { cell += '|'; index++; continue; }
+    if (char === '\\' && line[index + 1] === '|') {
+      cell += '|';
+      index++;
+      continue;
+    }
     if (char === '`') {
       const count = line.slice(index).match(/^`+/)[0].length;
       code = code === count ? 0 : code || count;
-      cell += '`'.repeat(count); index += count - 1; continue;
+      cell += '`'.repeat(count);
+      index += count - 1;
+      continue;
     }
-    if (char === '|' && !code) { cells.push(cell.trim()); cell = ''; separators++; }
-    else cell += char;
+    if (char === '|' && !code) {
+      cells.push(cell.trim());
+      cell = '';
+      separators++;
+    } else cell += char;
   }
   cells.push(cell.trim());
   if (!separators) return undefined;
@@ -56,21 +70,42 @@ function truncatePreview(value, limit = 700) {
 /** Display-only extraction. Output remains plain text; saved evidence is untouched. */
 export function homeSourcePreview(value, limit = 700) {
   if (typeof value !== 'string') return '';
-  const lines = withoutSnapshotEnvelope(value.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim().split('\n'));
+  const lines = withoutSnapshotEnvelope(
+    value
+      .replace(/^\uFEFF/, '')
+      .replace(/\r\n?/g, '\n')
+      .trim()
+      .split('\n'),
+  );
   const output = [];
-  let fence, tableWidth = 0;
+  let fence,
+    tableWidth = 0;
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     const marker = line.match(/^\s{0,3}(`{3,}|~{3,})(.*)$/);
     if (fence) {
-      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = undefined;
+      if (
+        marker &&
+        marker[1][0] === fence[0] &&
+        marker[1].length >= fence.length &&
+        !marker[2].trim()
+      )
+        fence = undefined;
       else output.push(line);
       continue;
     }
-    if (marker) { fence = marker[1]; tableWidth = 0; continue; }
+    if (marker) {
+      fence = marker[1];
+      tableWidth = 0;
+      continue;
+    }
     const cells = tableCells(line);
     const separator = index + 1 < lines.length ? tableCells(lines[index + 1]) : undefined;
-    if (cells && separator?.length === cells.length && separator.every(cell => /^:?-{3,}:?$/.test(cell))) {
+    if (
+      cells &&
+      separator?.length === cells.length &&
+      separator.every(cell => /^:?-{3,}:?$/.test(cell))
+    ) {
       tableWidth = cells.length;
       output.push(cells.map(inlineText).join('  '));
       index++;
@@ -82,9 +117,19 @@ export function homeSourcePreview(value, limit = 700) {
     }
     tableWidth = 0;
     if (/^\s{0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,}|={3,})\s*$/.test(line)) continue;
-    output.push(inlineText(line.replace(/^\s{0,3}#{1,6}\s+(.*?)(?:\s+#+\s*)?$/, '$1').replace(/^\s{0,3}(?:>\s*)+/, '').replace(/^\s{0,3}[-+*]\s+/, '')));
+    output.push(
+      inlineText(
+        line
+          .replace(/^\s{0,3}#{1,6}\s+(.*?)(?:\s+#+\s*)?$/, '$1')
+          .replace(/^\s{0,3}(?:>\s*)+/, '')
+          .replace(/^\s{0,3}[-+*]\s+/, ''),
+      ),
+    );
   }
-  const result = output.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  const result = output
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   return truncatePreview(result, limit);
 }
 
@@ -97,8 +142,16 @@ export function homeSourceLabel(source) {
 /** Preview only the selected direct reference, plus the goal it explains. */
 export function homeSuggestionSourcePreview(item, source, sourceText = new Map()) {
   if (!item.sources.some(reference => reference.id === source.id)) return '';
-  const ownGoal = item.kind === 'goal' && source.kind !== 'goal' ? item.sources.find(reference => reference.kind === 'goal') : undefined;
-  const raw = source.sourceId ? sourceText.get(source.sourceId) ?? source.excerpt : source.excerpt;
-  const paragraphs = [ownGoal && homeSourcePreview(ownGoal.excerpt, 180), homeSourcePreview(raw) || homeSourcePreview(source.displayTitle || source.title)];
+  const ownGoal =
+    item.kind === 'goal' && source.kind !== 'goal'
+      ? item.sources.find(reference => reference.kind === 'goal')
+      : undefined;
+  const raw = source.sourceId
+    ? (sourceText.get(source.sourceId) ?? source.excerpt)
+    : source.excerpt;
+  const paragraphs = [
+    ownGoal && homeSourcePreview(ownGoal.excerpt, 180),
+    homeSourcePreview(raw) || homeSourcePreview(source.displayTitle || source.title),
+  ];
   return truncatePreview([...new Set(paragraphs.filter(Boolean))].join('\n\n'));
 }

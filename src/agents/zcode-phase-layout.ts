@@ -88,10 +88,10 @@ export function foldPhaseBands(
   const reach = streamReach(near.length, streams);
   const apart = (i: number, j: number): boolean =>
     near[i]!.has(j) && !reach[i]!.has(j) && !reach[j]!.has(i);
-  return merged.flatMap((span) => {
+  return merged.flatMap(span => {
     const tracks: number[][] = [];
     for (let i = span.from; i <= span.to; i += 1) {
-      const free = tracks.find((members) => !members.some((member) => apart(i, member)));
+      const free = tracks.find(members => !members.some(member => apart(i, member)));
       if (free === undefined) tracks.push([i]);
       else free.push(i);
     }
@@ -123,12 +123,12 @@ const inRange = (i: number, count: number): boolean => Number.isInteger(i) && i 
 
 /** 第 i 站所在的带；带外 undefined。 */
 export function bandOf<T extends PhaseBand>(bands: readonly T[], i: number): T | undefined {
-  return bands.find((band) => band.from <= i && i <= band.to);
+  return bands.find(band => band.from <= i && i <= band.to);
 }
 
 /** 第 i 站所在的轨道；带外一律 0（主线）。 */
 export function trackOf(bands: readonly PhaseBand[], i: number): number {
-  const track = bandOf(bands, i)?.tracks.findIndex((members) => members.includes(i));
+  const track = bandOf(bands, i)?.tracks.findIndex(members => members.includes(i));
   return track === undefined || track < 0 ? 0 : track;
 }
 
@@ -150,13 +150,13 @@ export function assignArcLanes(
   pairs: readonly { from: number; to: number }[],
 ): { from: number; to: number; lane: number }[] {
   const placed: { lo: number; hi: number; lane: number }[] = [];
-  return pairs.map((pair) => {
+  return pairs.map(pair => {
     const lo = Math.min(pair.from, pair.to);
     const hi = Math.max(pair.from, pair.to);
     const taken = new Set(
       placed
-        .filter((other) => Math.max(lo, other.lo) <= Math.min(hi, other.hi))
-        .map((other) => other.lane),
+        .filter(other => Math.max(lo, other.lo) <= Math.min(hi, other.hi))
+        .map(other => other.lane),
     );
     let lane = 0;
     while (taken.has(lane)) lane += 1;

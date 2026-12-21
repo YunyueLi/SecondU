@@ -32,15 +32,28 @@
   --hither-motion-fast: 150ms;
   --hither-motion-activity-cycle: 3.6s;
   --hither-motion-edge-width: 1px;
-  --hither-motion-edge-quiet: .58;
-  --hither-motion-edge-expressive: .9;
+  --hither-motion-edge-quiet: 0.58;
+  --hither-motion-edge-expressive: 0.9;
+  --z-sticky: 10;
+  --z-sidebar: 30;
+  --z-drawer: 50;
+  --z-dialog: 70;
+  --z-sheet: 100;
+  --z-popover: 110;
+  --z-toast: 120;
+  --z-skip-link: 130;
 }
-:root, [data-theme=light] {
+:root,
+[data-theme='light'] {
   --color-text-secondary: var(--gray-600);
   --color-text-tertiary: var(--gray-500);
 }
-[data-theme=dark] {
+[data-theme='dark'] {
   --color-text-secondary: var(--gray-800);
   --color-text-tertiary: var(--gray-700);
 }
-@media (max-width: 1200px) { :root { --hither-sidebar-width: 216px; } }
+@media (max-width: 1200px) {
+  :root {
+    --hither-sidebar-width: 216px;
+  }
+}

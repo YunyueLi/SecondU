@@ -1,0 +1,94 @@
+/* A single centered input anchors arrival; context gives it a personal purpose. */
+.assistant-workspace {
+  height: 100%;
+  display: flex;
+  min-width: 0;
+  position: relative;
+}
+.conversation-pane {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+.conversation-scroll {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  scroll-behavior: smooth;
+}
+.assistant-welcome {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: clamp(40px, 8vh, 88px) 40px 32px;
+}
+.welcome-intro {
+  text-align: center;
+  margin-bottom: 29px;
+}
+.welcome-intro h1 {
+  font-size: 30px;
+  line-height: 1.4;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.welcome-intro p {
+  font-size: var(--hither-font-body);
+  color: var(--color-text-secondary);
+  margin-top: 12px;
+}
+.composer-wrap {
+  padding: 12px 30px 18px;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+.composer-wrap > [role='alert'] {
+  margin-bottom: 10px;
+}
+.composer {
+  border: 1px solid var(--color-border);
+  border-radius: var(--hither-radius-composer);
+  padding: 9px 10px 8px;
+  background: var(--color-surface);
+  transition: border-color 0.15s;
+}
+[data-theme='dark'] .composer {
+  background: var(--composer-background-color);
+  border-color: var(--color-border-subtle);
+}
+.composer:focus-within {
+  border-color: var(--color-text-secondary);
+}
+.composer > div[data-variant] {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  --textarea-line-height: 24px;
+}
+.composer > div[data-variant][data-focused] {
+  box-shadow: none;
+}
+.composer textarea {
+  background: transparent;
+  width: 100%;
+  font-size: 15px;
+  line-height: 24px;
+  padding: 12px 13px 14px;
+  resize: none;
+  caret-color: var(--color-text);
+}
+.is-home .composer-wrap {
+  max-width: none;
+  padding: 0;
+}
+.is-home .composer {
+  min-height: 136px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 16px -10px rgba(0, 0, 0, 0.16);
+}
+.is-home .composer > div:first-child {
+  flex: 1;
+}

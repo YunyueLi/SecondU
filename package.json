@@ -1,6 +1,7 @@
 {
   "name": "hither-desktop",
   "version": "0.3.0",
+  "license": "LicenseRef-MIT-No-Anthropic",
   "private": true,
   "type": "module",
   "description": "A local personal agent with inspectable personal cognition.",
@@ -11,6 +12,9 @@
     "dev": "vite --host 127.0.0.1 --port 58644",
     "server": "node server/index.mjs",
     "build": "tsc --noEmit && vite build",
+    "check:hygiene": "node scripts/check-repo-hygiene.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx,mjs,js,css}\" \"server/**/*.{mjs,js}\" \"shared/**/*.{ts,mjs,d.mts}\" \"desktop/**/*.{cjs,mjs}\" \"scripts/**/*.mjs\" \"website/src/**/*.{ts,tsx,mjs,css}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,mjs,js,css}\" \"server/**/*.{mjs,js}\" \"shared/**/*.{ts,mjs,d.mts}\" \"desktop/**/*.{cjs,mjs}\" \"scripts/**/*.mjs\" \"website/src/**/*.{ts,tsx,mjs,css}\"",
     "start": "node server/index.mjs",
     "test": "node --test tests/*.test.mjs",
     "desktop": "electron desktop/main.cjs",
@@ -61,6 +65,7 @@
     "@types/react-dom": "19.1.9",
     "@types/three": "0.183.1",
     "electron": "44.9.3",
+    "prettier": "3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vite": "8.3.5"

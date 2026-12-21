@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
+    inputs:
+      candidate_version:
+        description: 'Optional Codex CLI version override (leave empty to check latest stable)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -15,6 +20,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       version: ${{ steps.upstream.outputs.version }}
       new_version: ${{ steps.upstream.outputs.new_version }}
@@ -27,7 +33,15 @@ jobs:
           node-version: '22'
       - name: Compare the official stable release with our pin
         id: upstream
-        run: node scripts/check-codex-update.mjs
+        env:
+          INPUT_VERSION: ${{ inputs.candidate_version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            echo "version=$INPUT_VERSION" >> "$GITHUB_OUTPUT"
+            echo "new_version=true" >> "$GITHUB_OUTPUT"
+          else
+            node scripts/check-codex-update.mjs
+          fi
   candidate:
     needs: discover
     if: needs.discover.outputs.new_version == 'true'

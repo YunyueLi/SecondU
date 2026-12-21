@@ -8,6 +8,6 @@ export function getLightStudyPointer(box, clientX, clientY) {
   return {
     x: finite(clientX) ? Math.max(0, Math.min(width, clientX - left)) : width / 2,
     y: finite(clientY) ? Math.max(0, Math.min(height, clientY - top)) : height / 2,
-    radius: Math.max(28, Math.min(68, width * .2, height * .4)),
+    radius: Math.max(28, Math.min(68, width * 0.2, height * 0.4)),
   };
 }

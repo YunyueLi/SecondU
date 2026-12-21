@@ -2,7 +2,7 @@
   "name": "secondu-team-data-review",
   "version": "1.0.0",
   "description": "Audit data definitions and quality, run reproducible analysis and independently verify calculations.",
-  "license": "MIT",
+  "license": "LicenseRef-MIT-No-Anthropic",
   "author": {
     "name": "SecondU contributors"
   },

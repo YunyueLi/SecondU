@@ -1,6 +1,7 @@
 {
   "name": "secondu-website",
   "version": "0.1.0",
+  "license": "LicenseRef-MIT-No-Anthropic",
   "private": true,
   "type": "module",
   "scripts": {

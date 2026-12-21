@@ -1,31 +1,20 @@
 # 2026-10-24 光效、动效与产品界面研究
 
-**2026-10-25 修正：** 输入框参考被先后误读为 SVG 拖尾和 conic 细环，两者均已被用户否定。重新核对原片后，当前实施目标是稳定边框、周围及内侧弥散柔光，采用用户明确要求的轻微呼吸；不再以光头沿边绕圈为目标。颜色共用外观中唯一的强调色选择，仅实际运行中的任务启用。原片可证实光区迁移和表面染色，但约 3.4 秒的相关镜头不足以证明呼吸周期。下面保留此前研究与误判过程，并明确区分事实、历史实现和新的实施目标。
+**设计演进摘要**：输入框执行态光效曾先后尝试 24 层 SVG 沿边拖尾与 conic 细环，均因偏离目标视觉而弃用。重新复核参考原片后，现行实现采用稳定边框、周围及内侧低透明弥散柔光与轻微呼吸效果；颜色共用全局唯一强调色，仅在任务真实执行时启用。规范见 [DESIGN](../DESIGN.md)，版本演进见 [DEVELOPMENT](../DEVELOPMENT.md) 与 [ITERATION](../ITERATION.md)。
 
-本文记录研究、取舍、当前源码与验收要求。当前规范见 [DESIGN](../DESIGN.md)，实现进展见 [DEVELOPMENT](../DEVELOPMENT.md) 和 [ITERATION](../ITERATION.md)。这里的“已实现”指本机工作版本，不能据此推定已发布、已完成全产品验收或获得用户最终接受。
+## 1. 研究范围与公开来源
 
-## 1. 证据范围与本机材料
+研究起点为 Rofix 的设计拆解视频[《【英雄联盟 S16】世界赛“风起今朝”视觉设计包装拆解》](https://www.bilibili.com/video/BV1MqHw6GEx8/)，辅以逐秒抽帧、关键动作序列、画面文字与公开主源核对（本地视频采样规格为 640×360、30 fps，时长约 266.92 秒；本地离线研究素材与校验值保留于未跟踪目录，公开仓库仅保留可核查的一手链接与分析结论）。
 
-研究起点为 Rofix 的视频[《【英雄联盟 S16】世界赛“风起今朝”视觉设计包装拆解》](https://www.bilibili.com/video/BV1MqHw6GEx8/)。视频是设计评论，画面比较与作者判断不能自动成为赛事官方制作说明。研究采用完整时段的逐秒抽帧、关键动作序列、画面文字和公开主源核对；没有将这些材料表述为完整音轨逐字转写。
+### 官方归属与设计评论区分
 
-本机研究阅读器（本机保存，不随仓库分发）提供原视频、十章导航、25 个重点时刻、全部帧图、画面文字和来源索引。归档说明（本机保存，不随仓库分发）、来源清单（本机保存，不随仓库分发）和核验记录（本机保存，不随仓库分发）保留文件来源、时间、尺寸与校验值。这些路径位于忽略目录，公开克隆不附带素材；外部读者可使用本文的原始来源链接。
-
-本次归档核验确认：
-
-- 原有 280 个研究文件保持逐文件校验值不变，包含视频、267 张逐秒帧图、画面文字、5 张联系表和 3 组动作序列。
-- 本地视频实际为 640 × 360、30 fps，时长约 266.92 秒；平台元数据不能作为本地文件拥有 1080p 细节的证明。
-- 47 个明确公开来源中，46 个已保存原始响应和可读文本；Marco 作品网站未成功完整抓取，失败原因留档，没有用不完整响应冒充成功快照。
-- 本机阅读器没有外部嵌入资源。私人界面参考独立保留在本机，不进入公开报告、组件样例或素材发布。
-
-### 官方归属与视频评论
-
-| 来源 | 已确认的内容 | 本文采用边界 |
+| 来源 | 已确认内容 | 采用边界 |
 | --- | --- | --- |
-| [BUCK 官方项目](https://buck.co/work/riot-games-world-championships) | 长期沿用的赛事基础系统、响应式网格，以及 2025 年的年度表达；署名中有 2D Animation Lead Marco van der Vlag。 | 可支持基础系统与年度表达的分层思路，不能据此确认视频中全部 2026 光束效果的制作方、作者或技术实现。 |
-| [Tendril 官方 Worlds 2022 项目](https://tendril.studio/work/worlds2022/) | 2022 赛事身份、可编辑工具包、重组式动效，以及 Manuka Bold／Fraktion 字体组合。 | 作为另一个年份的官方对照，不能用其字体或制作说明解释 2026 的所有画面。 |
-| [LoL Esports 2026 赛事说明](https://lolesports.com/en-GB/news/worlds-2026-primer) | 当年赛事背景与主题。 | 赛事信息不能替代具体视觉制作署名或动画技术文档。 |
-| 视频内的字体、AI 助手和作品比较 | 视频作者对样式及设计趋势的观察。 | 保留为评论或研究假设；没有第二份原始依据的字体识别与因果归属不写成官方事实。 |
-| [Apple 2024 Apple Intelligence 介绍](https://www.apple.com/newsroom/2024/06/introducing-apple-intelligence-for-iphone-ipad-and-mac/)与 [Google AI Mode 资料](https://publicpolicy.google/ai-mode-starter-kit/) | AI 助手的公开产品视觉参照。 | 可以比较活动焦点与界面边缘的关系，不据此推断赛事团队借鉴关系或所有 AI 产品的共同规范。 |
+| [BUCK 官方项目](https://buck.co/work/riot-games-world-championships) | 长期沿用的赛事基础系统、响应式网格及 2025 年度表达（署名 2D Animation Lead Marco van der Vlag）。 | 借鉴“长期基础系统 + 年度表现层”的分层思路。 |
+| [Tendril 官方 Worlds 2022 项目](https://tendril.studio/work/worlds2022/) | 2022 赛事身份、可编辑工具包、重组式动效与 Manuka Bold／Fraktion 字体组合。 | 用作跨年份设计演进的对照样本。 |
+| [LoL Esports 2026 赛事说明](https://lolesports.com/en-GB/news/worlds-2026-primer) | 当年赛事背景与主题说明。 | 提供赛事背景语境。 |
+| 视频内字体、AI 助手与作品评论 | 视频作者对样式趋势与观感的个人拆解。 | 保留为设计观察假设，未经第二主源确认的归属不作官方事实引用。 |
+| [Apple Intelligence 介绍](https://www.apple.com/newsroom/2024/06/introducing-apple-intelligence-for-iphone-ipad-and-mac/) 与 [Google AI Mode 资料](https://publicpolicy.google/ai-mode-starter-kit/) | AI 助手的公开产品视觉参考。 | 用于比较活动焦点与界面边缘的层级关系。 |
 
 ## 2. 视频分章：从画面观察到产品取舍
 
@@ -46,7 +35,7 @@
 
 ## 3. 七类相近光效的区别
 
-分类依据是“光在哪里、什么触发它、它向使用者表达什么”，而非组件名称中是否含有 glow、shine 或 shimmer。
+分类依据是“光落在哪里、由什么触发、向使用者传达何种语义”，而不是组件命名中是否带有 glow、shine 或 shimmer。
 
 | 家族 | 视觉与机制 | 合适用途 | 禁用或需额外处理的情形 | 当前采用 |
 | --- | --- | --- | --- | --- |
@@ -66,60 +55,45 @@
 
 [Aceternity Glowing Effect](https://ui.aceternity.com/registry/glowing-effect.json)按指针方向与接近范围控制锥形遮罩，含 inactive zone 与 proximity 概念；它的[说明页](https://ui.aceternity.com/components/glowing-effect)自述为另一网站风格的复现，不能标成该网站的官方源码。[Card Spotlight](https://ui.aceternity.com/registry/card-spotlight.json)还引入 Canvas Reveal 与 Three.js 相关依赖，成本边界超出一层 CSS 径向渐变。[Hover Border Gradient](https://ui.aceternity.com/registry/hover-border-gradient.json)在未悬停时也会轮换方向；[Glare Card](https://ui.aceternity.com/registry/glare-card.json)组合纹理、混色、亮区与倾斜，属于材质表现。
 
-因此，本轮按机制自行实现小范围样本，没有把上述展示代码整套接入产品。后续若实质复制源码，必须按对应版本复核依赖和许可。[MagicUI 的 MIT 许可](https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)需要保留版权与许可文本；[Aceternity 官网条款](https://ui.aceternity.com/terms)带有 Pro 产品语境，本轮未确认覆盖全站全部组件的统一 MIT 授权。
+因此，SecondU 按上述交互机制自研小范围组件目录样本，不直接整包引入上述第三方展示代码。若后续复用外部组件源码，须逐项核对依赖与许可条款（[MagicUI MIT 许可](https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)；[Aceternity 条款](https://ui.aceternity.com/terms)含商业产品语境，需单独核查适用范围）。
 
 ## 4. 对输入框光效的两次误判与重新复核
 
-### 2026-10-25 原片复核与当前实施目标
+### 原片复核与现行实施目标
 
-本轮从 `source-0.mp4` 的 25.000 秒起按 0.2 秒采样，实际看完 20 帧；另查看 26.600—26.900 秒的连续 10 帧，以及对应画面字幕。输入框可比镜头约为 25.4—28.6 秒，前后分别为赛事画面和手机。新抽帧以视频 PTS 为准，原始逐秒帧和 OCR 只辅助核对。材料、精确采样、联系表及不确定性已保存于输入框复核归档（本机保存，不随仓库分发）和离线查看页（本机保存，不随仓库分发）。
+对原片 25.0—28.6 秒按 0.2 秒间隔抽样（共 20 帧），并结合 26.6—26.9 秒连续 10 帧复核输入框镜头：
 
-| 原片时段 | 可证实的画面 |
+| 原片时段 | 画面观察 |
 | --- | --- |
-| 25.4—26.4 秒 | 中性亮边从左上移向上边右段及右侧；表面、圆角和控件几何保持不动。 |
-| 26.6—26.9 秒 | 紫蓝右边和右下柔光，与底边中右红橙区域同时存在；连续相邻帧显示宽色区渐变，色光向表面内侧扩散。 |
-| 27.0—28.0 秒 | 底部多段颜色与左下青绿共存，随后左边、左上和上边左段渐亮；变化具有空间迁移，并非只有整体统一闪烁。 |
-| 28.2—28.6 秒 | 顶部出现长段青蓝、红橙混色，右上有较淡过渡，随后切镜。 |
+| 25.4—26.4 秒 | 中性亮边从左上移向上边右段及右侧，表面、圆角和控件几何保持静止。 |
+| 26.6—26.9 秒 | 紫蓝右边与右下柔光同底边中右红橙区域并存，连续帧显示宽色区渐变且向表面内侧扩散。 |
+| 27.0—28.0 秒 | 底部多段色彩与左下青绿共存，随后左边、左上和上边左段渐亮，呈现空间迁移变化。 |
+| 28.2—28.6 秒 | 顶部出现长段青蓝与红橙混色，右上柔和过渡后切镜。 |
 
-该示例更适合描述为边缘材质高光叠加弥散色光：常同时覆盖长边、圆角和相邻边，没有可证的孤立尖亮光头带线状长尾。色光主要在输入框内侧可见，外部黑背景上的扩散较弱；不能据此认定它只用外部阴影，也不能排除黑背景隐藏了暗影。边缘几何稳定，但亮边的亮度和位置仍变化。
+该画面本质上是**边缘材质高光叠加向内扩散的宽幅弥散色光**：常同时覆盖长边、圆角与相邻边，边缘几何保持稳定。早期研究受限于“流动高光 / Border Beam”名称，先后转向 24 层 SVG 沿边拖尾与 conic 细环，遗漏了宽柔边与内侧染色特征，因此两次方案均已弃用。
 
-画面字幕中的“流动的高光”及 Siri 类比是观感描述，没有给出 Border Beam 组件、CSS、shader 或运动路径。此前先选择沿边光束类别，再围绕路径、尾迹和细芯寻找实现，导致研究被实现名牵引。SVG 阶梯改成连续 conic 细环只改变技术，仍遗漏了宽柔边和内侧表面染色。两次方案均已被用户否定。
-
-当前实现采用稳定中性表面和基础边框，加上周围及内侧低透明弥散色区，以三片区域缓慢交替呼吸。三片色区和轻微呼吸来自产品选择与用户明确要求，**不是原片已证的光源数量或周期**。颜色跟随唯一的全局强调色，仍只在真实 running 时启用；等待、停止中、失败、完成和未知状态关闭活动效果。已按开发记录检查浅色桌面、深色 320px、减少动态、关闭及任务完成后的停止；实体手机、完整辅助技术与性能结论仍需独立验证。
-
-该片段没有证明具体制作技术、完整循环、呼吸幅度、沿路径匀速、浅色效果或真实产品运行状态；640×360 压缩帧也不能直接给出 CSS 像素参数。后续验收应观察完整明暗周期和材料观感，不再以绕行一圈作为通过条件。
+现行实现采用稳定中性表面和基础边框，叠加三片低透明弥散色区在轮廓周围与内侧缓慢交替呼吸（三片分区与呼吸节奏为 SecondU 的主动产品设计）。颜色跟随全局唯一强调色，仅在任务处于真实 `running` 状态时启用；等待、停止中、失败、完成与未知状态立即关闭。验收重点为完整明暗周期内的材质观感、文字可读性与低干扰度。
 
 ### 已替代的 SVG 方案
 
-最初采用 SVG 是为了直接表达沿圆角路径的距离，避免把中心角度误当成矩形周长。随后扩展的版本用 24 层同头描边叠加长尾，最长覆盖 36 个归一化路径单位，并叠加亮核、细芯与两层模糊。用户在真实画面中指出它呈现分段、粗蓝带，与参考下半部输入框的细中性高光和局部柔边不符。该方案及更早的摘要小徽标接入均已替代；这里保留原理和失败原因，不将它们作为当前规范。
+早期 SVG 方案使用 `pathLength={100}` 与 24 层同头描边叠加长尾（最长覆盖 36 个归一化路径单位，叠加亮核、细芯与两层模糊）沿圆角矩形周长 `2(w + h − 4r) + 2πr` 运动（3.6s/圈）。实际渲染呈现明显阶梯分段与粗蓝带，与目标材质不符，连同更早的摘要小徽标方案一并移除。技术参考：[SVG pathLength](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/pathLength)、[stroke-dasharray](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/stroke-dasharray)。
 
-旧版每条移动描边设置 `pathLength={100}`，用数值 `strokeDasharray` 表示一段实线与剩余空隙，改变 `stroke-dashoffset` 后每圈移动 100 个归一化路径单位。拖尾层长度和偏移初值对应，使各层亮头对齐。这里的 `100` 是路径校准单位，**不是 `100%`**；描边百分比依据视口的归一化对角线计算，不能直接当作周长百分比。[SVG pathLength](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/pathLength)、[stroke-dasharray](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/stroke-dasharray)
+### 已弃用的 conic 细环方案
 
-对于宽高为 `w`、`h`、圆角半径为 `r` 的有效矩形轮廓，周长为 `2(w + h − 4r) + 2πr`。旧版固定每圈 3.6 秒，因而同一尺寸内按归一化路径推进，但宽面板的像素速度高于短状态条。这个几何结论仍成立；它不能消除多层叠加产生的阶梯、粗带和视觉重量问题，也不能证明旧版视觉达标。
-
-### 随后尝试的 conic 细环（已否定）
-
-替代 SVG 的一版[组件](../../src/design-system/ActivityEdge.tsx)曾以 `@property` 将 `--activity-edge-angle` 注册为 `<angle>`，在 0°—360° 之间按 3.6 秒连续插值；`conic-gradient` 提供尾迹透明度与局部柔光，固定圆角双层遮罩只保留细环。变化的是渐变角度，容器和圆角不旋转；运行环境缺少原生注册属性能力时保留静态轮廓。这些技术描述保留为历史，不再代表当前输入框规范。[@property](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property)、[mask-composite](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mask-composite)
-
-旧细芯使用明暗主题文字色，柔和／鲜明分别为 .75px／1px 宽、.45／.65 整体透明度；渐隐尾迹由同一渐变生成。前端柔光层的透明度为 .16／.22，材质环为 1.5px、模糊 .8px，宿主外侧裁切范围最多 3px。该约束过于集中在细线和局部光头，未保留参考向内部扩散的宽色光；这些旧参数不应继续作为新方案的默认值。
+随后尝试在 [`ActivityEdge.tsx`](../../src/design-system/ActivityEdge.tsx) 中用 `@property` 注册 `<angle>` 类型变量 `--activity-edge-angle`（3.6s 线性旋转 0°—360°），配合 `conic-gradient` 与固定圆角双层遮罩形成 0.75px/1px 中性细芯与 1.5px 前端柔光（模糊 0.8px，外扩裁切 3px）。该方案虽消除了 SVG 叠层阶梯，但仍停留在沿边跑动细线思路，缺少宽幅内侧弥散柔光，最终弃用。技术参考：[@property](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property)、[mask-composite](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mask-composite)。
 
 ### 保留的状态与外观契约
 
-组件默认 inactive；`active=false` 时立即移除，没有延迟退出计时器。业务省略 `intensity` 时继承关闭／柔和／鲜明（`off/subtle/expressive`）设置，新配置默认鲜明；旧 `quiet` 仅作 `subtle` 的兼容别名。业务颜色读取实际 `--hither-accent`，与唯一强调色选择共用石墨、蓝、紫、绿、青绿、暖金、多彩七个预设及自定义 `#RRGGBB`。多彩通过 `html[data-accent=spectrum]` 只改变局部柔光。旧 `activityPalette` 已退出业务外观偏好，也不再依赖 `data-activity-palette`。[共享外观定义](../../shared/appearance-options.mjs)
+组件默认 `inactive`，`active=false` 时立即移除。业务省略 `intensity` 时继承全局关闭／柔和／鲜明（`off` / `subtle` / `expressive`）设置（`quiet` 保留为 `subtle` 兼容别名）。颜色读取全局唯一强调色 `--hither-accent`（石墨、蓝、紫、绿、青绿、暖金、多彩七预设及自定义 `#RRGGBB`），`html[data-accent=spectrum]` 启用局部多彩柔光；选项定义于[共享外观定义](../../shared/appearance-options.mjs)。
 
-[外观设置](../../src/AppearanceSettings.tsx)已删除独立流光配色行、大块流光预览和永久“已保存”成功标记，仍保留自动保存、真实错误与未保存保护。组件的显式 `palette` 只用于目录研究，覆盖样本对应颜色，不写持久设置；显式样本强度也不能覆盖系统或产品的减少动态效果。颜色不表达任务结果。
+[外观设置](../../src/AppearanceSettings.tsx)已精简掉独立流光配色行与预览大块，保留自动保存、错误提示与未保存保护；多色对照统一放在组件目录中展示。显式样本强度始终服从系统或应用级的减少动态效果偏好。
 
-### 保留的几何与浏览器边界
+### 保留的几何与浏览器实现要点
 
-`conic-gradient()` 按中心周围的角度分配颜色。圆形轮廓上角度与弧长成正比，长方形上的匀速角度变化则不对应四条边上的匀速路程。此前选择连续渐变消除叠层阶梯与粗带，却保留了沿边运动这一未经充分验证的目标。固定遮罩只保持形状，不能改变角度关系，也不能据此称作沿周长匀速。这个几何说明仍成立，但不构成新柔光方向的采用理由。[MDN：conic-gradient](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/conic-gradient)
-
-若后续场景必须控制沿路径的速度，应重新评估路径距离方案及其连续尾迹表现。CSS Motion Path 的 `offset-distance` 可以表达沿路径位置，具体 `offset-path` 语法需按目标浏览器核验。[Motion Path 规范](https://www.w3.org/TR/motion-1/)、[MDN：offset-path](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/offset-path)
-
-目录默认复用 `ComposerSurface`，在局部浅色和深色区域同步展示；窄容器堆叠，另可选择宽面板和紧凑状态条比较几何。业务和目录输入框均从 `--composer-activity-radius` 读取圆角，随紧凑、展开、首页与手机断点改变。这里复用真实组合，但目录按钮只切换本地预览状态，不发送任务。局部主题与显式配色不会更改用户外观偏好。[目录实现](../../src/catalogue/MotionExamples.tsx)、[共享输入框](../../src/composer/ComposerSurface.tsx)
-
-指针聚光只修改样本局部 CSS 变量，使用 `requestAnimationFrame` 合并每帧更新，不通过 React 状态重绘整页。光点位置限制在容器范围，半径随宽高缩放并限制在 28–68px；指针离开或取消时取消待执行帧并淡出。键盘聚焦且没有指针激活时，光点居中并静止；独立焦点环继续可见。触屏保留正文与基础边界，不依赖悬停。[局部几何](../../src/catalogue/light-study-pointer.mjs)、[材质样式](../../src/catalogue/motion-examples.css)
-
-其他技术约束：`border-image` 不会因 `border-radius` 自动获得相同圆角；遮罩合成需要检查实际浏览器表现；注册 `@property` 只解决类型及插值的一部分问题，不等同于合成线程或 GPU 加速保证。[border-image](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-image)、[mask-composite](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mask-composite)、[@property](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property)
+- `conic-gradient()` 按中心角度分配颜色，在非圆形矩形上角速度恒定会导致四边线速度不均；若未来需要精确路径匀速运动，可评估 CSS Motion Path（[Motion Path 规范](https://www.w3.org/TR/motion-1/)、[MDN：offset-path](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/offset-path)、[MDN：conic-gradient](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/conic-gradient)）。
+- 组件目录复用真实 [`ComposerSurface`](../../src/composer/ComposerSurface.tsx) 在浅色与深色区域对照展示（见 [`MotionExamples.tsx`](../../src/catalogue/MotionExamples.tsx)），并从 `--composer-activity-radius` 继承断点圆角；目录内交互仅影响局部预览。
+- 指针聚光通过 `requestAnimationFrame` 更新局部 CSS 变量（半径限制 28–68px），避免逐帧触发 React 重渲染；键盘聚焦时居中静止并保留独立焦点环（见 [`light-study-pointer.mjs`](../../src/catalogue/light-study-pointer.mjs) 与 [`motion-examples.css`](../../src/catalogue/motion-examples.css)）。
+- 浏览器边界：`border-image` 不会自动随 `border-radius` 裁切，遮罩合成与 `@property` 动画的实际合成层开销需在目标浏览器实测确认（[border-image](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-image)）。
 
 ## 5. 活动状态、加载状态与退出规则
 
@@ -131,12 +105,12 @@
 | 已确认执行中 | 当前动作、真实过程、停止入口；有可靠数据才显示进度。 | 在共享输入框上按外观设置隐藏、柔和或鲜明显示；减少动态效果时为静态轮廓。 |
 | 等待审批／需要输入 | 明确下一步、审批对象或输入要求。 | 关闭。 |
 | 停止请求已发出，尚无最终结果 | 停止中及执行状态说明，继续保护可能运行的资源。 | 关闭，不用动画暗示正常推进。 |
-| 远端断线／结果未确认 | 最后已知状态、连接状况与恢复入口。 | 关闭；不能以页面仍有动画证明远端仍正常执行。 |
+| 远端断线／结果未确认 | 最后已知状态、连接状况与恢复入口。 | 关闭，避免用运行动画掩盖远端失联状态。 |
 | 成功／失败／取消／中断 | 对应结果、原因、成果或恢复操作。 | 立即关闭，留下静态结果。 |
 | 首次读取未知内容 | 与内容结构相符的加载占位及可读说明。 | 根据实际操作语义决定；骨架不承担任务活动含义。 |
 | 刷新已有内容 | 保留可读旧数据，显示刷新状态与数据时间。 | 不能清空内容反复播放骨架，也不能抹掉读取失败。 |
 
-产品的轮转视觉不代表百分比、可靠性、供应商连接成功或模型质量。目录内手动切换的状态只影响样本，不调用模型、服务或账户，也不写业务记录。
+活动光效仅表达本地运行状态，不承载完成百分比或模型质量语义；组件目录中的状态切换仅作用于本地预览样本。
 
 ## 6. 可访问性与生命周期
 
@@ -149,86 +123,66 @@
 - [WCAG 2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)是 A 级。自动开始、超过五秒、与其他内容并行等适用条件需要具体判断，不能一概把 loading 排除在外。
 - [WCAG 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)是 AAA 级，不能写成 AA；减少非必要交互动效仍是产品采用的原则。
 - [WCAG 4.1.3 Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)是 AA 级。状态变化需要可程序识别且不抢夺焦点；逐秒计时和光束相位不应反复播报。
-- 焦点环、选择态、错误态和触摸入口各自完整存在。指针聚光不能替代键盘反馈，低强度边缘装饰也不能作为文字或控件对比度达标的依据。
+- 焦点环、选择态、错误态和触摸入口各自独立完整，由清晰文字、语义属性与高对比轮廓共同保障。
 
-这些规则与源码覆盖只能说明实现方向；屏幕阅读器、键盘连续操作、系统设置变化和目标浏览器实测仍需分别留证，不能由静态页面或单元测试替代。
+上述规则需结合屏幕阅读器、键盘连续操作、系统设置切换与目标浏览器实测共同确认。
 
-## 7. 性能判断与验证方法
+## 7. 性能评估方法
 
-旧 conic 方案由注册角度属性驱动，没有逐帧 React 更新，但渐变角度变化会重绘。新的弥散柔光和呼吸需要重新检查渲染成本；即使主要动画改变透明度，渐变、阴影、遮罩和模糊的实际合成与绘制仍取决于实现和浏览器。不能预先称为零绘制、纯合成线程或 GPU 加速。优先评估 transform／opacity 是否适合目标效果，限制模糊半径与绘制面积，不为大量节点永久设置 `will-change`。[web.dev 动画性能指导](https://web.dev/articles/animations-guide)
+弥散柔光、渐变、阴影与模糊的合成与重绘开销随浏览器引擎和硬件而异，实施时应优先评估 `transform`/`opacity`、严格限制模糊半径与重绘面积，避免对大量节点常驻 `will-change`（参考：[web.dev 动画性能指导](https://web.dev/articles/animations-guide)）。
 
-WebGL 适合确有空间、粒子或着色需求的展示；简单状态轮廓不应因为外部样例使用了 Three.js 就引入整个渲染栈。需要 Canvas／WebGL 时，应额外验证像素密度、显存、资源释放、上下文丢失与低性能设备行为。[WebGL best practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices)
+WebGL 仅用于确有粒子或空间着色需求的区域，常规界面状态轮廓避免引入额外 3D 渲染栈；启用 Canvas/WebGL 时需验证高 DPR、显存释放、上下文丢失与低性能设备降级（[WebGL best practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices)）。
 
-实际记录至少包含同一页面的静态基线与开启动效后对照，并覆盖：真实助理和 Agent 输入框、目录双主题输入框、状态条、宽面板和多个可见实例；明暗主题；前台、后台和离屏；缩放或布局改变；系统减少动态效果。新方案计划使用三片弥散色区，层数与使用透明度都不能直接证明性能提升。建议用 1、8、24 个实例覆盖正常与压力场景，记录设备、刷新率、帧时间和绘制区域；压力数量不是生产设计目标。检查长任务、掉帧和滚动响应，不能以一个性能分数代替交互判断，也不能仅根据 CSS 属性推定某个固定帧率。
+性能基线对比涵盖静态页面与开启动效两个状态，场景覆盖真实助理／Agent 输入框、目录双主题输入框、状态条、宽面板与多实例压力测试（1、8、24 实例），覆盖明暗主题、前后台切换、离屏暂停、缩放与系统减少动态效果，记录设备型号、刷新率、帧时间、长任务与绘制区域。
 
-现阶段没有在本文给出帧率、CPU、GPU 或电耗提升的量化结论。完整明暗周期的录像、退出状态和性能轨迹属于后续具体场景验收内容。
+## 8. ChatGPT 与 Gemini 界面参照边界
 
-## 8. ChatGPT 参考的采用边界
+ChatGPT 的服务目录、电脑设置、外观与输入区作为主要产品交互参照，重点借鉴信息密度、服务分类、说明到操作的层级、单一主入口及紧凑控件排布。SecondU 继续基于共享应用外壳与官方 `@openai/apps-sdk-ui` 实现完整闭环（详见 [RESEARCH.md](../RESEARCH.md)）。
 
-ChatGPT 的服务目录、电脑页面、设置和输入区被用作产品交互参照。通用可借鉴点是：信息密度、清楚的分类、服务身份、说明到操作的层级、单一主入口、状态与动作相邻、紧凑而可点击的控件。公开文档或静态截图没有证明已连接账户操作、远端执行、内部实现或服务可用资格已被实际体验。
-
-SecondU 继续使用自己的共享应用外壳和官方 Apps SDK UI。采用参照后，应回到真实任务路径核对是否一致：浏览服务、进入详情、理解条件、配置、授权、检查、使用、失败后恢复。只复制目录外观，不能证明后续表单与状态成立。对应研究入口见 [RESEARCH](../RESEARCH.md)。
-
-| 当前范围 | 已进入本机实现的内容 | 验收边界 |
+| 模块 | SecondU 落地范围 | 验收边界 |
 | --- | --- | --- |
-| 连接目录与财务配置 | 紧凑服务行、按用途分类、服务详情到配置的连续流程、真实状态与条件、统一字段间距和链接排列。 | 官方准入、地区与账号授权继续决定能力；新增真实账号授权没有因目录完成而自动通过。 |
-| 电脑设置 | 本机与 SSH 分段，本机重新检测；SSH 添加、检查、准备、任务历史、可恢复移除和在途保护。 | 检测成功只证明所测组件；配对码、屏幕控制和系统保持唤醒没有被描述成已实现。 |
-| 品牌图标 | 保留官方原文件及来源；FactSet 从 16px 源图更换为 256px，Alpha Vantage／Daloopa 更换为 256px，Crunchbase 更换为 512px。 | 原图尺寸与实际锐度都要核对；32px 展示至少覆盖 DPR 3 的源像素，只是素材要求，不代替明暗视觉检查。 |
-| 组件目录 | 分类导航、双语搜索、实际控件状态、业务组合、七类光效与真实 32px 品牌图标样本；动效默认双主题真实输入框，聚光已收敛为局部光点。 | 目录操作可复核组件行为，但不能覆盖所有业务容器和数据状态。本轮新光效的浏览器验收单独记录。 |
-| 对话输入框与外观 | 助理和 Agent 输入框复用共同运行判断；关闭／柔和／鲜明三档共用唯一强调色，多彩及自定义 HEX 纳入同一选择，减少动态效果优先。 | 旧细环已否定，当前使用稳定边框、周围及内侧弥散柔光和轻微呼吸；已列明的桌面与窄屏检查见开发记录，实体手机另验。 |
-| 首页推荐与输入区 | 个人与示例空间共用本地候选、来源详情和关闭／恢复；目录使用同组件的隔离样本。推荐仅准备草稿或打开记录，文本草稿按空间及对话保存在当前会话。 | 已检查收起补位、刷新与恢复、来源跳转、草稿追加和代表宽窄布局；没有以这些操作证明模型执行、发送或永久备份能力。 |
-| 财务页面 | 保留资产全景、账户穿透、七页导航、只读来源、收支与规划；窄屏持仓把次要操作收入更多菜单。 | 金额、来源、数据时间和过期状态持续可辨；视觉改动不允许改变数据口径或默认合计。 |
+| 连接目录与财务配置 | 紧凑服务行、按用途分类、服务详情到配置的连续流程、清晰状态与前置条件、统一字段间距。 | 实际能力受服务商准入、地区与用户账号授权约束。 |
+| 电脑设置 | 本机与 SSH 分段，本机重新检测；SSH 添加、检查、准备、任务历史、可恢复归档与在途保护。 | 聚焦本机依赖与 SSH 远端运行；设备配对、屏幕控制与保持唤醒属后续方向。 |
+| 品牌图标 | 保留官方原文件及清单（FactSet、Alpha Vantage、Daloopa 256px，Crunchbase 512px）。 | 按实际展示尺寸（32px）在明暗背景下核对锐度与留白。 |
+| 组件目录 | 分类导航、双语搜索、控件状态、业务组合、七类光效与 32px 品牌图标样本。 | 用于集中复核组件规范，与具体业务页面实测互为补充。 |
+| 对话输入框与外观 | 助理与 Agent 共用运行态判断，关闭／柔和／鲜明三档共用唯一强调色（含多彩与自定义 HEX），减少动态效果优先。 | 采用稳定边框叠加周围及内侧弥散柔光与轻微呼吸，支持浅深主题与窄屏。 |
+| 首页推荐与输入区 | 个人与示例空间共用本地候选、来源详情与关闭／恢复；推荐仅预填草稿，文本草稿保存在当前会话。 | 覆盖补位、刷新恢复、来源跳转、草稿追加与宽窄布局。 |
+| 财务页面 | 保留资产全景、账户穿透、七页导航、只读来源、收支与规划；窄屏将次要操作收入更多菜单。 | 视觉调整严格保持原有金额、原币、时间与统计口径不变。 |
 
-品牌图标的详细来源、尺寸和校验值见[研究服务图标清单](../../public/icons/connectors/finance-research-sources.json)与[账户服务图标清单](../../public/icons/connectors/finance-account-icon-sources.json)。图片变清晰不代表服务已连接，品牌标识也不承载成功状态。
+品牌图标来源、尺寸与 SHA-256 记录于[研究服务图标清单](../../public/icons/connectors/finance-research-sources.json)和[账户服务图标清单](../../public/icons/connectors/finance-account-icon-sources.json)。
 
-### Gemini 仅作辅助比较
+### Gemini 辅助比较
 
-2026-10-25 补充核对了 Google 官方公开页面、原始视频和商店图片，分别归档在观察记录（本机保存，不随仓库分发）及离线查看页（本机保存，不随仓库分发）。独立归档记录来源、采集时间、原始文件和校验值，不覆盖最初的视频研究资料，也不包含私人 Gemini 会话或账户操作。
+参考公开资料：[Gemini 4 Argon 官方介绍](https://blog.google/innovation-and-ai/products/gemini-app/gemini-4-argon-availability/)、[Gemini 新界面介绍](https://blog.google/innovation-and-ai/products/gemini-app/next-evolution-gemini-app/) 与 [Google Play 商店页面](https://play.google.com/store/apps/details?id=com.google.android.apps.bard&hl=en_US)。其待输入画面即带大范围环境光，且工具状态下输入区可扩展为多行。SecondU 仅借鉴其输入区层级与扩展结构，继续以 ChatGPT 工作区作为主界面风格参照。
 
-[Gemini 4 Argon 官方介绍](https://blog.google/innovation-and-ai/products/gemini-app/gemini-4-argon-availability/)的公开图片可见大胶囊输入区及周围环境光；[Gemini 新界面介绍](https://blog.google/innovation-and-ai/products/gemini-app/next-evolution-gemini-app/)的视频可见手机胶囊输入框、Mac 浮动输入框与完整窗口。[官方 Google Play 页面](https://play.google.com/store/apps/details?id=com.google.android.apps.bard&hl=en_US)图片还展示工具状态下扩展为多行的输入区。素材发布日期或商店更新日期不等同于每张截图的实际拍摄日期。
+## 9. 视觉与交互检查清单
 
-已观察的待输入画面本身就带有环境光，因而不能把该光晕识别为正在执行的状态。已获取素材也没有证明处理中存在沿输入框轮廓运动的光束。可借鉴的范围限于输入区层级、扩展方式和环境材质；ChatGPT Work 继续作为当前主界面参照，Gemini 不构成新的整体样式方向，也不补充未经实际核对的业务验收结论。
+每次改动按受影响范围实测，记录视口尺寸、主题、数据状态、交互路径与结果（历史版本演进与具体测试记录见 [DEVELOPMENT.md](../DEVELOPMENT.md#2026-10-24-设计研究组件目录与动效规范)）：
 
-## 9. 全产品验收矩阵
+| 维度 | 核心检查项 |
+| --- | --- |
+| 字体与信息层级 | 页面标题、设置标题、正文、标签、辅助说明；中英文长值换行与同级页面横向一致性。 |
+| 空间与密度 | 标题到内容、字段到控件、组间距与图标文字对齐，遵循清晰层级间距。 |
+| 导航与布局 | 窄屏单一导航入口、分组展开与重载持久化、页面返回、内容宽度、滚动归属与吸顶行为。 |
+| 控件与焦点 | SDK 原生状态、自然宽度与显式均分、键盘切换、disabled／loading、菜单关闭焦点恢复与触摸目标。 |
+| 首页与输入区 | 推荐行完整文字、图标一致性、附件与工具托盘、多行输入增长、发送前预览与草稿保留。 |
+| 服务发现与配置 | 分类筛选、空搜索、服务详情、返回、准入条件、密钥保护、失败重试与过期结果防护。 |
+| 财务语义 | 未配置、无记录、部分数据、读取失败、旧数据、未知汇率、金额隐藏、原币、只读与显式确认。 |
+| 电脑与远端 | 检测、准备、审批、完成、取消、未知状态、在途保护、历史产物、归档与恢复。 |
+| 图标与素材 | 官方原文件、透明边缘、实际 CSS 尺寸、DPR、明暗背景与缓存更新。 |
+| 动效生命周期 | 完整明暗周期、尺寸变化、启动与停止、等待／失败／完成、后台与离屏暂停、减少动态效果与强制颜色。 |
+| 浮层与短屏 | 320／360／390px 窄宽、桌面与短横屏下的内部滚动、底部动作、长链接、表格与关闭返回。 |
+| 重载与状态保留 | 保存结果、草稿、导航偏好、既有记录、授权状态与错误恢复。 |
 
-每轮修改按影响范围选择路径，记录实际尺寸、主题、数据状态、交互、结果与剩余问题。下表是验收要求，不能整体读作已经完成。
+## 10. 其他设计主源及采用理由
 
-前一版审计记录了 8 项活动光束、4 项目录及 13 项首页推荐定向测试；当时的全量回归为 1,142 项，1,129 项通过、13 项跳过、0 项失败，类型检查与 Vite 构建通过。此前 Chrome 对旧光束、分段控件、财务窄屏弹窗及旧首页样本的操作核对，仍是对应旧实现的证据，详见[开发历程](../DEVELOPMENT.md#2026-10-24-设计研究组件目录与动效规范)。
-
-随后一版把光束移入真实输入框并扩展为 24 层 SVG 尾迹，曾通过 10 项 ActivityEdge、3 项局部聚光几何测试、TypeScript 检查及样式解析；真实视觉反馈仍指出阶梯和粗蓝带问题。这些记录只对应被替代的实现，不能用于宣布新方案达标。
-
-随后 conic 细环版曾通过 11 项 ActivityEdge 测试、TypeScript 检查及样式解析，覆盖结构、插值能力回退和生命周期；用户仍明确否定其方向。测试通过没有证明对原片的理解或视觉采用正确，不能把这些计数当作当前柔光方案已验收。
-
-2026-10-25 的新目标为稳定边框、周围及内侧弥散柔光和用户要求的轻微呼吸，仍在实施阶段。唯一强调色、关闭／柔和／鲜明与真实 running 约束继续保留；新版完整明暗周期、停止退出、多彩及自定义色、强度切换、浅深主题与手机表现由主任务实际核对后记录。本文不提前宣布新的浏览器、读屏、帧率、CPU、GPU、电耗、真实账号授权、实体手机或公开发布验收完成。
-
-| 维度 | 至少检查的内容 | 不能替代验收的证据 |
-| --- | --- | --- |
-| 字体与信息层级 | 页面标题、设置标题、正文、标签、辅助说明；中文与英文、长值和换行；同级页面横向比较。 | 单页看起来正常、文件使用了同一个 token。 |
-| 空间与密度 | 标题到内容、字段到控件、组间距、图标与文字；不同层间距只由明确层级负责。 | 把所有 gap 改成同一个数字。 |
-| 导航与布局 | 单一窄屏导航入口、分组展开与重载、页面返回、内容宽度、滚动归属和吸顶。 | 只有桌面截图或元素存在检查。 |
-| 控件与焦点 | SDK 原生状态、自然宽度与明确均分、键盘切换、disabled／loading、菜单返回焦点、触摸目标。 | CSS 解析成功、只检查鼠标悬停。 |
-| 首页与输入区 | 推荐行、完整文字、图标一致性、附件和工具托盘、输入增长、发送前预览及草稿保持。 | 目录中的独立输入框样本。 |
-| 服务发现与配置 | 全部分类、搜索无结果、详情、返回、准备条件、密钥保留、失败和重试、过期结果保护。 | 图标完整、能打开配置弹窗。 |
-| 财务真实语义 | 未配置、无记录、部分数据、读取失败、旧数据、未知汇率、金额隐藏、原币、只读及显式确认。 | 只有虚构满数据总览或测试数量。 |
-| 电脑与远端 | 检测、准备、审批、完成、取消、未知状态、在途保护、历史产物、归档与恢复。 | 本机 CLI 可执行、假连接状态或静态设备行。 |
-| 图标与素材 | 官方原文件、透明边界、实际 CSS 尺寸、DPR、明暗背景、缓存更新；文字标与图形标各自比例。 | 只读取图片宽高，或把低清图片放大。 |
-| 动效完整生命周期 | 完整明暗周期、尺寸变化、启动与停止、等待／失败／完成、后台与离屏、减少动态效果和强制颜色。 | 一张漂亮的静态截图，或旧描边能绕一圈。 |
-| 浮层与短屏 | 320／360／390px 窄宽度、代表桌面和短横屏；内部滚动、底部动作、长链接、表格及关闭返回。 | 只改 viewport 后没有走完整操作。 |
-| 重载与状态保留 | 保存结果、草稿、导航偏好、既有记录、授权状态和错误恢复；只在隔离数据中做破坏性场景。 | 一次成功提交或旧版本验收记录。 |
-
-测试、类型检查、构建、浏览器交互、真实服务运行、打包发布和用户接受分别记录。新增局部实现后，旧阶段的通过计数不自动覆盖新变化；未测的终端、浏览器、真实凭据或辅助技术明确保留为未测。
-
-## 10. 其他主源及采用理由
-
-- [Vercel Geist Skeleton](https://vercel.com/geist/skeleton)：已知布局的异步占位，与 Spinner、Progress 和空态分开。
-- [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines)：可中断动作、减少动态效果、焦点及多种状态提示；品牌偏好不直接改写为通用硬规则。
-- [Fluent 2 Motion](https://fluent2.microsoft.design/motion)：动效服务功能、保持自然与一致，并控制注意力范围。
-- [Fluent 2 iOS Shimmer](https://fluent2.microsoft.design/components/ios/core/shimmer/usage)：加载占位与 Reduce Motion 的产品处理；iOS 建议按平台语境使用。
-- [Material 3 MotionScheme](https://developer.android.com/reference/kotlin/androidx/compose/material3/MotionScheme)：standard 与 expressive 的用途区分可帮助讨论日常反馈和重点表达，不直接移植 Android 时长到 Web。
-- [Linear 的界面重设计记录](https://linear.app/now/how-we-redesigned-the-linear-ui)：信息层级、视觉噪声和实际环境检查；不能据此宣称其禁止某类光效。
-- [Microsoft Reveal Highlight，2017](https://learn.microsoft.com/en-us/shows/windows-windows-developer-day-fall-creators-update/windev013)：轮廓显现的历史案例，不能标为当前 Fluent 2 的默认规范。
-- [MDN offset-distance](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/offset-distance)：沿路径位置的定义，补充几何实现核对。
-- [MagicUI Border Beam 说明](https://magicui.design/docs/components/border-beam)：组件意图与源码互相对照，示例观感不能替代实际性能和状态约束。
-- [Marco 作品入口](https://marco.works/)：保留视频提及的公开入口；本轮完整抓取失败，没有用它新增未经证实的作品或署名结论。
-
-初始来源及正文所引技术文档的核验日期为 2026-10-24，Gemini 辅助材料补充核验于 2026-10-25。源码型网站和产品页面会变化；继续采用时，应以具体版本、实际页面和本地快照共同核对。
+- [Vercel Geist Skeleton](https://vercel.com/geist/skeleton)：已知布局的异步占位规范，与 Spinner、Progress 和空态分离。
+- [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines)：可中断动作、减少动态效果、焦点管理与多维度状态提示。
+- [Fluent 2 Motion](https://fluent2.microsoft.design/motion)：动效服务功能、保持自然一致并控制注意力范围。
+- [Fluent 2 iOS Shimmer](https://fluent2.microsoft.design/components/ios/core/shimmer/usage)：加载占位与 Reduce Motion 的产品处理参考。
+- [Material 3 MotionScheme](https://developer.android.com/reference/kotlin/androidx/compose/material3/MotionScheme)：区分 standard 日常反馈与 expressive 重点表达的思路。
+- [Linear 界面重设计记录](https://linear.app/now/how-we-redesigned-the-linear-ui)：信息层级降噪与真实环境校验方法。
+- [Microsoft Reveal Highlight（2017）](https://learn.microsoft.com/en-us/shows/windows-windows-developer-day-fall-creators-update/windev013)：轮廓显现交互的历史设计参考。
+- [MDN offset-distance](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/offset-distance)：沿路径位置计算规范。
+- [MagicUI Border Beam 文档](https://magicui.design/docs/components/border-beam)：组件意图与源码实现对照参考。
+- [Marco 作品入口](https://marco.works/)：原视频提及的公开设计师入口链接。

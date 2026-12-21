@@ -2,7 +2,7 @@ import * as T from 'three';
 
 // Continuous photographic-particle flow, adapted to the scale of the P1 art.
 // These are individual 3D points; there are no ribbon meshes or fog volumes.
-const pigmentFlow=`
+const pigmentFlow = `
  vec3 pigmentStream(float x,float cross,float ribbon,float time){
   float angle=x*6.6+ribbon*.72+time*.035;
   float width=mix(.42,.34,ribbon)*(.72+.28*sin(x*3.14159265));
@@ -13,14 +13,31 @@ const pigmentFlow=`
  }
 `;
 
-export function addSpatialPigment(scene:T.Scene,mobile:boolean,_camera:T.PerspectiveCamera){
- const count=mobile?8200:21000,seeds=new Float32Array(count*3);let state=73191;
- const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
- for(let i=0;i<seeds.length;i++)seeds[i]=random();
- const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(seeds,3));
- const uniforms={uTime:{value:0},uFormation:{value:0},uDark:{value:0},uDpr:{value:1},uPointer:{value:new T.Vector2(-20,-20)},uPresence:{value:0}};
- const material=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,depthTest:false,
-  vertexShader:`uniform float uTime,uFormation,uDpr,uDark,uPresence;uniform vec2 uPointer;varying float vAlpha,vGold,vRibbon,vGlint;
+export function addSpatialPigment(scene: T.Scene, mobile: boolean, _camera: T.PerspectiveCamera) {
+  const count = mobile ? 8200 : 21000,
+    seeds = new Float32Array(count * 3);
+  let state = 73191;
+  const random = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  for (let i = 0; i < seeds.length; i++) seeds[i] = random();
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.BufferAttribute(seeds, 3));
+  const uniforms = {
+    uTime: { value: 0 },
+    uFormation: { value: 0 },
+    uDark: { value: 0 },
+    uDpr: { value: 1 },
+    uPointer: { value: new T.Vector2(-20, -20) },
+    uPresence: { value: 0 },
+  };
+  const material = new T.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    vertexShader: `uniform float uTime,uFormation,uDpr,uDark,uPresence;uniform vec2 uPointer;varying float vAlpha,vGold,vRibbon,vGlint;
    ${pigmentFlow}
    void main(){
     float gold=step(.992,position.z),ribbon=step(.5,position.y);
@@ -38,20 +55,34 @@ export function addSpatialPigment(scene:T.Scene,mobile:boolean,_camera:T.Perspec
     float across=1.-smoothstep(.65,1.,abs(cross));
     vAlpha=edge*uFormation*mix((.37+.32*position.z)*mix(.24,1.,across),.91,gold)*mix(.84,1.,uDark);
    }`,
-  fragmentShader:`uniform float uDark;varying float vAlpha,vGold,vRibbon,vGlint;void main(){
+    fragmentShader: `uniform float uDark;varying float vAlpha,vGold,vRibbon,vGlint;void main(){
    float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;
    vec3 purple=mix(vec3(.51,.40,.63),vec3(.64,.53,.78),uDark);
    vec3 cream=mix(vec3(.77,.65,.44),vec3(.90,.79,.57),uDark);
    vec3 color=mix(purple,cream,vRibbon);color=mix(color,vec3(.88,.55,.14)*vGlint,vGold);
    gl_FragColor=vec4(color,(1.-smoothstep(.56,1.,d))*vAlpha);
    #include <colorspace_fragment>
-  }`});
- const points=new T.Points(geometry,material);points.frustumCulled=false;points.renderOrder=4;scene.add(points);
- return{
-  update(time:number,pointer:T.Vector2,presence:number,dark:number,formation:number){
-   uniforms.uTime.value=time;uniforms.uPointer.value.copy(pointer);uniforms.uPresence.value=presence;uniforms.uDark.value=dark;uniforms.uFormation.value=formation;
-  },
-  render(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera){uniforms.uDpr.value=renderer.getPixelRatio();renderer.render(scene,camera);},
-  dispose(){geometry.dispose();material.dispose();}
- };
+  }`,
+  });
+  const points = new T.Points(geometry, material);
+  points.frustumCulled = false;
+  points.renderOrder = 4;
+  scene.add(points);
+  return {
+    update(time: number, pointer: T.Vector2, presence: number, dark: number, formation: number) {
+      uniforms.uTime.value = time;
+      uniforms.uPointer.value.copy(pointer);
+      uniforms.uPresence.value = presence;
+      uniforms.uDark.value = dark;
+      uniforms.uFormation.value = formation;
+    },
+    render(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
+      uniforms.uDpr.value = renderer.getPixelRatio();
+      renderer.render(scene, camera);
+    },
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+    },
+  };
 }

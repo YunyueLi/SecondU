@@ -2,7 +2,7 @@ name: Build and local tests
 
 on:
   push:
-    branches: [main, master, 'codex/**']
+    branches: [main, 'codex/**']
   pull_request:
   workflow_dispatch:
 
@@ -17,7 +17,7 @@ jobs:
   check:
     name: Node 22 / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -37,12 +37,21 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            website/package-lock.json
       - name: Install locked dependencies
         run: npm ci
-      - name: Install website build dependencies for artwork tests
+      - name: Install website build dependencies
         run: npm ci --prefix website --ignore-scripts
-      - name: Build and type-check
+      - name: Check repository hygiene, license, crawler rules, and links
+        run: npm run check:hygiene
+      - name: Check code formatting
+        run: npm run format:check
+      - name: Build and type-check app
         run: npm run build
+      - name: Build and type-check website
+        run: node website/build.mjs --check-pages
       - name: Run synthetic local tests
         run: npm test
       - name: Prepare the pinned Codex runtime

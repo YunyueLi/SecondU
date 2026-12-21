@@ -1,0 +1,130 @@
+/* The marketing surface shares one painted world; embedded product controls
+   continue to use the application's own design system. */
+.site-home {
+  --site-container: 1280px;
+  --site-gutter: 48px;
+  --site-stage-inset: 16px;
+  --site-section-title: clamp(32px, 3.1vw, 42px);
+  --site-section-leading: 1.4;
+  --site-section-space: 80px;
+  --site-body-size: 16px;
+  --site-body-leading: 1.85;
+  --site-evidence-bg: #f0ece8;
+  --site-radius: 24px;
+  --site-bg: #faf8f4;
+  --site-ink: #342c3d;
+  --site-muted: #706575;
+  --site-line: #ded7df;
+  --site-accent: #755b87;
+  --site-raised: #eee7ed;
+  --site-selection: #e0d3ea;
+  --site-paint-day: url('../art/memory-landscape-day.webp');
+  --site-paint-night: url('../art/memory-landscape-night.webp');
+  --site-shadow: 0 28px 64px -22px rgb(48 30 65 / 0.24);
+  color: var(--site-ink);
+  background: var(--site-bg);
+}
+.site-home .site-section {
+  max-width: var(--site-container);
+  padding: var(--site-section-space) var(--site-gutter);
+}
+.site-home .site-section-head h2,
+.site-home .cap-story h2,
+.site-home .privacy-intro h2 {
+  font-family: var(--site-editorial);
+  font-size: var(--site-section-title);
+  font-weight: 450;
+  line-height: var(--site-section-leading);
+  letter-spacing: -0.025em;
+}
+.site-home .site-section-head p {
+  font-size: var(--site-body-size);
+  line-height: var(--site-body-leading);
+  max-width: 44em;
+}
+.site-home .site-pill {
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 14px;
+  gap: 14px;
+}
+.site-home .site-pill svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.site-home .site-pill.is-primary {
+  background: #382c42;
+  border-color: #382c42;
+  color: #fffaf1;
+}
+.site-home .site-pill.is-primary:hover {
+  background: #594266;
+  border-color: #594266;
+}
+/* The underlying painting remains visible through the sticky navigation. */
+.site-home .site-masthead {
+  isolation: isolate;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  transition:
+    border-color 0.35s,
+    box-shadow 0.35s;
+}
+.site-home .site-masthead-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--site-bg) 58%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  mask-image: linear-gradient(#000 0 76%, #000c);
+}
+.site-home .site-masthead.is-scrolled {
+  border-bottom-color: color-mix(in srgb, var(--site-ink) 9%, transparent);
+  box-shadow: 0 8px 26px -18px #261b3b40;
+}
+.site-home .site-masthead.is-scrolled .site-masthead-glass {
+  background: color-mix(in srgb, var(--site-bg) 64%, transparent);
+}
+.site-home .site-masthead-links > a {
+  position: relative;
+}
+.site-home .site-masthead-links > a::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-home .site-masthead-links > a:is(:hover, [aria-current='location'])::after {
+  transform: scaleX(1);
+}
+.site-home .site-masthead-in {
+  height: 56px;
+}
+.site-home .site-masthead-links {
+  gap: 26px;
+  font-size: 13px;
+}
+.site-home .site-masthead-try {
+  border-radius: 99px;
+  padding-inline: 20px;
+  background: #382c42;
+  color: #fffaf1;
+}
+.site-home .site-masthead-links > a {
+  color: #706575;
+}
+.site-home .site-masthead-links > a[aria-current='location'] {
+  color: #342c3d;
+}

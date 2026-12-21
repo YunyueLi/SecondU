@@ -4,7 +4,8 @@ import path from 'node:path';
 // Keep the previous build only while switching the verified staged application.
 // A failed switch restores it; a successful switch leaves one output app.
 export async function replacePackagedApp(stagedApp, destination) {
-  if (path.resolve(stagedApp) === path.resolve(destination)) throw new Error('Package staging and output must differ.');
+  if (path.resolve(stagedApp) === path.resolve(destination))
+    throw new Error('Package staging and output must differ.');
   const previous = path.join(path.dirname(stagedApp), '.previous.app');
   let movedPrevious = false;
   try {

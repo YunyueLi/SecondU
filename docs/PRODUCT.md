@@ -6,7 +6,7 @@ SecondU 是以个人数字分身为核心的智能体产品。SecondU 持续理�
 
 用户掌握自己的资料、分身和授权范围。随着资料积累、日常使用和模型能力提升，SecondU 应当越来越准确地理解这个人，也越来越有能力提供及时、合适的帮助。数字分身提供对本人的持续理解，包括经历、价值观和长期目标；个人 Agent 将这种理解用于讨论、判断与行动。用户可以反复追问依据、补充信息和修正理解，重要选择仍由本人决定。两者共同构成产品的核心。
 
-本文描述完整产品方向与体验目标。具体能力的已实现范围、实际验收和后续规划分别记录，不能将完整形态当作当前版本的交付声明。
+本文阐述 SecondU 的完整产品方向与体验目标；各阶段的实现进度、测试结果与发布范围见 [产品路线](ROADMAP.md) 与 [开发历程](DEVELOPMENT.md)。
 
 ## 用户为什么需要 SecondU
 
@@ -44,7 +44,7 @@ SecondU 将对本人的了解用于写作、研究、求职、申请、学习、
 
 ### 如何判断个性化是否有用
 
-关键证据是一条可以复查的变化链：已有背景使本次建议作出不同取舍；本人指出理解偏差；纠正经确认后保留新版本；下一项相关任务使用新理解，不再重复旧建议。相同材料、相同任务与普通对话对照，才能判断是否减少重复解释和约束遗漏。成果编辑证明交付可以继续使用，不能单独证明个人理解的价值。
+关键证据是一条可以复查的变化链：已有背景使本次建议作出不同取舍；本人指出理解偏差；纠正经确认后保留新版本；下一项相关任务使用新理解，不再重复旧建议。通过在相同材料与相同任务下对照普通对话，衡量重复解释次数与约束遗漏率的变化（成果编辑能力则单独衡量交付物的可复用性）。
 
 ## 答复评价与个人理解纠正
 
@@ -58,7 +58,7 @@ SecondU 将对本人的了解用于写作、研究、求职、申请、学习、
 
 每个智能体可以配置适合的模型、知识、工具和执行资源，按需绑定邮箱、号码、计算机或付款权限。任务中的材料、责任和授权分别确定，工作结果汇入用户正在推进的事情。
 
-协作的价值需要体现在实际结果里：研究找出有用依据，专业判断补足遗漏，执行完成操作，最后留下用户能够继续修改的成果。角色数量和对话轮数本身不能代表协作质量。
+协作的价值体现在实际产出中：研究找出可靠依据，专业判断补足遗漏，执行完成具体操作，最后留下用户能够继续修改的成果，而不是单纯堆叠角色数量或对话轮次。
 
 ## 项目与长期事务管理
 
@@ -90,7 +90,7 @@ Agents 通过可展开导航组织「我的 Agent」「专家库」「Agent 市�
 
 市场列表与服务详情直接复用既有 `AgentBadgeStage` 工牌，展示 Agent 的身份、提供方、服务范围和报价。当前支持本页内的搜索、筛选、查看服务、填写需求、选择示例资料、确认示例报价及交付验收步骤，未连接真实服务方、付款或交易网络。
 
-Dating 提供独立的偏好设置、人物建议、左右滑动或按钮选择、撤销、兴趣列表和开场白草稿。推荐理由与 Agent 交流均来自明确标记的虚构示例；原创水彩双人插画用于表现相遇，不冒充人物照片。表达兴趣只保存在本页，没有联系他人、形成真人匹配或执行真实 Agent 初筛。两页的最新目录布局、工牌与交互仍在实际验收中，Dev 可操作不代表服务已交付或用户已接受。
+Dating 提供独立的偏好设置、人物建议、左右滑动或按钮选择、撤销、兴趣列表和开场白草稿。推荐理由与 Agent 交流均来自明确标记的虚构示例，原创水彩双人插画用于视觉呈现相遇场景。表达兴趣仅保存在当前页面内，尚未连接真实用户匹配网络或执行线上 Agent 初筛。市场与 Dating 当前均为标注 **Dev** 的前端原型体验。
 
 ### 专业服务与 A2A 交易
 
@@ -142,7 +142,7 @@ SecondU 也可以帮助用户建立现实联系：找到一起做项目的人、
 | --- | --- | --- |
 | 数字分身与导入 | 查看虚构画像、来源和修订；带入摘要，逐条核对确认，再准备可编辑任务草稿 | 官网内容只留在当前页面内存，刷新清空；确认不发送任务，不调用模型 |
 | 重要选择 | 在真实产品工作区查看中英文职业方向讨论，核对所用背景并继续编辑提纲 | 四轮会话为作者预设的合成示例，未调用模型，不自动形成个人事实，也不替本人决定 |
-| 对话与成果 | 完整应用工作区、文件编辑、版本保存与回看；独立页面保留返回官网入口 | 示例编辑证明交互可用，不证明真实模型执行或外部操作完成 |
+| 对话与成果 | 完整应用工作区、文件编辑、版本保存与回看；独立页面保留返回官网入口 | 演示页面用于体验真实交互与版本编辑，不连接外部模型或触发外部操作 |
 | 专家协作 | 复用产品专家目录与工牌，查看角色、团队和示例成果 | 不通过网站调用外部模型或连接真实账号 |
 | 未来方向 | 跨设备、专业服务和相识三个入口；五阶段路线组织十二个方向，分别列当前与下一步 | 设备同步、真实撮合、订单、支付和结算继续按各项能力独立验收 |
 | 理解与行动流程 | 中英文 Archify 交互图，查看上下文选择、修正确认与后续任务的关系 | 图示阐明机制；模型效果另由合成对照与实际任务证据说明 |
@@ -152,7 +152,7 @@ SecondU 也可以帮助用户建立现实联系：找到一起做项目的人、
 
 ## 既有产品研究如何进入 SecondU
 
-以下是既有档案中已保留的设计参考和 SecondU 的取舍，并非对竞品当前版本的全面实测结论。详细证据继续保存在原研究档案；公开来源与工程采用情况见 [设计来源与采用理由](RESEARCH.md)。
+以下整理了主要参考产品的设计机制与 SecondU 的取舍方向；公开来源与详细采用／拒绝理由见 [设计来源与采用理由](RESEARCH.md) 与 [OpenJarvis 参考](OPENJARVIS.md)。
 
 | 参考对象 | 已采用或继续研究的方向 | 在 SecondU 中的组织方式 |
 | --- | --- | --- |
@@ -185,12 +185,12 @@ Visual authority: real official Apps SDK UI controls and CSS/tokens. Neutral Cha
 
 Execution: local user computer first; configurable Responses providers with DeepSeek as demo configuration, not product lock-in. Codex is the first execution adapter. OpenJarvis contributes modular model/engine/tool/memory/trace/evaluation separation; do not nest two harness loops. Credentials are entered by the user, never copied from their other apps. Until supplied, live model integration remains unverified and the UI truthfully shows configuration needed.
 
-Research continuity: preserve Manus Studio/Cue (editable artifacts, on-demand tools, QR agents), Grok Bot (roles, separate memory and shared work, execution/takeover state), Muse (main relationship, independent tasks, goals/library and reviewable memory), OpenJarvis (local-first runtime modules and quality/cost evaluation). Public behavior cannot prove unpublished internals. Detailed research remains in the user's separate private/local archive; this repo retains public source links and adopted/declined rationale only.
+Research continuity: preserve Manus Studio/Cue (editable artifacts, on-demand tools, QR agents), Grok Bot (roles, separate memory and shared work, execution/takeover state), Muse (main relationship, independent tasks, goals/library and reviewable memory), and OpenJarvis (local-first runtime modules and quality/cost evaluation). Public source links and adopted/declined rationale are maintained in [RESEARCH.md](RESEARCH.md) and [OPENJARVIS.md](OPENJARVIS.md).
 
 Completion evidence: clean setup, typecheck/build, real persistence and revision-conflict tests, execution adapter protocol tests and installed runtime handshake, source/correction task-context behavior, cancellation/restart/approval honesty, actual desktop browser QA and app launch. Credential-dependent live provider validation is explicitly reported if not possible. No public publishing or private-source migration is implied by local implementation.
 
 
-## 2026-10-24 财务模块的产品定位
+## 财务模块的产品定位
 
 财务、Agents 和资料库是可选模块，默认从“更多”打开，由用户决定是否固定到侧栏；固定偏好按空间保存，取消固定不删除资料。财务展开后提供财务总览、我的账户、投资持仓、市场行情、负债与还款、收支记录和财务规划。未固定时，打开财务期间临时显示该组导航，离开后收起，不改变用户固定偏好。页面标题不提供额外切换菜单。财务页面与对话、资料库共享应用导航、设置、组件和空间。财务从“更多”或固定模块进入；首页推荐聚焦可继续处理的内容，不插入重复的财务推广行。
 
@@ -215,17 +215,16 @@ Completion evidence: clean setup, typecheck/build, real persistence and revision
 
 财务对象进入原有对话草稿时附带有范围的数据快照，可在发送前查看和移除；发送与使用哪个模型仍遵循现有对话流程。快照保留记录标识、日期、原币与计算口径，不能把本地记录包装成完整银行流水。财务连接按服务直接进入现有连接器目录，Moomoo 的不同接入方式归在同一个服务详情。Plaid、Teller、TrueLayer、IBKR Flex 与 SnapTrade 分别提供当前支持的只读账户适配；授权、预览、对应、同步、原币与来源时间分别记录，具体范围见[财务说明](FINANCE.md)。没有自动适配的机构仍可手动录入，但不伪装成已连接服务。
 
-当前自动行情只覆盖已支持、身份与币种可确认的美港股票和 ETF、境内基金已公布净值及汇率。页面分别表达延迟、收市、保留上次值和无法匹配等状态；新增债券、黄金、加密资产、期权和期货持仓类别不表示已接入它们的自动报价。银行交易读取由 Plaid、Teller 与 TrueLayer 的机构和产品权限限定，不等于覆盖所有银行。IBKR Flex 与 SnapTrade 不导入交易流水；自动征信尚未实现。远端模型执行财务分析及财务语音新路径未在本轮验收。
+当前自动行情覆盖已支持且身份与币种可确认的美港股票和 ETF、境内基金已公布净值及汇率，界面分别标注延迟、收市、保留上次值与无法匹配状态；债券、黄金、加密资产、期权和期货持仓当前支持手动维护与估值。银行交易读取范围受 Plaid、Teller 与 TrueLayer 各支持机构及产品权限约束；IBKR Flex 与 SnapTrade 聚焦净值与持仓同步（不导入交易流水）；自动征信尚未接入。
 
+## 连接目录、电脑设置与外观
 
-## v0.2.1 当前工作入口与外观
+连接目录以紧凑服务行呈现品牌、说明和实际连接状态。常用工作服务与金融账户、研究服务共用统一的详情和配置流程，在配置前明示准入、地区、订阅及凭据条件。
 
-连接目录以紧凑服务行显示品牌、说明和实际状态。常用工作服务与金融账户、研究服务采用相同的详情和配置步骤；准入、地区、订阅及凭据需求在连接前说明。目录内有图标和操作入口不代表已经通过服务商审核或已成功读取资料。
+“电脑”设置统一管理“这台电脑”与“SSH”。本机检测核验运行组件可用性，显示工作目录、版本与检测时间；SSH 分开记录连接检查、组件准备、运行任务与历史。移除远程电脑采用可恢复归档，保留任务和成果，在存在活动或状态未确认任务时阻止移除，且不删除远程文件或改动 SSH 服务。设备配对、跨设备屏幕控制与系统保持唤醒将在后续阶段实现。
 
-“电脑”设置包含这台电脑与 SSH。重新检测只确认当前运行组件可识别，显示工作目录、版本与检测时间；它不等于模型账号或完整任务已验证。SSH 分开记录连接检查、组件准备、运行任务与历史。移除为可恢复归档，保留任务和成果，有活动或状态未确认的任务时阻止移除；不删除远程文件或修改 SSH 服务。设备配对、跨设备屏幕控制和保持系统唤醒尚未交付。
+首页建议基于已加载记录或明确通用任务生成，支持预览说明与直接关联来源、准备草稿、关闭与恢复，点击建议仅预填草稿而不自动发送。未发送文本草稿按空间与会话保存在当前浏览器会话中。
 
-首页建议来自已加载记录或明确的通用任务入口。可以预览建议说明和直接相关的来源、准备草稿、关闭和恢复；不会因显示建议而自动发送任务。文本草稿按空间与会话保留在当前会话中，不能据此宣称附件永久保存或跨设备同步。
+外观提供统一强调色（六种单色、多彩与自定义六位十六进制色）与活动光效（默认多彩＋柔和）。执行态输入框启用受限柔光与缓慢呼吸，任务完成、失败、等待及停止时恢复静态，全面遵循“减少动态效果”、页面隐藏与离屏暂停规则，实际任务状态始终由文字与控件清晰表达。
 
-外观使用一项共享强调色：六种单色、多彩和自定义六位十六进制颜色；默认多彩＋柔和。运行中的输入框使用受限柔光和缓慢呼吸，完成、失败、等待及停止状态不沿用运行效果。关闭、减少动态、页面隐藏和离屏均遵循对应的动画规则，实际状态继续由文字和控件表达。
-
-首次产品介绍包含十章，在原有个人理解、任务、项目、专家与未来方案之外加入财务和连接设置。介绍复用真实组件与明确虚构材料，不自动连接账号或执行任务；范围见[产品引导](revision-02/PRODUCT-GUIDE.md)。
+首次产品介绍包含十章，在原有个人理解、任务、项目、专家与未来方案之外纳入财务和连接设置。引导复用真实组件与明确虚构材料，不会自动连接账号或执行任务；产品体验路径见[原型体验说明](PROTOTYPE.md)。

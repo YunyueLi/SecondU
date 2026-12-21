@@ -1,136 +1,227 @@
 /* Navigation can disappear without creating a blank row above the workspace. */
 .app-shell {
-  position:relative;
-  --shell-sidebar-toggle-left:16px;
-  --shell-header-inset:56px;
+  position: relative;
+  --shell-sidebar-toggle-left: 16px;
+  --shell-header-inset: 56px;
 }
-.app-shell>.shell-sidebar-toggle {
-  position:absolute;
-  top:calc((var(--native-titlebar-height,56px) - 32px) / 2);
-  left:var(--shell-sidebar-toggle-left);
-  z-index:40;
-  width:32px;
-  min-width:32px;
-  height:32px;
-  padding:0;
-  border-radius:8px;
-  color:var(--color-text-secondary);
-  -webkit-app-region:no-drag;
+.app-shell > .shell-sidebar-toggle {
+  position: absolute;
+  top: calc((var(--native-titlebar-height, 56px) - 32px) / 2);
+  left: var(--shell-sidebar-toggle-left);
+  z-index: 40;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  -webkit-app-region: no-drag;
 }
-.shell-sidebar-toggle svg { width:20px;height:20px; }
+.shell-sidebar-toggle svg {
+  width: 20px;
+  height: 20px;
+}
 .shell-sidebar-toggle,
 .shell-sidebar-toggle *,
 .shell-sidebar-toggle::before,
-.shell-sidebar-toggle::after { -webkit-app-region:no-drag; }
-.shell-sidebar-drag,.assistant-home-drag { display:none; }
-.app-shell:not(.desktop-mode)>.shell-sidebar-toggle { display:none; }
+.shell-sidebar-toggle::after {
+  -webkit-app-region: no-drag;
+}
+.shell-sidebar-drag,
+.assistant-home-drag {
+  display: none;
+}
+.app-shell:not(.desktop-mode) > .shell-sidebar-toggle {
+  display: none;
+}
 
 /* Native traffic-light centres (desktop/main.cjs, y=21 + 7) and workspace
    toolbars share y=28. The toggle follows the native controls by 14px. */
 body:has(.app-shell.desktop-mode) {
-  --native-titlebar-height:56px;
+  --native-titlebar-height: 56px;
 }
 .app-shell.desktop-mode {
-  --native-controls-height:var(--native-titlebar-height);
-  --native-controls-width:80px;
-  --shell-sidebar-toggle-left:88px;
-  --shell-header-inset:136px;
-  padding-top:0;
+  --native-controls-height: var(--native-titlebar-height);
+  --native-controls-width: 80px;
+  --shell-sidebar-toggle-left: 88px;
+  --shell-header-inset: 136px;
+  padding-top: 0;
 }
-.app-shell.desktop-mode[data-window-fullscreen=true] {
-  --native-controls-width:0px;
-  --shell-sidebar-toggle-left:16px;
-  --shell-header-inset:56px;
+.app-shell.desktop-mode[data-window-fullscreen='true'] {
+  --native-controls-width: 0px;
+  --shell-sidebar-toggle-left: 16px;
+  --shell-header-inset: 56px;
 }
 /* Dialogs are portalled beside the shell. Keep their surface below the native
    buttons, including short/narrow windows; vertical flex shrink preserves each
    dialog's own height limit while fitting the space left below the title bar. */
-body:has(.app-shell.desktop-mode:not([data-window-fullscreen=true]))>.dialog-overlay {
-  flex-direction:column;
-  padding-top:max(var(--native-titlebar-height),env(safe-area-inset-top));
-  -webkit-app-region:no-drag;
+body:has(.app-shell.desktop-mode:not([data-window-fullscreen='true'])) > .dialog-overlay {
+  flex-direction: column;
+  padding-top: max(var(--native-titlebar-height), env(safe-area-inset-top));
+  -webkit-app-region: no-drag;
 }
-body:has(.app-shell.desktop-mode:not([data-window-fullscreen=true]))>.dialog-overlay>.app-dialog {
-  flex-shrink:1;
-  min-height:0;
+body:has(.app-shell.desktop-mode:not([data-window-fullscreen='true']))
+  > .dialog-overlay
+  > .app-dialog {
+  flex-shrink: 1;
+  min-height: 0;
 }
 .app-shell.desktop-mode .app-sidebar {
-  position:relative;
-  padding-top:var(--native-controls-height);
-  height:100%;
+  position: relative;
+  padding-top: var(--native-controls-height);
+  height: 100%;
 }
 .app-shell.desktop-mode .sidebar-brand {
-  height:36px;
-  min-height:36px;
-  margin-bottom:12px;
-  padding-left:8px;
+  height: 36px;
+  min-height: 36px;
+  margin-bottom: 12px;
+  padding-left: 8px;
 }
-.app-shell.desktop-mode>.shell-sidebar-drag {
-  display:block;
-  position:absolute;
-  inset:0 auto auto calc(var(--shell-sidebar-toggle-left) + 32px);
-  width:16px;
-  height:var(--native-controls-height);
-  z-index:35;
-  -webkit-app-region:drag;
+.app-shell.desktop-mode > .shell-sidebar-drag {
+  display: block;
+  position: absolute;
+  inset: 0 auto auto calc(var(--shell-sidebar-toggle-left) + 32px);
+  width: 16px;
+  height: var(--native-controls-height);
+  z-index: 35;
+  -webkit-app-region: drag;
 }
-.desktop-sidebar-drag { position:absolute;inset:0 0 auto var(--shell-header-inset);height:var(--native-controls-height);-webkit-app-region:drag; }
-.app-shell.desktop-mode :is(.conversation-header,.workbench-panel-bar,.ag-room-header,.app-topbar) {
-  height:var(--native-titlebar-height);
-  min-height:var(--native-titlebar-height);
-  -webkit-app-region:drag;
+.desktop-sidebar-drag {
+  position: absolute;
+  inset: 0 0 auto var(--shell-header-inset);
+  height: var(--native-controls-height);
+  -webkit-app-region: drag;
 }
-.app-shell.desktop-mode :is(.sidebar-brand,.page-heading,.ag-hub-header,.graph-lab>header) { -webkit-app-region:drag; }
-.app-shell.desktop-mode :is(button,a,input,textarea,select,summary,[role=button],[role=tab],[role=separator],[contenteditable=true],.workbench-resize,.dialog-overlay,.ag-drawer-overlay) { -webkit-app-region:no-drag; }
-.app-shell.desktop-mode .workbench-panel-tabs { min-width:0;overflow-x:auto;scrollbar-width:none; }
-.app-shell.desktop-mode .workbench-panel-tabs button { flex-shrink:0; }
-.app-shell.desktop-mode:has([data-resizing=true]) :is(.shell-sidebar-drag,.assistant-home-drag,.desktop-sidebar-drag,.sidebar-brand,.conversation-header,.workbench-panel-bar,.ag-room-header) { -webkit-app-region:no-drag; }
+.app-shell.desktop-mode
+  :is(.conversation-header, .workbench-panel-bar, .ag-room-header, .app-topbar) {
+  height: var(--native-titlebar-height);
+  min-height: var(--native-titlebar-height);
+  -webkit-app-region: drag;
+}
+.app-shell.desktop-mode :is(.sidebar-brand, .page-heading, .ag-hub-header, .graph-lab > header) {
+  -webkit-app-region: drag;
+}
+.app-shell.desktop-mode
+  :is(
+    button,
+    a,
+    input,
+    textarea,
+    select,
+    summary,
+    [role='button'],
+    [role='tab'],
+    [role='separator'],
+    [contenteditable='true'],
+    .workbench-resize,
+    .dialog-overlay,
+    .ag-drawer-overlay
+  ) {
+  -webkit-app-region: no-drag;
+}
+.app-shell.desktop-mode .workbench-panel-tabs {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.app-shell.desktop-mode .workbench-panel-tabs button {
+  flex-shrink: 0;
+}
+.app-shell.desktop-mode:has([data-resizing='true'])
+  :is(
+    .shell-sidebar-drag,
+    .assistant-home-drag,
+    .desktop-sidebar-drag,
+    .sidebar-brand,
+    .conversation-header,
+    .workbench-panel-bar,
+    .ag-room-header
+  ) {
+  -webkit-app-region: no-drag;
+}
 
-@media(min-width:801px) {
+@media (min-width: 801px) {
   /* Reuse the home's empty top edge without adding a row or intercepting its
      content when the welcome area scrolls underneath. */
   .app-shell.desktop-mode .assistant-home-drag {
-    display:block;
-    position:absolute;
-    inset:0 0 auto;
-    height:var(--native-controls-height);
-    pointer-events:none;
-    user-select:none;
-    -webkit-app-region:drag;
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--native-controls-height);
+    pointer-events: none;
+    user-select: none;
+    -webkit-app-region: drag;
   }
-  .app-shell.desktop-mode.sidebar-collapsed .assistant-home-drag { left:var(--shell-header-inset); }
-  .app-shell.desktop-mode .assistant-workspace.is-home .welcome-start>* { -webkit-app-region:no-drag; }
-  .app-shell.desktop-mode.sidebar-collapsed>.app-sidebar { display:none; }
+  .app-shell.desktop-mode.sidebar-collapsed .assistant-home-drag {
+    left: var(--shell-header-inset);
+  }
+  .app-shell.desktop-mode .assistant-workspace.is-home .welcome-start > * {
+    -webkit-app-region: no-drag;
+  }
+  .app-shell.desktop-mode.sidebar-collapsed > .app-sidebar {
+    display: none;
+  }
   /* Only the leftmost heading clears the shell controls; adjacent panes keep
      their normal header position and the conversation remains in one row. */
-  .app-shell.desktop-mode.sidebar-collapsed #main-workspace :is(.conversation-header,.ag-room-header,.ag-hub-header,.graph-lab>header),
-  .app-shell.desktop-mode.sidebar-collapsed>.app-workspace>.app-topbar {
-    padding-left:var(--shell-header-inset);
+  .app-shell.desktop-mode.sidebar-collapsed
+    #main-workspace
+    :is(.conversation-header, .ag-room-header, .ag-hub-header, .graph-lab > header),
+  .app-shell.desktop-mode.sidebar-collapsed > .app-workspace > .app-topbar {
+    padding-left: var(--shell-header-inset);
   }
-  .app-shell.desktop-mode.sidebar-collapsed #main-workspace :is(.page-heading,.device-story-heading) {
-    padding-left:max(0px,calc(var(--shell-header-inset) - var(--page-padding-inline,36px)));
+  .app-shell.desktop-mode.sidebar-collapsed
+    #main-workspace
+    :is(.page-heading, .device-story-heading) {
+    padding-left: max(0px, calc(var(--shell-header-inset) - var(--page-padding-inline, 36px)));
   }
-  .app-shell.desktop-mode.sidebar-collapsed .artifact-page>a:first-child {
-    margin-left:max(0px,calc(var(--shell-header-inset) - 36px));
+  .app-shell.desktop-mode.sidebar-collapsed .artifact-page > a:first-child {
+    margin-left: max(0px, calc(var(--shell-header-inset) - 36px));
   }
-  .app-shell.desktop-mode.sidebar-collapsed #main-workspace .workbench-surface[data-overlay=true] .workbench-panel-bar {
-    padding-left:max(12px,calc(var(--shell-header-inset) - 100vw + var(--workbench-width)));
+  .app-shell.desktop-mode.sidebar-collapsed
+    #main-workspace
+    .workbench-surface[data-overlay='true']
+    .workbench-panel-bar {
+    padding-left: max(12px, calc(var(--shell-header-inset) - 100vw + var(--workbench-width)));
   }
-  .app-shell.desktop-mode.sidebar-collapsed #main-workspace .workbench-surface[data-fullscreen=true] .workbench-panel-bar {
-    padding-left:var(--shell-header-inset);
+  .app-shell.desktop-mode.sidebar-collapsed
+    #main-workspace
+    .workbench-surface[data-fullscreen='true']
+    .workbench-panel-bar {
+    padding-left: var(--shell-header-inset);
   }
 }
 
 /* Narrow windows retain their existing full navigation drawer and mobile
    toggle. Only native controls need space in the leftmost mobile header. */
-@media(max-width:800px) {
-  .app-shell>.shell-sidebar-toggle,.app-shell.desktop-mode>.shell-sidebar-drag { display:none; }
-  .app-shell.desktop-mode .app-sidebar { position:fixed;top:0;height:100%; }
-  .app-shell .app-sidebar { transition:transform .18s; }
-  .app-shell.desktop-mode :is(.conversation-header,.ag-room-header,.app-topbar) { padding-left:max(14px,calc(var(--native-controls-width) + 8px)); }
-  .app-shell.desktop-mode .workbench-surface[data-overlay=true] .workbench-panel-bar { padding-left:max(12px,calc(var(--native-controls-width) - 100vw + var(--workbench-width) + 8px)); }
-  .app-shell.desktop-mode .workbench-surface[data-fullscreen=true] .workbench-panel-bar { padding-left:max(12px,calc(var(--native-controls-width) + 8px)); }
+@media (max-width: 800px) {
+  .app-shell > .shell-sidebar-toggle,
+  .app-shell.desktop-mode > .shell-sidebar-drag {
+    display: none;
+  }
+  .app-shell.desktop-mode .app-sidebar {
+    position: fixed;
+    top: 0;
+    height: 100%;
+  }
+  .app-shell .app-sidebar {
+    transition: transform 0.18s;
+  }
+  .app-shell.desktop-mode :is(.conversation-header, .ag-room-header, .app-topbar) {
+    padding-left: max(14px, calc(var(--native-controls-width) + 8px));
+  }
+  .app-shell.desktop-mode .workbench-surface[data-overlay='true'] .workbench-panel-bar {
+    padding-left: max(
+      12px,
+      calc(var(--native-controls-width) - 100vw + var(--workbench-width) + 8px)
+    );
+  }
+  .app-shell.desktop-mode .workbench-surface[data-fullscreen='true'] .workbench-panel-bar {
+    padding-left: max(12px, calc(var(--native-controls-width) + 8px));
+  }
 }
 @media print {
-  .app-shell>.shell-sidebar-toggle,.app-shell.desktop-mode>.shell-sidebar-drag { display:none; }
+  .app-shell > .shell-sidebar-toggle,
+  .app-shell.desktop-mode > .shell-sidebar-drag {
+    display: none;
+  }
 }

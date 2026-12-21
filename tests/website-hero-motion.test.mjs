@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const moduleUrl=source=>`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
 const react=import.meta.resolve('react'),jsx=import.meta.resolve('react/jsx-runtime');
-const three=new URL('../website/node_modules/three/build/three.module.js',import.meta.url).href;
+const three=import.meta.resolve('three');
 let sequence=0;
 
 async function loadSource(name,links={}) {

@@ -16,7 +16,7 @@ test('website artwork preserves reviewed sources and transparency, emits small s
  const assets=JSON.parse(await readFile(path.join(root,'website/artwork-assets.json'))).assets;
  const before=await Promise.all(assets.map(item=>readFile(inputFile(item))));
  const result=await buildWebsiteArtwork({root,output,base:'/SecondU/'});
- assert.equal(result.records.length,19);
+ assert.equal(result.records.length,18);
  for(const row of result.records){
   const bytes=await readFile(path.join(output,row.file)),metadata=await sharp(bytes).metadata();
   assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256);assert.ok(row.bytes<row.sourceBytes*.4);assert.ok(row.width<=row.sourceWidth&&row.height<=row.sourceHeight);
@@ -62,7 +62,7 @@ test('website artwork keeps equal source names separate and rejects website-only
  const fixture=await mkdtemp(path.join(os.tmpdir(),'secondu-artwork-namespaces-'));t.after(()=>rm(fixture,{recursive:true,force:true}));
  await mkdir(path.join(fixture,'website/public/art'),{recursive:true});await mkdir(path.join(fixture,'public/art'),{recursive:true});
  const shared=JSON.parse(await readFile(path.join(root,'website/artwork-assets.json'))).assets[0];
- const siteBytes=await readFile(path.join(root,'website/public/assets/privacy-boundaries.png'));
+ const siteBytes=await readFile(path.join(root,'website/public/art/roadmap/understanding-v1.png'));
  const site={namespace:'website',source:shared.source,sourceSha256:createHash('sha256').update(siteBytes).digest('hex'),variants:[{name:'default',size:768,quality:92}]};
  const source=path.join(fixture,'website/public',site.source),output=path.join(fixture,'output'),manifestFile=path.join(fixture,'website/artwork-assets.json');
  await cp(inputFile(shared),path.join(fixture,'public',shared.source));await writeFile(source,siteBytes);
@@ -78,7 +78,7 @@ test('website artwork keeps equal source names separate and rejects website-only
  await rm(output,{recursive:true});
  await writeFile(source,'changed website artwork');
  await assert.rejects(buildWebsiteArtwork({root:fixture,output,base:'/'}),/hash mismatch/);await assert.rejects(readdir(output),{code:'ENOENT'});
- await rm(source);await symlink(path.join(root,'website/public/assets/privacy-boundaries.png'),source);
+ await rm(source);await symlink(path.join(root,'website/public/art/roadmap/understanding-v1.png'),source);
  await assert.rejects(buildWebsiteArtwork({root:fixture,output,base:'/'}),/regular public files/);await assert.rejects(readdir(output),{code:'ENOENT'});
  await rm(source);await writeFile(source,siteBytes);
  await writeFile(manifestFile,JSON.stringify({privateInputs:false,assets:[{...site,namespace:'unreviewed'}]}));

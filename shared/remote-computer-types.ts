@@ -1,7 +1,17 @@
 import type { ModelConnection, ProviderSettings, TaskEventActivity } from './contracts';
 
-export type RemoteRunStatus = 'starting' | 'running' | 'awaiting_approval' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
-export interface RemoteError { code: string; message: string }
+export type RemoteRunStatus =
+  | 'starting'
+  | 'running'
+  | 'awaiting_approval'
+  | 'completed'
+  | 'failed'
+  | 'cancelled'
+  | 'interrupted';
+export interface RemoteError {
+  code: string;
+  message: string;
+}
 export interface RemoteProbe {
   protocol: number;
   node: string;
@@ -28,10 +38,33 @@ export interface RemoteComputer {
   updatedAt: string;
   archivedAt?: string;
 }
-export interface RemoteInputFile { attachmentId: string; path: string; size: number; sha256: string }
-export interface RemoteArtifactFile { path: string; size: number; sha256: string; modifiedAt: string }
-export interface RemoteRunEvent { sequence: number; at: string; type: string; label: string; detail: string; activity?: TaskEventActivity }
-export interface RemoteApproval { id: string; title: string; description: string; details: string; createdAt: string }
+export interface RemoteInputFile {
+  attachmentId: string;
+  path: string;
+  size: number;
+  sha256: string;
+}
+export interface RemoteArtifactFile {
+  path: string;
+  size: number;
+  sha256: string;
+  modifiedAt: string;
+}
+export interface RemoteRunEvent {
+  sequence: number;
+  at: string;
+  type: string;
+  label: string;
+  detail: string;
+  activity?: TaskEventActivity;
+}
+export interface RemoteApproval {
+  id: string;
+  title: string;
+  description: string;
+  details: string;
+  createdAt: string;
+}
 export interface RemoteRun {
   id: string;
   computerId: string;
@@ -43,12 +76,19 @@ export interface RemoteRun {
   workspace: string;
   modelConnectionId: string;
   modelRevision: number;
-  model: Pick<ModelConnection, 'id' | 'name' | 'provider' | 'model' | 'baseUrl' | 'api' | 'reasoningEffort'>;
+  model: Pick<
+    ModelConnection,
+    'id' | 'name' | 'provider' | 'model' | 'baseUrl' | 'api' | 'reasoningEffort'
+  >;
   filesInput: RemoteInputFile[];
   durationMs: number;
   status: RemoteRunStatus;
   dispatch: 'pending' | 'submitted' | 'uncertain';
-  observation: { status: 'pending' | 'connected' | 'disconnected'; checkedAt?: string; error?: RemoteError };
+  observation: {
+    status: 'pending' | 'connected' | 'disconnected';
+    checkedAt?: string;
+    error?: RemoteError;
+  };
   createdAt: string;
   updatedAt: string;
   startedAt?: string;
@@ -82,6 +122,19 @@ export interface RemoteComputersResponse {
   readOnly: boolean;
   protocol: number;
 }
-export interface RemotePollResponse { run: RemoteRun; events: RemoteRunEvent[]; cursor: number; hasMore: boolean }
-export interface RemoteFileResponse { path: string; size: number; sha256: string; dataBase64: string }
-export type RemoteModelSettings = Pick<ProviderSettings, 'provider' | 'model' | 'baseUrl' | 'api' | 'reasoningEffort' | 'appTitle'>;
+export interface RemotePollResponse {
+  run: RemoteRun;
+  events: RemoteRunEvent[];
+  cursor: number;
+  hasMore: boolean;
+}
+export interface RemoteFileResponse {
+  path: string;
+  size: number;
+  sha256: string;
+  dataBase64: string;
+}
+export type RemoteModelSettings = Pick<
+  ProviderSettings,
+  'provider' | 'model' | 'baseUrl' | 'api' | 'reasoningEffort' | 'appTitle'
+>;

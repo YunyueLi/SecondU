@@ -1,4 +1,9 @@
-import { OPTIONAL_WORKSPACE_IDS, defaultNavigationPreferences, normalizeNavigationPreferences, normalizePinnedModules } from '../shared/navigation-preferences.mjs';
+import {
+  OPTIONAL_WORKSPACE_IDS,
+  defaultNavigationPreferences,
+  normalizeNavigationPreferences,
+  normalizePinnedModules,
+} from '../shared/navigation-preferences.mjs';
 export { OPTIONAL_WORKSPACE_IDS, normalizePinnedModules };
 
 /** Read the old browser values only when this space has no server preference yet. */
@@ -20,25 +25,44 @@ export function readLegacyNavigationPreferences(storage, pinnedKey) {
 
 /** All mounted navigation surfaces observe the same server-confirmed snapshot. */
 export function createNavigationPreferencesClient({ read, write, readLegacy }) {
-  let snapshot = { value: defaultNavigationPreferences, ready: false, busy: false, error: null, errorOperation: null };
+  let snapshot = {
+    value: defaultNavigationPreferences,
+    ready: false,
+    busy: false,
+    error: null,
+    errorOperation: null,
+  };
   let pending = null;
   const listeners = new Set();
-  const publish = update => { snapshot = { ...snapshot, ...update }; for (const listener of listeners) listener(); };
+  const publish = update => {
+    snapshot = { ...snapshot, ...update };
+    for (const listener of listeners) listener();
+  };
   function run(operation, request) {
     if (pending) return pending;
     publish({ busy: true, error: null, errorOperation: null });
-    pending = Promise.resolve().then(request).then(value => {
-      publish({ value: normalizeNavigationPreferences(value), ready: true });
-      return true;
-    }).catch(error => {
-      publish({ error, errorOperation: operation });
-      return false;
-    }).finally(() => { pending = null; publish({ busy: false }); });
+    pending = Promise.resolve()
+      .then(request)
+      .then(value => {
+        publish({ value: normalizeNavigationPreferences(value), ready: true });
+        return true;
+      })
+      .catch(error => {
+        publish({ error, errorOperation: operation });
+        return false;
+      })
+      .finally(() => {
+        pending = null;
+        publish({ busy: false });
+      });
     return pending;
   }
   return {
     getSnapshot: () => snapshot,
-    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     refresh() {
       return run('load', async () => {
         const saved = await read();

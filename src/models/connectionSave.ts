@@ -1,7 +1,10 @@
 // A failed save or test keeps the caller's exact draft and password input.
 // Publish a successful save immediately so retries update the same connection.
 export async function saveConnectionForm<Connection, Result extends { ok: boolean }>({
-  persist, test, onPersisted, acceptInput,
+  persist,
+  test,
+  onPersisted,
+  acceptInput,
 }: {
   persist: () => Promise<Connection>;
   test?: (connection: Connection) => Promise<Result>;

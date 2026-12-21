@@ -1,4 +1,5 @@
-export type AppearanceAccent = 'graphite' | 'blue' | 'violet' | 'green' | 'teal' | 'amber' | 'spectrum' | `#${string}`;
+export type AppearanceAccent =
+  'graphite' | 'blue' | 'violet' | 'green' | 'teal' | 'amber' | 'spectrum' | `#${string}`;
 export type ActivityEffect = 'off' | 'subtle' | 'expressive';
 export type ActivityPalette = 'theme' | 'graphite' | 'violet' | 'teal' | 'amber' | 'spectrum';
 export type AppearancePreferences = {
@@ -14,11 +15,21 @@ export type AppearancePreferences = {
   language: 'zh-CN' | 'en';
 };
 type NamedOption<T extends string> = { id: T; labelZh: string; labelEn: string };
-export const appearanceAccentOptions: readonly (NamedOption<AppearanceAccent> & { color: string; swatch?: string })[];
+export const appearanceAccentOptions: readonly (NamedOption<AppearanceAccent> & {
+  color: string;
+  swatch?: string;
+})[];
 export const activityEffectOptions: readonly NamedOption<ActivityEffect>[];
-export const activityPaletteOptions: readonly (NamedOption<ActivityPalette> & { color: string; stops?: readonly { offset: string; color: string }[] })[];
+export const activityPaletteOptions: readonly (NamedOption<ActivityPalette> & {
+  color: string;
+  stops?: readonly { offset: string; color: string }[];
+})[];
 export const defaultAppearance: Readonly<AppearancePreferences>;
-export const appearanceChoices: { readonly [K in Exclude<keyof AppearancePreferences, 'opacity' | 'fontSize'>]: readonly AppearancePreferences[K][] };
+export const appearanceChoices: {
+  readonly [
+    K in Exclude<keyof AppearancePreferences, 'opacity' | 'fontSize'>
+  ]: readonly AppearancePreferences[K][];
+};
 export const appearanceRanges: Readonly<Record<'opacity' | 'fontSize', readonly [number, number]>>;
 
 export function isAppearanceAccent(value: unknown): value is AppearanceAccent;

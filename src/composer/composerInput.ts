@@ -1,5 +1,3 @@
-// Adapted from Greenroom origin/main e8beec13, with the copyright holder's
-// explicit instruction to reuse the composer interaction in SecondU.
 import type { ClipboardEvent } from 'react';
 
 /** 输入框有文字或附件都可以发送。图片本身就是完整的用户输入，不强迫配一句占位文字。 */
@@ -21,45 +19,45 @@ export function canSendComposer(text: string, attachmentCount: number): boolean 
    ============================================================================ */
 
 const BLOCK = new Set([
-  "ADDRESS",
-  "ARTICLE",
-  "ASIDE",
-  "BLOCKQUOTE",
-  "DIV",
-  "DL",
-  "DT",
-  "DD",
-  "FIGCAPTION",
-  "FIGURE",
-  "FOOTER",
-  "H1",
-  "H2",
-  "H3",
-  "H4",
-  "H5",
-  "H6",
-  "HEADER",
-  "LI",
-  "MAIN",
-  "NAV",
-  "OL",
-  "P",
-  "PRE",
-  "SECTION",
-  "TABLE",
-  "TBODY",
-  "TD",
-  "TFOOT",
-  "TH",
-  "THEAD",
-  "TR",
-  "UL",
+  'ADDRESS',
+  'ARTICLE',
+  'ASIDE',
+  'BLOCKQUOTE',
+  'DIV',
+  'DL',
+  'DT',
+  'DD',
+  'FIGCAPTION',
+  'FIGURE',
+  'FOOTER',
+  'H1',
+  'H2',
+  'H3',
+  'H4',
+  'H5',
+  'H6',
+  'HEADER',
+  'LI',
+  'MAIN',
+  'NAV',
+  'OL',
+  'P',
+  'PRE',
+  'SECTION',
+  'TABLE',
+  'TBODY',
+  'TD',
+  'TFOOT',
+  'TH',
+  'THEAD',
+  'TR',
+  'UL',
 ]);
 
 function webHref(raw: string): string | null {
   try {
     const url = new URL(raw.trim());
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
   } catch {
     return null;
   }
@@ -69,7 +67,7 @@ function webHref(raw: string): string | null {
 export function richAnchorMarkdown(labelRaw: string, hrefRaw: string): string | null {
   const href = webHref(hrefRaw);
   if (!href) return null;
-  const label = labelRaw.replace(/\s+/g, " ").trim();
+  const label = labelRaw.replace(/\s+/g, ' ').trim();
   /* 当前轻量 markdown 语法不处理转义括号。碰到会破坏边界的文案或地址时直接保留完整
      裸地址，至少目标不会丢，也仍会被 LinkChip 识别。 */
   if (!label || /[\[\]\n]/.test(label) || /[\s)]/.test(href)) return href;
@@ -81,34 +79,34 @@ export function richAnchorMarkdown(labelRaw: string, hrefRaw: string): string | 
  * 继续走原生纯文本粘贴；因此普通文字、代码片段和 Vue.js 之类裸域名完全不受影响。
  */
 export function richClipboardText(html: string): string | null {
-  if (!html.trim() || typeof DOMParser === "undefined") return null;
-  const doc = new DOMParser().parseFromString(html, "text/html");
+  if (!html.trim() || typeof DOMParser === 'undefined') return null;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
   let links = 0;
 
   const read = (node: Node): string => {
-    if (node.nodeType === 3) return node.textContent ?? "";
-    if (node.nodeType !== 1) return "";
+    if (node.nodeType === 3) return node.textContent ?? '';
+    if (node.nodeType !== 1) return '';
     const el = node as HTMLElement;
     const tag = el.tagName;
-    if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEMPLATE") return "";
-    if (tag === "BR") return "\n";
-    if (tag === "A") {
-      const made = richAnchorMarkdown(el.textContent ?? "", el.getAttribute("href") ?? "");
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') return '';
+    if (tag === 'BR') return '\n';
+    if (tag === 'A') {
+      const made = richAnchorMarkdown(el.textContent ?? '', el.getAttribute('href') ?? '');
       if (made) {
         links++;
         return made;
       }
     }
-    const inside = Array.from(el.childNodes, read).join("");
+    const inside = Array.from(el.childNodes, read).join('');
     return BLOCK.has(tag) ? `${inside}\n` : inside;
   };
 
   const text = Array.from(doc.body.childNodes, read)
-    .join("")
-    .replace(/\u00a0/g, " ")
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n[ \t]+/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
+    .join('')
+    .replace(/\u00a0/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
   return links && text ? text : null;
 }
@@ -122,14 +120,28 @@ export function insertComposerText(value: string, inserted: string, start: numbe
 }
 
 /** Return true only when a rich link was handled; ordinary paste stays native. */
-export function pasteComposerLinks(event: ClipboardEvent<HTMLElement>, value: string, onChange: (value:string)=>void): boolean {
-  const rich=richClipboardText(event.clipboardData.getData('text/html'));
-  if(!rich)return false;
-  const target=event.target;
-  if(!(target instanceof HTMLTextAreaElement||target instanceof HTMLInputElement))return false;
+export function pasteComposerLinks(
+  event: ClipboardEvent<HTMLElement>,
+  value: string,
+  onChange: (value: string) => void,
+): boolean {
+  const rich = richClipboardText(event.clipboardData.getData('text/html'));
+  if (!rich) return false;
+  const target = event.target;
+  if (!(target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement)) return false;
   event.preventDefault();
-  const next=insertComposerText(value,rich,target.selectionStart??value.length,target.selectionEnd??value.length);
+  const next = insertComposerText(
+    value,
+    rich,
+    target.selectionStart ?? value.length,
+    target.selectionEnd ?? value.length,
+  );
   onChange(next.text);
-  requestAnimationFrame(()=>{if(target.isConnected){target.focus();target.setSelectionRange(next.caret,next.caret);}});
+  requestAnimationFrame(() => {
+    if (target.isConnected) {
+      target.focus();
+      target.setSelectionRange(next.caret, next.caret);
+    }
+  });
   return true;
 }

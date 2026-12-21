@@ -3,19 +3,37 @@ type FinanceTime = { text: string; title: string; timeZone: string | null };
 /** Format quote instants in their declared zone, or the browser's local zone. */
 export function createFinanceTimeFormatter(locale: string, preferredTimeZone?: unknown) {
   const options: Intl.DateTimeFormatOptions = {
-    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
   };
   let short: Intl.DateTimeFormat;
   try {
     short = new Intl.DateTimeFormat(locale, {
-      ...options, ...(typeof preferredTimeZone === 'string' && preferredTimeZone.trim() ? { timeZone: preferredTimeZone.trim() } : {}),
+      ...options,
+      ...(typeof preferredTimeZone === 'string' && preferredTimeZone.trim()
+        ? { timeZone: preferredTimeZone.trim() }
+        : {}),
     });
   } catch {
     short = new Intl.DateTimeFormat(locale, options);
   }
   const timeZone = short.resolvedOptions().timeZone;
-  const full = new Intl.DateTimeFormat(locale, { ...options, timeZone, year: 'numeric', timeZoneName: 'longOffset' });
-  const calendarDate = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const full = new Intl.DateTimeFormat(locale, {
+    ...options,
+    timeZone,
+    year: 'numeric',
+    timeZoneName: 'longOffset',
+  });
+  const calendarDate = new Intl.DateTimeFormat(locale, {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
   return (raw?: string | null): FinanceTime | null => {
     if (!raw) return null;
     const date = new Date(raw);

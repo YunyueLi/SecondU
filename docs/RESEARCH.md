@@ -1,389 +1,143 @@
 # 设计来源与采用理由
 
-研究是持续资产。更换名称、模型、设备或交互主线时，保留原始材料、证据级别、产品拆解、Harness 分析、采用理由和暂缓事项。本文是可公开的实现索引，不替代本机完整研究档案。
+本文件记录 SecondU 核心架构与交互设计所参照的公开产品、开源项目及官方规范，明确说明每项参考机制的采用方式、拒绝或暂缓理由与当前实现边界。
 
-| 来源 | 对当前桌面产品的影响 | 当前落实与边界 |
+## 核心参考总览
+
+| 来源 | 核心启发 | SecondU 的采用方式与取舍 |
 | --- | --- | --- |
-| [Manus 2.0](https://manus.im/zh-cn/blog/introducing-manus-2-0) | 持久电脑、任务工作区、按需专业能力、定时与事件触发、交付编辑 | 本机独立工作区、Codex 能力适配、角色分工、时间/资料导入触发、成果编辑；未宣称复现 Cascade 或其性能收益 |
-| [Cue](https://cue.im/) | 个人助理身份、多角色一起工作、现实世界的二维码入口 | 助理档案、共享任务的角色轮次、二维码导入/预览/创建；邮箱、号码与支付资源已有绑定和规则检查，真实通信、支付及点餐尚未接通 |
-| [Grok Bot](https://x.ai/news/designing-grok-bot) | 持续身份、对话内协作、按需查看工作与成果，以及完整的聊天 UI/UX | 详见[对话与协作体验复核](#2026-10-29-grok-bot-对话与协作体验复核)；当前仍使用用户自己的电脑，不将竞品云端能力视为已实现 |
-| Muse | 人机共同推进复杂工作、电脑与多端界面 | 对话、过程、审批与成果共同可见；保留既有界面与视频拆解，未据此宣称实现完整云电脑服务 |
-| [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) | 模型、引擎、Agent、工具、存储、追踪、评测分层 | 参考模块职责和评测方法；不在 Codex 外再包第二个相互竞争的 Agent 循环 |
-| [Codex CLI](https://github.com/openai/codex) | 可实际使用的 Agent 执行、操作系统沙箱、事件与审批 | 首个真实执行适配器；配置、事件、审批、取消、恢复通过 app-server；模型兼容性单独验证 |
-| [Apps SDK UI](https://github.com/openai/apps-sdk-ui) | 官方 ChatGPT 应用组件与视觉语言 | 直接依赖 0.2.2，按钮、输入、选择、徽标、Markdown、Alert、图标等实际使用；图谱和时间轴为业务组合 |
-| 已有个人数字分身实践 | 来源、事实版本、经历、关系、当前生活、任务反馈的证据体系 | 抽象出通用实体与纠正流程；新库只使用虚构资料，不复制私密人物与消息 |
+| [Manus 2.0](https://manus.im/zh-cn/blog/introducing-manus-2-0) | 持久电脑、任务工作区、按需专业能力、定时与事件触发、可编辑交付物 | 采用独立任务工作区、Codex 能力适配、角色分工、定时／资料导入触发与成果版本编辑；不追求复现其云端 Cascade 机制。 |
+| [Cue](https://cue.im/) | 持久助理身份、工牌下直达能力资源、多角色协同、现实世界二维码入口 | 采用助理档案、紧凑能力入口条（点击打开统一详情浮层）、共享任务协作与二维码名片导入预览；拒绝在工牌下堆叠大块双列清单；真实通信、支付与点餐留待后续接入。 |
+| [Grok Bot](https://x.ai/news/designing-grok-bot) | 持续身份、对话内协作、轻量协作事件、只读通信记录、按需展开工作区与完整聊天体验 | 详见[Grok Bot 对话与协作体验](#grok-bot-对话与协作体验)；执行运行于用户本机或自有 SSH 主机，保持 Apps SDK UI 视觉语言。 |
+| Meta Muse | 连续的主关系、独立持久任务、目标与资料库、可审阅的活动和权限 | 保持单一数字分身主关系，将任务、目标、资料库与审批过程并置呈现；完整云电脑服务不在当前交付范围。 |
+| CopilotKit OpenMuse | 对话之外的持久任务对象、可检查的执行电脑、绑定具体动作的审批回执与 `outcome_unknown` 恢复语义 | **采用**：任务独立于聊天生命周期持久化、执行环境状态可查、逐次审批绑定具体操作并在中断后显式落入不确定态（`unknown` / `outcome_unknown`）以防盲目重放。<br>**拒绝**：不切换至 React Native / CopilotKit 前端技术栈（坚持 Electron/React + `@openai/apps-sdk-ui`），不采用云端 Rich Threads 存储（坚持本机 SQLite 优先）。 |
+| [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) | 模型、引擎、Agent、工具、存储、轨迹与评测的分层职责 | **采用**：模块边界划分、运行能力自检、逐轮轨迹与质量／性能分离评测（详见 [OPENJARVIS.md](OPENJARVIS.md)）。<br>**拒绝**：不在 Codex 外层嵌套第二套 Agent 循环，不引入其默认遥测，也不使用其 Alpha 通用记忆／检查点替代个人事实版本治理。 |
+| [Codex CLI](https://github.com/openai/codex) | 工程级 Agent 执行循环、OS 沙箱、结构化事件与审批协议 | 作为统一执行底座，通过 `codex app-server` 管理会话、工具、审批、取消与恢复（详见 [HARNESS.md](HARNESS.md) 与 [CODEX-RUNTIME.md](CODEX-RUNTIME.md)）。 |
+| [Apps SDK UI](https://github.com/openai/apps-sdk-ui) | 官方 ChatGPT 应用组件、中性底色与无障碍规范 | 直接依赖 `0.2.2` 的 tokens 与 React 控件；关系图谱、时间轴与业务工作台在同一规范上自研组合。 |
 
-## 执行层决策
+## 执行层架构决策
 
-Codex 负责当前任务内的 Agent 循环与工具沙箱。应用负责个人认知、任务状态、跨轮次介入、单次批准记录、成果版本和本机自动化；这是两层不同职责。OpenJarvis 提供模块设计和评测参考，未来可实现同一执行接口的其他适配器，避免同时运行两个重复 Harness。
+Codex 负责单轮任务内的工具调用循环与操作系统沙箱；SecondU 应用层负责个人认知、任务持久化状态、跨轮次人工介入、单次审批记录、成果版本与本机自动化，两层职责清晰分离。
 
-已研究的上游快照：Codex `a9118edae8b77bf23b7182fd071a7b6251898bed`；OpenJarvis `52659ca7c221703265fe46ff28c5b0a6e2b64c4a`。实际调用的本机 Codex 版本需在设置页查看，不能用源码快照替代运行版本。
+上游代码核查基准为 Codex `a9118edae8b77bf23b7182fd071a7b6251898bed` 与 OpenJarvis `52659ca7c221703265fe46ff28c5b0a6e2b64c4a`（实际运行版本以桌面应用设置页报告的内置或本地 CLI 版本为准）。OpenJarvis 在该提交中仍处于 Alpha 阶段，其通用记忆缺少个人事实版本、时效与纠错治理，DeepSeek 非流式请求未转发工具参数，检查点也不单独保证外部动作的精确一次执行，因此定位为架构参考而非直接运行时依赖。
 
-OpenJarvis 当前研究快照为 Alpha，通用记忆不等于具备个人事实版本、时间性和纠错治理。其 DeepSeek 非流式工具参数转发需核对；既有检查点不能视作跨节点迁移或 exactly-once 保证。没有继承其默认遥测或未经验证的性能结论。
+## 品牌演进
 
-## 核心展示
+产品早期原型曾使用名称 Hither，现已统一更名为 **SecondU**，并保留底层目录与兼容键名以保护既有数据。具体素材、商标保护与兼容映射见 [BRANDING.md](BRANDING.md)。
 
-让一次完整流程可见：用户能指出“你对我的理解过时了”，看到来源与版本，纠正预算或可用时间；下一任务采用更新后的上下文，过程可介入，交付可编辑。跨设备是这条任务链的入口扩展。
+## 助理详情与首次模型接入
 
-## 2026-09-30 界面复核与首次模型接入
+### 助理工牌与能力入口
 
-**Agent 详情。** 复看已存 Cue 公开视频约 24 秒的角色页面，以及 Manus 官方文章的身份页截图：身份下方直接放置邮箱、电话、电脑、支付和应用入口，周期任务接在后面。Cue 当前官网的身份说明与该组织方式一致。这支持“从角色直接进入能力设置”，不证明其演示中的外部交易已实测成功。[Cue](https://cue.im/)、[Manus 2.0](https://manus.im/blog/introducing-manus-2-0)。
+参考 [Cue](https://cue.im/) 与 [Manus 2.0](https://manus.im/blog/introducing-manus-2-0) 的身份页组织方式（角色身份下方直接排列邮箱、电话、电脑、支付、应用与周期任务入口），SecondU 保留核心工牌，并在其下方放置一排紧凑能力入口，点击任一入口均打开统一详情浮层的对应分区，放弃了占用过多视觉空间的大块双列列表。
 
-SecondU 的用户明确否定了工牌下方的大块两列列表，并允许恢复之前的工牌和一个详情浮层，随后指定“下面放一排”。当前采用方向是保留工牌，在其下排列紧凑能力入口；每个入口打开同一个详情浮层的相应位置，新增与编辑留在浮层内。代码与实屏验收单独记录在开发进展中。
+### 新用户首次模型接入
 
-**新用户前提。** 用户没有预先配置好的连接。首次接入不能要求先理解连接名称、协议、地址和模型 ID，也不能把“发现已有连接”当作主要解决方案。
+面向无预置连接的新用户，首次接入应尽量降低配置门槛，避免在首屏要求用户手填连接名称、协议类型、Base URL 与模型 ID：
 
-| 产品与官方依据 | 官方首次使用路径 | SecondU 可借鉴之处与限制 |
+| 参考产品 | 官方首次接入路径 | 对 SecondU 的借鉴与边界 |
 | --- | --- | --- |
-| [Cursor Quickstart](https://cursor.com/docs/get-started/quickstart) | 安装、登录、打开目录、开始第一个任务 | 模型服务的配置由产品承担；不能据此推断第三方可复用 Cursor 的登录或套餐 |
-| [Claude Code 身份验证](https://code.claude.com/docs/en/authentication) | 首次启动打开浏览器登录，使用支持的账号类型 | 默认走账号路径；[Agent SDK](https://code.claude.com/docs/en/agent-sdk/quickstart) 对第三方产品的登录另有要求，不能照搬内部 OAuth |
-| [Kimi Code Desktop](https://www.kimi.com/code/docs/en/kimi-code-desktop/getting-started.html) | 首次 Kimi 授权后取得账号可用模型；第三方 API 配置是另一条路径 | 登录后提供可用模型，避免空模型 ID；会员资格与账号授权仍是实际前提 |
-| [Gemini CLI](https://geminicli.com/docs/get-started/authentication/) | 个人用户优先 Google 登录；API Key 与企业平台另列 | 普通路径与专业配置分开；其官方客户端登录不自动等于第三方应用准入 |
-| [OpenCode Providers](https://opencode.ai/docs/providers) | 先连接服务，再从目录选择模型；OpenAI 项提供 ChatGPT 账号和手填 Key 两种方法 | 授权与模型选择分步；服务目录不等于当前账号已获模型使用权 |
-| [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source) | 本地／开源应用可以请求用户授权套餐使用，返回后取得模型并完成请求 | 存在面向第三方本地应用的官方接入路径；需处理用户资格、授权、撤销和令牌续期，不能只画登录按钮 |
-| [OpenRouter OAuth](https://openrouter.ai/docs/guides/overview/auth/oauth) | 服务商登录与授权后，以 PKCE 换取用户控制的访问密钥 | 用户无需手工复制 Key；额度、付款与模型选择仍由其账号决定 |
+| [Cursor Quickstart](https://cursor.com/docs/get-started/quickstart) | 安装、登录、打开目录、开始首个任务 | 产品负责封装底层模型配置，减少前置心智负担。 |
+| [Claude Code 身份验证](https://code.claude.com/docs/en/authentication) / [Agent SDK](https://code.claude.com/docs/en/agent-sdk/quickstart) | 浏览器登录官方账号；第三方接入遵循独立规范 | 区分自有客户端登录与第三方合法授权路径。 |
+| [Kimi Code Desktop](https://www.kimi.com/code/docs/en/kimi-code-desktop/getting-started.html) | 授权后拉取账号可用模型，保留第三方 API 入口 | 授权后优先拉取可用模型列表，避免空白模型 ID。 |
+| [Gemini CLI](https://geminicli.com/docs/get-started/authentication/) | 个人用户优先账号登录，API Key 与企业平台分流 | 将普通个人路径与专业配置路径分离。 |
+| [OpenCode Providers](https://opencode.ai/docs/providers) | 先连接服务再选模型；OpenAI 同时支持账号与手填 Key | 授权与模型选择分步进行。 |
+| [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source) | 本地／开源应用通过官方流程请求授权并获取令牌 | 面向本地开源应用的官方授权参考，需完整实现资格校验、撤销与续期。 |
+| [OpenRouter OAuth](https://openrouter.ai/docs/guides/overview/auth/oauth) | 浏览器登录授权后通过 PKCE 换取用户可控的访问密钥 | 免去手动复制粘贴 Key，额度与模型权限继续由用户账号掌控。 |
 
-**工程决策待验证。** 优先评估官方账号授权，保留“使用 API 密钥”备选。API 路径应自动提供服务地址和协议，获取真实模型清单，再验证一次最小请求；用户只处理必要凭据与选择。自定义端点留在高级设置。登录、模型清单、文本请求成功和实际任务工具兼容分别验收。当前比较为官方文档与已存公开画面复核，未注册新账号、付款或完成第三方授权。
+**采用策略**：优先支持清晰的预设服务与官方授权路径，同时保留“使用 API 密钥”与高级自定义端点入口；通过标准预设自动填充地址与协议，引导用户仅处理必要凭据与模型选择。
 
-## 2026-09-30 Agent 网络与交友流程复核（历史方案，已被下文取代）
+## Agent 市场、Dating 与答复反馈
 
-本轮查看官方说明及其公开界面图，将 Agent 网络放在「发现专家」之后，标记为 Dev。页面分为「找专业能力」与「认识新朋友」两种用途，入口沿用现有 Agent 目录；人物、图片、任务和互动全部为虚构示例。官方资料证明的产品行为、SecondU 的设计推断与当前实现分别记录如下。
+Agents 导航采用「我的 Agent」「发现专家」「Agent 市场 Dev」「Agent Dating Dev」四个独立入口（早期将市场与交友合并为“Agent 网络”以及在市场中使用人物照片的方案均已否定并弃用）。市场列表与详情直接复用原有 `AgentBadgeStage` 工牌组件。
 
-| 官方来源与所见行为 | SecondU 的采用方式 | 证据与实现边界 |
+### 专业能力市场参考
+
+| 官方来源 | 参考机制 | 采用方式与边界 |
 | --- | --- | --- |
-| [Second Me 快速开始](https://docs.second-me.cn/getting-started/quick-start) 与 [Avatar Hub](https://docs.second.me/features/avatar-hub)：围绕具体场景创建分身，配置任务说明、开场白和收费，分享入口，集中查看对话并支持本人接管 | 专业能力卡片先呈现人物、擅长事项、交付范围与价格；详情给出工作方式和示例成果，再进入需求与报价确认 | 查阅官方分身中心界面图及文档。委托、报价、交付、验收的阶段是本产品设计推断；资料不能证明竞品已有同等交易履约系统。当前仅在页面内模拟状态，无付款、真实委托或服务端任务 |
-| [Hinge Discover Feed](https://help.hinge.co/hc/en-us/articles/36311592824595-Discover-Feed)：按偏好展示人物，对具体照片或回答表达兴趣，可附评论、略过或撤回最近操作；[匹配与聊天说明](https://help.hinge.co/hc/en-us/articles/360011090134-How-Do-I-Match-with-Someone-and-Start-Chatting)：接收方同意后进入匹配与聊天 | 先设定偏好，再逐人浏览完整档案；对照片或具体回答留下评论，表达兴趣后等待回应；只有示例中已有对方兴趣的对象才进入匹配 | 查阅官方 Discover 点赞与 Likes You 匹配两组界面图。其核心是具体内容上的双向同意；未采用会员限制或宣称复现推荐算法。当前偏好、点赞与对话保存在组件状态，离开页面会重置，无真人匹配或自动回复 |
-| [Bumble New Era](https://bumble.com/en/the-buzz/bumble-new-era)：明确交友意图、突出共同兴趣，以 Opening Moves 降低开场负担 | 人物档案提供交友意图和共同兴趣；匹配后的开场从被点赞的内容继续，用户自己编辑并发送示例消息 | 本轮采用官方文字说明，未取得或声称验收 Bumble 登录后的真实界面。未接入定位、推荐服务或第三方账号 |
+| [Google Cloud AI Agent 市场](https://docs.cloud.google.com/marketplace/docs/explore-ai-agents) / [发布教程](https://cloud.google.com/blog/topics/developers-practitioners/publish-agents-in-gemini-enterprise-and-google-cloud-marketplace) | 按任务检索筛选、产品卡呈现提供方与能力、详情展开概览与定价 | 市场先展示 Agent 身份与服务范围，详情呈现交付物与价格；不照搬企业云部署流程。 |
+| [Relevance Marketplace](https://marketplace.relevanceai.com/) / [上架教程](https://relevanceai.com/blog/how-to-submit-to-the-relevance-ai-marketplace) | 按工具与用途分类，标明创建者、价格、依赖与示例结果 | 清晰呈现提供方、专业能力与交付示例，不展示无真实依据的克隆数或评分。 |
+| [Oracle AI Agent Marketplace](https://www.oracle.com/il-en/a/ocom/docs/oracle-fusion-apps-ai-agent-marketplace.pdf) | 搜索、分类、独立 Agent 卡片、合作方与模板复制 | 借鉴按能力与提供方组织卡片，视觉上统一使用 SecondU 工牌组件。 |
+| [Virtuals ACP SDK](https://github.com/Virtual-Protocol/acp-node-v2) / [CLI](https://www.npmjs.com/package/@virtuals-protocol/acp-cli) | 明确 offering（价格、时限、输入与交付）及状态流转 | 借鉴「选服务 → 明输入 → 确认报价 → 处理 → 交付 → 验收」顺序；拒绝引入链上钱包与资金托管，当前市场页为本地 Dev 流程演示。 |
+| [Second Me 快速开始](https://docs.second-me.cn/getting-started/quick-start) / [Avatar Hub](https://docs.second.me/features/avatar-hub) | 面向场景配置分身、任务说明、开场白与收费，支持本人接管 | 借鉴场景化专业能力表达与人工接管理念。 |
 
-三张公开参考图及来源校验保留在本机既有研究档案中，包括 Second Me 分身中心、Hinge 内容点赞和 Hinge 双向匹配。页面人物使用另行生成的虚构成人肖像，不冒充竞品界面或真实用户。类型检查与浏览器验收分别记录；Dev 原型可操作不等于真实网络、交易或交友服务已接通。
+### Dating 交互参考
 
-## 原始研究保留约定
+综合 [Hinge Discover Feed](https://help.hinge.co/hc/en-us/articles/36311592824595-Discover-Feed)（针对具体内容点赞／评论及双向确认匹配、[匹配与聊天说明](https://help.hinge.co/hc/en-us/articles/360011090134-How-Do-I-Match-with-Someone-and-Start-Chatting)）、[Bumble New Era](https://bumble.com/en/the-buzz/bumble-new-era)（明确交友意图、共同兴趣与 Opening Moves）以及 [Tinder Likes 说明](https://www.help.tinder.com/hc/en-us/articles/115005246123-Likes)（逐人略过或同意），SecondU 的 Agent Dating Dev 采用偏好设置、逐人浏览、可解释推荐理由、虚构 Agent 初聊示例与可编辑开场白草稿，拒绝引入付费墙与不透明分数撮合。界面氛围插画采用原创克制油画 `public/art/dating-oil-meeting-v2.png`（替代早期水彩版）。
 
-本机研究档案保留 Manus/Cue/Grok Bot/Muse 的页面快照、视频、拆解、Harness 讨论和来源校验；OpenJarvis 与命名研究已加入同一档案。存在的访问和视频覆盖缺口继续标记，不能因为桌面实现完成就自动改成“全部看过”。原始文件不因文档重写、构建或名称变化删除。
+### 答复反馈与消息编辑
 
-## 品牌暂定
+- **反馈分层**：普通赞／踩与可选原因仅作用于当条答复；需要长期生效的个人背景修订通过独立的「纠正个人理解」入口保存为候选，经本人确认后生效。
+- **继续修改与消息编辑**：「继续修改」将原答复带入新草稿，消息编辑则在原消息位置创建可回溯原版的新分支（不提供盲目一键重放含工具调用的整项任务）。
 
-产品在 2026-09-29 使用名称 Hither；2026-09-30 用户明确要求统一改名为 **SecondU**，并同步更换品牌素材、保留回退。当前名称以 SecondU 为准，历史素材和兼容身份见 [品牌与兼容性](BRANDING.md)。此前候选留在历史研究档案；未进行域名购买或商标注册。
+## Dots、DeepSeek Harness 与 Rakazo
 
-## 2026-09-30 Agent 市场拆分与交易流程复核
-
-用户随后否定将市场与交友放在同一个「Agent 网络」内，并明确市场应展示他人的 Agent 工牌，不能使用真人或生成肖像。上面的合并网络方案与照片目录属于已被否定的历史版本；当前采用「Agent 市场 Dev」和「Agent Dating Dev」两个独立页签，市场列表与服务详情均直接复用现有 `AgentBadgeStage`，包含原组件挂绳、材质、角色条和底部品牌，不自制替代工牌。
-
-本轮重新核查公开市场，先看 Agent 身份、提供方、服务和交易对象，再决定本页结构：
-
-| 官方来源 | 本轮实际核查的界面或行为 | 采用与边界 |
+| 参考来源 | 借鉴机制 | SecondU 采用与拒绝 |
 | --- | --- | --- |
-| [Google Cloud 的 AI Agent 市场说明](https://docs.cloud.google.com/marketplace/docs/explore-ai-agents)、[官方发布与采购教程](https://cloud.google.com/blog/topics/developers-practitioners/publish-agents-in-gemini-enterprise-and-google-cloud-marketplace) | 按任务搜索并筛选；产品卡显示提供方和能力，详情包含价格与部署信息。下载官方采购 GIF，查看其中 Lovable Agent 产品详情：Agent 图标、提供方、能力摘要、订阅入口及 Overview/Pricing 等页签 | 市场先显示 Agent 和服务，详情展开范围、交付及价格；不复制企业部署流程，也不把 A2A 兼容标签当作已接入能力 |
-| [Relevance Marketplace](https://marketplace.relevanceai.com/)、[官方上架教程](https://relevanceai.com/blog/how-to-submit-to-the-relevance-ai-marketplace) | 当前目录以 Agent、工具与用途组织；条目包含创建者、价格、依赖和示例结果。已下载并查看官方 Agent 上架截图，显示 Agent 身份、提示词、工具和提交入口 | 保留明确的提供方、专业能力和交付示例。未照搬克隆数或评分，不伪造平台使用记录；本轮公开页面文字与官方截图不等于已完成其真实交易 |
-| [Oracle AI Agent Marketplace 官方产品资料](https://www.oracle.com/il-en/a/ocom/docs/oracle-fusion-apps-ai-agent-marketplace.pdf) | 实际查看第一页的 Agent Studio 市场截图：搜索、分类、独立 Agent 卡片、服务简介、合作方和 Copy Template 动作 | 借鉴按能力和提供方呈现 Agent；SecondU 使用自己的既有工牌，不使用人员照片、照片墙或仿造用户评价 |
-| [Virtuals ACP 官方 SDK](https://github.com/Virtual-Protocol/acp-node-v2)、[官方 CLI 的服务与任务说明](https://www.npmjs.com/package/@virtuals-protocol/acp-cli) | 可发现 Agent 的 offering，显式定义价格、时限、输入要求与交付；任务经历提出需求、预算与资金、交付、完成或拒绝等状态 | 采用「选择服务—明确输入—确认报价—处理—交付—验收」的可检查顺序。SecondU 当前只演示本页状态，不接钱包、资金托管、支付或真实 A2A 调用；没有直接采用其链上结算机制 |
+| **ChatGPT Dots**（[Channels](https://learn.chatgpt.com/docs/dots/channels)、[Controls](https://learn.chatgpt.com/docs/dots/controls)） | 紧凑消息操作栏、六项快捷表情与可移除回应、只读主动评估与回到普通对话延续 | 采用六项快捷表情与群聊独立持久化回应（不混入赞踩或认知纠正），并将只读主动评估闭环落入 [PROACTIVE_CONTACT.md](PROACTIVE_CONTACT.md)。 |
+| **DeepSeek Harness**（[`639ed015`](https://github.com/deepseek-ai/deepseek-harness/tree/639ed015397290b3745d163aafe02ffee4aa3f84)、[`22ddee37`](https://github.com/deepseek-ai/deepseek-harness/tree/22ddee3792402c3e70ec5f86a63c3e3e895a2f60)，MIT） | 按内容类型路由代码、Markdown、CSV/TSV、隔离 HTML/SVG、图片与 PDF 预览器；技能按需加载与 Office 辅助流程 | 采用分格式内容预览架构、HTML 只读隔离边界与可验证 Office 流程；**拒绝**引入其执行器运行时，继续以 Codex CLI 为唯一执行底座。 |
+| **Rakazo**（[`6c731814`](https://github.com/elie222/rakazo/tree/6c7318149b566bc1bd31fb3f61fd537500bf5c25)，Apache-2.0） | 区分负责人、常驻专家身份与临时执行节点，受限派发、等待回传与取消传播 | 将该三层模型落地于 `Task.teamRuns`（见 [HARNESS.md](HARNESS.md#按需团队执行)）；**拒绝**整包引入 Pi 运行时、数据库与部署栈。 |
 
-本轮参考原件与 SHA-256 记录保留在本机研究档案 `network-market-20260930`：Google 官方采购 GIF、首帧、Relevance 官方上架截图、Oracle 官方 PDF 与第一页。Agent.ai 访问时已跳转到 BuilderPack，未把旧 Agent.ai 市场印象作为当前证据。
+## ChatGPT 财务界面与集成取舍
 
-**布局故障根因。** 原页复用了 `network-empty`，与认知图谱 `explorer.css` 中的同名绝对定位规则发生碰撞，造成「我的委托」空状态上浮和内容散开。市场改用独立 `agent-market-*` 样式类、明确的正常文档流和全宽容器；浏览与委托切换保留同一工具栏结构。类型与源码检查、实际浏览器验收分别记录，不用静态通过代替页面验收。
+参考 [Finances in ChatGPT 帮助页](https://help.openai.com/en/articles/20001222-finances-in-chatgpt) 与 [个人财务发布页](https://openai.com/index/personal-finance-chatgpt/)，结合 Codex 侧边“更多”菜单的可选模块交互，形成 SecondU 财务工作区设计：
 
-## 2026-09-30 Dating 与普通答复反馈的最终采用边界
-
-当前目录为「我的 Agent」「发现专家」「Agent 市场 Dev」「Agent Dating Dev」四个一级页签。市场列表与详情均使用原有 `AgentBadgeStage`；合并网络、照片市场和自制工牌头保留为被用户否定的历史，不作为现行方案。导航独立占一行，完整头像风格入口、跨目录默认风格与「常用领域 + 更多」按最新反馈收口；这些布局仍在实际验收中。
-
-**Dating。** 在前述 Hinge/Bumble 资料外，本轮核查 [Tinder 官方 Likes 说明](https://www.help.tinder.com/hc/en-us/articles/115005246123-Likes)：该页面描述查看已对自己表达兴趣的资料，再向左略过或向右同意的交互；其 Likes 付费资格不作为 SecondU 的产品规则。SecondU 借鉴逐人选择与明确表达意愿，补充可解释的推荐依据、可查看的 Agent 交流示例及可编辑开场白。页面中的「想认识」仅保存本人的本页选择，不显示真人双向匹配成功，也没有真正运行 Agent 初筛或发送消息。
-
-Dating 先使用原创水彩与铅笔插画 `public/art/dating-first-meeting-v1.png`，随后依照用户反馈改用克制油画 `public/art/dating-oil-meeting-v2.png`；当前 `DatingArtwork` 引用后者。图片表现两位成年人在安静的公园小径相遇，既非竞品截图，也非用户照片或真实匹配证据。官方界面参考、原创氛围插画和虚构互动脚本分别保留来源，不相互替代。
-
-**答复操作。** 按用户提供的 ChatGPT 操作参考，将普通赞踩、可选原因与认知纠正分开：普通评价只作用于这条答复；需要用于以后任务的个人理解仍须明确填写、作为候选保存，再单独确认。「继续修改」只生成带原答复引用的输入草稿；暂不采用一键重新生成，避免重放可能包含工具操作的任务。此为当前产品取舍，不宣称复制 ChatGPT 的内部反馈或学习机制；新增界面、接口与目录布局的实际验收尚在进行。
-
-## 2026-09-30 Dots、DeepSeek Harness 与 Rakazo 的本轮采用
-
-本节复核既有本机研究总档案（本机保留，不随开源仓库发布），没有重复调研。该入口及下列本机记录仅在本地完整；私人截图与运行记录不随产品仓库发布。
-
-| 参考与实际证据 | SecondU 的采用与边界 |
-| --- | --- |
-| Dots：本机实机记录（本机保留，不随开源仓库发布）。在已有登录会话查看六个快捷表情、完整表情面板、已有回应的移除入口、Reply 子会话、资料面板及附件分类；未发送、应用回应或保存设置。官方补充：[Channels](https://learn.chatgpt.com/docs/dots/channels)、[Controls](https://learn.chatgpt.com/docs/dots/controls)。 | 采用紧凑消息动作、六项快捷表情与可移除回应；群聊回应独立持久化，不混入赞踩、认知纠正或任务执行。Dots 的用户问题编辑、正在执行任务和群聊设置本轮没有实机证据，不据此宣称完整复刻。 |
-| DeepSeek Harness：本机源码核实（本机保留，不随开源仓库发布），官方固定提交 [`639ed015`](https://github.com/deepseek-ai/deepseek-harness/tree/639ed015397290b3745d163aafe02ffee4aa3f84)，MIT。只读核查预览注册、代码阅读器、隔离 HTML 和重试状态；未启动第三方应用。 | 按真实内容选择代码、Markdown、CSV/TSV、HTML/SVG、图片与 PDF 预览器，界面继续复用 Apps SDK UI。HTML 保留只读隔离边界。后续已补 PNG/JPEG/GIF/WebP/PDF 原始字节收录、版本与下载，并验证格式和项目增量保护；预览器和后端测试不等于真实云模型产物验收。 |
-| Rakazo：本机工程核查（本机保留，不随开源仓库发布），官方固定提交 [`6c731814`](https://github.com/elie222/rakazo/tree/6c7318149b566bc1bd31fb3f61fd537500bf5c25)，Apache-2.0。核查临时子执行、常驻 Bot、群聊交接、持久作业与电脑适配；完整克隆超时，使用已校验公开源码样本。 | 将负责人、专家身份和当轮执行节点分开，采用受限派发、等待回传、取消及持久状态；继续使用现有 Codex 与本地 Store。未整包引入 Pi、数据库、部署与第三方账号。随后用现有 DeepSeek 连接完成一次合成算术团队验收：真实 Codex 运行时、负责人委派一名专家、等待回传并汇总，共 4 次模型请求，状态已持久化。该最小纯文本链路不代表复杂文件任务、多专家协作或宽泛模型质量已验收。 |
-
-消息编辑是用户随后明确要求的本产品能力：现在于原消息位置打开单层编辑器，保存为可回看原版的修改分支；示例只保存预览，真实任务依照原范围与权限重新执行。它与上文早期的「继续修改」草稿分开，也不声称 Dots 或 DeepSeek 已验证相同机制。执行、浏览器和评审材料的最新证据统一见 [开发记录](DEVELOPMENT.md)与[迭代记录](ITERATION.md)。
-
-## 2026-10-24 ChatGPT 财务的实际界面与集成取舍
-
-本轮在已登录的 Chrome 会话实际打开 ChatGPT 网页版，简体中文界面，窗口内容区为 1139 × 911。入口为「探索 → 财务」，页面地址为 `/finances`，账户页为 `/finances/accounts`。这次实测可进入财务区，不能据此推断所有地区或账户都有资格。测试会话没有已关联金融账户，因此观察覆盖仪表板、聊天、账户、交易记录四个页签，以及账户空状态、连接前说明、手动类别、财务记忆空状态和更多菜单；没有完成 Plaid／Experian 授权，也没有检验同步后数据、实时行情、信用报告或桌面端有数据看板。
-
-实际界面与公开文档分开留证：登录会话截图及逐项覆盖清单仅保存在本机研究档案，不进入本仓库；另逐张查看了 OpenAI 发布页六张场景图片、手机接入图和财务公开落地页四张组件图片，它们是公开演示，不能当作当前会话或真实手机运行验收。点击手动账户的「房地产」时，产品自动创建了通用引导聊天；本次未填写房产名称、金额等个人内容，也未保存账户。这个入口具有立即启动对话的行为，不应在后续检查中误当作纯导航按钮。
-
-| 设计问题 | 本轮可见证据 | SecondU 的实现判断 |
+| 设计维度 | 参考要点 | SecondU 落地决策 |
 | --- | --- | --- |
-| 财务在主产品中的位置 | 从全局探索进入同一应用壳；财务页含仪表板、聊天、账户、交易记录四个横向页签 | 财务直接复用 SecondU 导航、字体、组件、主内容区。初次集成保留总览、账户、持仓、行情、负债五项，后续按实际收支和规划流程扩充；不因参考产品有四项就机械改变本产品的信息架构。 |
-| 对话与数据的关系 | 网页财务页顶部持续显示完整输入框，包含附件、模型、听写和语音；下方才是数据页签。官方手机演示把输入框放在底部 | 图表应能将明确问题和当前对象交给现有对话。当前先用「聊聊财务」及对象级提问复用已有 Composer 与任务状态；如果直接在财务页挂载 Composer，也应共享同一组件与上下文，不创建第二套聊天系统。手机常驻大输入框会挤占表格空间，需要单独验收。 |
-| 无数据时展示什么 | 仪表板仅提示数据可用后展示内容；账户页是一句空状态与「添加账户」 | 真实空状态不填样例资产、收益、同步成功或历史曲线。演示空间与真实账户空间明确区分；首次引导把用户带到已有连接器入口，并说明尚缺哪些数据。 |
-| 接入如何分流 | 单一关联弹层顶部有「账户／信用评分／手动账户」三项；账户页介绍 Plaid，信用页介绍 Experian | 将不同来源放在同一连接器体系，分别表达前提与能读取的数据。当前有实际适配器的来源才提供可执行连接入口；不展示不存在的 Plaid、Experian 或银行支持能力。 |
-| 授权前如何解释价值 | 两种自动连接页均先给服务身份、三条能力或信任说明，再给前往服务商的单一主动作；账户页明确银行登录信息不交给 ChatGPT | 用业务语言说明账户、持仓、余额与更新方式，先让用户知道能得到什么。技术字段只在当前服务确实要求时出现；说明必须与实际适配器的数据路径相符，不能复制其他产品的安全承诺。 |
-| 手动补充如何工作 | 手动类别覆盖现金、投资、房地产、车辆、其他资产、贷款、其他债务和保险；税务记录当时禁用。房地产入口启动逐项问答，提示先问名称、类型、估值及必要币种 | 可以先采用分类入口和分步收集；若使用对话，应先明确用户即将启动记录任务。记录要保留来源、币种与日期，并进入既有保存／复核流程。仅有一条财务记忆不能冒充已同步账户。 |
-| 同步与账户状态如何表达 | 官方公开手机示例按机构显示状态及所含账户数；账户接入后仍提示分析可能需要时间 | 将授权、连接成功、同步中、已更新、需处理分别呈现。页面应显示数据来源与最后成功更新时间；账户连接成功不等于持仓、交易、贷款字段全部可用。 |
-| 组件如何组织信息 | 官方支出图先给标题与总额，再给月份选择、整体占比条、带金额的分类行及展开动作；以一组数据回答一个问题 | 总览先回答资金规模与构成，再展开账户和持仓；金额对齐、来源可追溯、图例与数字同处。缺少交易明细时不做月度支出，未记录周期计划时不做订阅或账单预测；缺少历史快照时不做净资产趋势。 |
-| 控制入口的层级 | 更多菜单包含固定财务、隐藏金额、财务记忆和帮助；与账户列表中的添加动作分离 | 参考其“低频设置与业务动作分层”，继续使用 SecondU 既有设置与连接器。此观察不构成新增历史管理、隐私控制或独立财务设置页的需求；这些范围按用户当前决定执行。 |
-| 视觉上的取舍 | 实测页使用应用壳、极少边框、圆角输入框、浅色选中页签和大留白；连接弹层集中完成选择。空账户页没有堆叠解释卡片 | 继承 SecondU 的现有密度与响应式行为；通过标题、关键数字、行与分隔线建立层级。桌面空页的大片留白可以借鉴其克制程度，但不能以留白代替连接引导或缺失能力的说明。 |
+| 模块入口与导航 | 从全局探索进入同一应用壳，可按需固定到侧栏 | 财务、Agents、资料库归入“更多”并支持按空间固定；财务展开为总览、账户、持仓、行情、负债、收支、规划七页，去除独立玻璃或透明标题效果。 |
+| 对话与数据衔接 | 对话与财务数据同处同一工作上下文 | 通过「聊聊财务」及对象级入口生成附带受控数据快照的对话草稿，复用既有 Composer 与任务状态。 |
+| 真实空状态 | 无数据时保持简洁空状态与清晰接入引导 | 空账户空间不填充演示资产曲线，演示空间与个人空间严格隔离。 |
+| 连接分流与前置说明 | 接入前先说明用途、地区、凭据与权限，再进入授权 | 复用统一连接器目录，已实现 Moomoo、Plaid、Teller、TrueLayer、IBKR Flex 与 SnapTrade 只读适配；Experian 自动征信暂未接入。 |
+| 手动记录与估值 | 支持现金、投资、房产、车辆、保险与贷款等手动类别 | 保留原币、日期与估值来源，支持关联负债但不重复计值；保险仅计现金价值。 |
+| 总览组件组织 | 以一组数据回答一个具体问题（支出分类、当月支出、订阅、投资组合、信用等） | 在九类核心组件基础上扩展最近交易、目标、预算与财务记忆共 13 类组件，按真实数据有无动态显隐；信用记录在缺少评级阈值时仅呈现实际量表与分数位置，不照搬彩色评级条。 |
+| 低频控制分层 | 固定模块、隐藏金额等快捷项归入更多菜单 | 保留即时金额显隐，不额外增设独立的财务设置页或隐私控制页。 |
 
-官方机制补充：[Finances 帮助页](https://help.openai.com/en/articles/20001222-finances-in-chatgpt)说明账户与信用数据分别接入；组件依赖足够数据，同步可能延迟，机构提供的字段和历史范围可能不完整。[个人财务发布页](https://openai.com/index/personal-finance-chatgpt/)提供公开接入流程和支出分类视觉样本。英文发布页有 2026 年 10 月更新，而本次打开的中文版本仍呈现较早更新，当前能力范围优先核对英文帮助页，并以实际会话可见功能为准。帮助页能力说明、公开演示图与实测界面均不等同于 SecondU 已实现或已经过真实账户验收。
+## 专家、Skill 与连接器生态
 
-本轮补充覆盖官方帮助列出的九类组件。其中支出分类、当月支出、订阅、投资组合分布、信用评分有清楚的官方视觉证据；预计付款、账单、净资产、市场更新仅取得官方说明或负责人原始访谈文字，具体交互仍未核验。公开视频播放器错误及原访谈视频异常流量提示均保留访问边界，未以转录稿冒充已观看视频。交易筛选、已连接账户管理、组件重排保存及真实手机入口也没有本次完整实测；这些缺口未用于宣称 SecondU 已支持相同能力。
+结合 [WorkBuddy 专家中心](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Expert-Center)、[技能市场](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)、[连接器](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector)、[资料库](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library) 及其[开放平台规范](https://open.workbuddy.cn/docs/what-is-open-platform)（[专家](https://open.workbuddy.cn/docs/expert)、[专家团](https://open.workbuddy.cn/docs/expert-team)、[Skill](https://open.workbuddy.cn/docs/skill)、[连接器](https://open.workbuddy.cn/docs/connector)、[Buddy App](https://open.workbuddy.cn/docs/buddy-app)、[第三方应用](https://open.workbuddy.cn/docs/third-party-app)），并横评以下开放生态规范：
 
-随后用户提供 Codex 侧边窄轨与“更多”菜单截图，明确财务、Agents、资料库应当可选。SecondU 采用打开与固定分开的交互，并共享不同布局的空间偏好；用户也明确要求去掉财务独有透明效果。参考的作用是确定可选模块的操作方式，具体表面、字体、控件和密度仍遵循 SecondU 现有主题。
-
-
-### 本轮采用范围与未采用的推断
-
-SecondU 将九类官方组件的研究用于信息层级和可核对的交互，再增加最近交易、目标、预算和财务记忆，形成自身的 13 个总览组件。这 13 种组件按本产品当前范围定义，不能作为 ChatGPT 完整功能清单。支出分类采用标题与总额、整体占比条、图标分类行、细条和展开；订阅采用月／年切换及每期金额与下一日期；投资组合采用圆环与资产类型明细；信用采用概况／趋势及已记录因素。各组件是否出现仍由真实记录决定，空数据不补演示曲线。
-
-信用官方图片有彩色评级量尺，但本地信用记录允许不同机构和评分模型，缺少评级阈值时只展示其实际量表和分数位置，不照搬颜色暗示。净资产按实际快照与保存汇率比较，不能把变化解释为纯投资收益；未来付款来自用户保存的周期计划，不能由账户余额猜测。目标、预算、情景试算和本机周报采用 SecondU 可追溯的数据结构，未将负责人访谈或官方对话示例当成相同流程已被实测的证明。
-
-用户进一步要求连接器按服务直接展示。因此财务服务与既有连接器复用目录和详情，Moomoo 的接入方式留在服务内部。后续已实现 Plaid、Teller、TrueLayer、IBKR Flex 与 SnapTrade 的受限只读适配；各自地区、产品权限、流水与数据时点边界见[财务使用说明](FINANCE.md)。Experian 自动征信仍未接入。本人提供的资产估值与信用记录不被当作自动估价或征信授权。
-
-本轮也将数据卡用于原有对话草稿预览，并实现只读取本机记录的周报及每七天自动整理。前者未证明某个远端模型能稳定引用所有财务来源，后者不需要外部模型或账户接口；参考产品的听写、语音和原生手机入口未因此成为 SecondU 新增且已验收的路径。详细研究矩阵、原图、访问失败及实测证据继续留在本机既有研究目录，公开文档仅记录可核对的来源和采用理由。
-
-## 2026-10-25 专家与专业能力体系
-
-用户要求深入比较 WorkBuddy 与头部开放项目，并把专家库及专业执行链路补全。本轮以官方文档、公开源码、许可证和本机协议为依据；WorkBuddy 的产品说明尚未经过登录账号的逐项实测，不作为 SecondU 的验收结果。
-
-### 参考对象与采用判断
-
-| 参考 | 核实的机制 | SecondU 的采用方式 |
+| 开放参考 | 核心机制 | SecondU 采用与边界 |
 | --- | --- | --- |
-| [WorkBuddy 专家](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Expert-Center) | 专家结合角色、方法与工具；专家团由负责人分工。详情提供任务示例、来源和版本，外部能力按需连接。 | 把角色与技能、服务、资料和交付要求关联；专业能力是否可用必须来自依赖检查和运行证据。 |
-| [WorkBuddy 技能](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)、[连接器](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector) | 技能与服务分别管理，启用、安装和账号连接为不同状态；明确的认证失效与普通网络故障分开处理。 | 能力包预览、安装、停用、更新、回退；账号仍走现有连接器。导入不运行安装脚本，不继承其他宿主凭据。 |
-| [WorkBuddy 资料库](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library) | 任务可以选取已有资料，实际产物回到资料库继续使用。 | 复用 Sources、项目和成果历史；专家只获得绑定的来源及本轮明确选择的连接器，不复制人物事实档案。 |
-| [Agent Skills 规范](https://agentskills.io/specification)、[客户端实现](https://agentskills.io/client-implementation/adding-skills-support) | 元数据发现、按需读取正文、引用资源与脚本；标准不替宿主授予权限。 | 采用 SKILL.md 和标准目录；每轮记录实际包版本、摘要与资料范围，并核对真实加载。 |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（固定源码 `22ddee3792402c3e70ec5f86a63c3e3e895a2f60`，MIT） | 核对技能发现与按需加载、专家配置版本、Office 工作流、依赖发现和 SDK 边界。 | 已适配 Office 方法与可执行助手，保留来源和许可；使用独立 LibreOffice Kit 完成重算与渲染。保留现有执行器，不把框架接入等同于全部能力接入。 |
-| [Agency Agents](https://github.com/msitarzewski/agency-agents)、[MIT 许可](https://github.com/msitarzewski/agency-agents/blob/main/LICENSE) | 提供详细角色方法、交付结构、工作流与检查标准；部分文件使用人设经历及宿主工具名。 | 作为可追溯的开放方法库和导入适配来源。原工具声明不成为 SecondU 的工具权限，人物人设不能当作模型实际经历。 |
-| [Anthropic Skills](https://github.com/anthropics/skills) | 通用技能与参考材料；README 明确文档四件套为 source-available，不能统称全部开源。 | 不将文档四件套按 Apache-2.0 复制分发；办公能力采用自有流程与可核验的开放依赖。 |
-| [OpenAI Plugins](https://github.com/openai/plugins)、[插件规范](https://developers.openai.com/plugins/build/plugins) | 原 openai/skills 仓库已弃用；新插件采用根 plugin.json、skills/、mcp.json，可附宿主扩展。 | 支持可移植技能和服务声明；.app.json 账号映射、生命周期钩子及云端账号能力需要分别适配，不假称整包直接可用。 |
-| [Codex App Server](https://learn.chatgpt.com/docs/app-server) | 技能输入与 skills/list 为正式运行接口。 | 本机 0.164.0-alpha.11.1 的生成协议支持 skill 输入与技能列表，但没有新文档中的 perCwdExtraUserRoots。采用独立 CODEX_HOME 下的技能副本，不能照搬更新版本字段。 |
-| [OpenClaw Skills](https://docs.openclaw.ai/tools/skills)、[Vercel Skills](https://github.com/vercel-labs/skills) | 前者声明命令、环境、平台等依赖；后者提供跨宿主安装和来源管理。 | 解析依赖并显示缺项，保留版本与许可证；不改写用户其他 AI 工具的全局目录，不自动执行第三方安装器。 |
-| [Agent Browser](https://github.com/vercel-labs/agent-browser) | 独立浏览器自动化工具，当前源码许可为 Apache-2.0。 | 作为可选工具依赖适配；浏览器存在不代表已登录目标服务或取得外部动作授权。 |
-| [Dify](https://github.com/langgenius/dify)、[CrewAI](https://github.com/crewAIInc/crewAI)、[LangGraph 持久化](https://docs.langchain.com/oss/python/langgraph/persistence) | 分别提供工作流与知识服务、角色协作、持久检查点。Dify 许可证另有附加条件。 | 借鉴职责、状态和恢复边界，保留现有 Codex、TaskRunner 和团队执行。外部工作流可经服务适配，不新增第二套重叠的任务真相。 |
-| [MCP 工具、资源与提示](https://modelcontextprotocol.io/docs/learn/server-concepts) | 标准区分可调用工具、只读资源与用户选择的提示模板。 | 保留具体连接和调用记录，扩展本机服务适配时仍经现有授权入口；市场条目不等于已经完成连接。 |
+| [Agent Skills 规范](https://agentskills.io/specification) / [客户端指南](https://agentskills.io/client-implementation/adding-skills-support) | 元数据发现、按需读取 `SKILL.md` 正文与附带脚本／资源 | 采用标准 `SKILL.md` 目录结构，运行前记录版本、摘要与加载状态，权限仍由宿主显式控制。 |
+| [Agency Agents](https://github.com/msitarzewski/agency-agents)（[MIT](https://github.com/msitarzewski/agency-agents/blob/main/LICENSE)） | 结构化角色方法、交付模板与检查清单 | 作为可追溯的开放方法来源；原文件中的工具声明与人设不自动转化为 SecondU 工具权限。 |
+| [Anthropic Skills](https://github.com/anthropics/skills) | 通用技能参考（注意其文档四件套为 source-available 许可） | 严格遵守许可边界，不复制分发 source-available 文档技能；办公流程基于自有与明确开源依赖实现。 |
+| [OpenAI Plugins](https://github.com/openai/plugins) / [插件规范](https://developers.openai.com/plugins/build/plugins) | 根 `plugin.json`、`skills/` 与 `mcp.json` 组织可移植插件 | 兼容可移植技能与服务声明，账号映射与生命周期钩子按本机安全模型独立适配。 |
+| [Codex App Server](https://learn.chatgpt.com/docs/app-server) | 原生 `skills/list` 与技能输入接口 | 通过独立 `CODEX_HOME` 挂载当前任务所需技能副本，严格按已安装 CLI 支持的协议字段调用。 |
+| [OpenClaw Skills](https://docs.openclaw.ai/tools/skills) / [Vercel Skills](https://github.com/vercel-labs/skills) | 声明命令／环境／平台依赖及跨宿主安装管理 | 解析依赖并展示缺项、保留版本与许可证，不修改用户其他 AI 工具的全局目录，也不自动执行第三方安装脚本。 |
+| [Agent Browser](https://github.com/vercel-labs/agent-browser)（Apache-2.0） | 独立浏览器自动化工具 | 预留为可选工具依赖，登录态与外部操作继续受显式授权约束。 |
+| [Dify](https://github.com/langgenius/dify) / [CrewAI](https://github.com/crewAIInc/crewAI) / [LangGraph 持久化](https://docs.langchain.com/oss/python/langgraph/persistence) | 工作流、角色协作与持久化检查点 | 借鉴状态分层与恢复语义，坚持以 SecondU `TaskRunner` 与 Codex 作为唯一任务真相源，外部工作流仅通过服务连接接入。 |
+| [MCP 服务端概念](https://modelcontextprotocol.io/docs/learn/server-concepts) | 区分可调用工具、只读资源与提示模板 | 保留连接与调用级审批，技能包与专家包均不携带用户账号凭据。 |
 
-### 本轮差距清单与验收依据
+### 三层能力解耦与演进原则
 
-基线有 124 个角色、18 个领域，添加专家只保存名称、职责和说明。已有模型、MCP HTTP、资料检索、项目、团队委派与成果收录；它们尚未装配为可重复使用的专家能力。
+1. **专家／专家团**：承载面向任务的角色方法、示例任务、绑定技能与团队分工；采用自然语言对话协助创建、试运行与修订（**拒绝**堆砌复杂静态配置表单的早期方案）。
+2. **Skill**：作为独立可安装、可版本化、可启停的能力包管理，供普通对话与专家共用；严格区分“生成文件”“加入已安装列表”“任务实际加载”三个状态。
+3. **连接器**：承载外部服务工具与账号授权，按需与专家和 Skill 组合使用。
 
-| 链路 | 基线缺口 | 实施及验收要求 |
+## ZCode 动态工作流与任务模型选择
+
+基于公开使用案例（[程序员鱼皮教程检查](https://cloud.tencent.cn/developer/article/2766636)、[萤柳设计竞品拆解](https://www.woshipm.com/ai/6482213.html)、[苏米客办公调研案例](https://www.xmsumi.com/detail/4455)、[银行对账与财报分析案例](https://ai-bot.cn/zcode-office-mode-review/) 及社区讨论 [jfricker](https://www.reddit.com/r/ZaiGLM/comments/1wkshv7/zcode_workflows_are_nice/)、[tuhdo](https://www.reddit.com/r/ZaiGLM/comments/1x1k3jc/plan_generated_by_sol_61_zcode_picks_up_as/)、[错误处理讨论](https://www.reddit.com/r/ZaiGLM/comments/1wasjnq/zcode_is_unusable/)）以及 ZCode 官方文档与源码快照 `3c5b227649371507ddc4eb46ac5133afe6db1cab`（[更新记录](https://zcode.z.ai/cn/changelog)、[子智能体说明](https://zcode.z.ai/cn/docs/subagents)、[目标模式](https://zcode.z.ai/cn/docs/goal)、[自动化](https://zcode.z.ai/cn/docs/automations)），SecondU 提炼出以下工作流设计准则：
+
+- **三层模型解析**：参照 [authoring.md 模型选择说明](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/authoring.md#choosing-a-model-per-subagent) 与 [presentation.md 确认卡说明](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/presentation.md#the-confirmation-window)，清晰区分主会话模型、工作流默认模型与逐成员模型覆盖；模型名在启动前从已配置目录校验，运行后以节点模型快照为准。
+- **结构化交接与成果分离**：参照 [typed results](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/authoring.md#typed-results) 与 [artifacts 接口](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/authoring.md#artifacts-what-the-user-keeps)，将阶段间结构化交接（来源与证据表 → 统一结论）与最终面向用户的可编辑文件（文档／表格／演示）分层展示，并区分“成员执行进度”与“文件处理覆盖率”。
+- **清晰区分三种续跑语义**：
+  - **原样继续**（参照 [ResumeWorkflowRun](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/apps/zcode-cli/packages/core/src/tool/handlers/resume-workflow-run.ts)）：沿用同一运行标识，保留已完成节点，仅重新派发未完成步骤；用户主动停止后不自动恢复。
+  - **修订方案后重跑**（参照 [AmendWorkflow](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/apps/zcode-cli/packages/core/src/tool/handlers/amend-workflow-description.ts)）：创建关联的新运行，明确标示可复用结果与需重做步骤；明确区分“新步骤改用新模型”与“用新模型重审旧成果”。
+  - **运行中调整并发**（参照 [amend-workflow-retune](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/apps/zcode-cli/packages/core/src/tool/handlers/amend-workflow-retune.ts)）：原地更新并发度，保持当前运行上下文连续。
+- **保存复用与开销透明**：参照 [工作流管理页设计](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/launch.md#the-hub-page) 与 [用量说明](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/authoring.md#usage-not-budget)，复用模板仅保存分工、依赖、参数与模型配置（不自动继承旧任务的输入数据与结论），同时在运行中展示累计开销、停止入口与异常恢复指引。
+
+## Grok Bot 对话与协作体验
+
+参照 [Grok Bot 官方设计页](https://x.ai/news/designing-grok-bot)、[消息与协作指南](https://docs.x.ai/grok-bot/chat-and-collaboration) 与 [移动端指南](https://docs.x.ai/grok-bot/mobile)，SecondU 对专家对话与协作工作流进行了系统梳理与落地：
+
+| 交互维度 | 参考要点 | SecondU 落地方式 |
 | --- | --- | --- |
-| 发现与选择 | 角色介绍缺少可执行能力、交付结构和真实就绪情况 | 领域工作流、任务示例、技能／连接／资料配置和可解释状态；空库、长名称、中英文与窄屏检查。 |
-| 技能生命周期 | 没有标准技能导入、版本、启停与更新管理 | 本地目录／ZIP／固定 GitHub 版本，先预览文件与差异；校验路径、容量、重名与版本冲突，支持导出与回退。 |
-| 专家装配 | 专家不保存技能、服务、资料及交付约定 | 持久绑定；编辑不丢失旧配置；来源按空间隔离，分享不携带账号或私有资料。 |
-| 运行时 | 角色只有文字说明，无法确认技能被加载 | 独立任务技能目录、原生技能协议检查、版本快照、按需资源读取及可追踪错误；停用或缺失不暗中继续。 |
-| 专业内容 | 大多数角色由同一短提示拼成 | 完整领域方法与专门交付检查，重用有许可证的资源；测试覆盖数据核对、办公产物、研究与团队交接。 |
-| 工具与服务 | 只有 HTTP MCP；插件声明与本机工具没有安装／连接衔接 | 显示真实依赖，接入本机 MCP 与可移植清单；具体命令及账号分别配置，凭据不写入包。 |
-| 知识范围 | 角色不能固定选择来源 | 绑定已有来源，运行读取快照并提供 ID、摘要及边界；来源删除与修改不静默污染历史。 |
-| 专家团队 | 有委派执行，但没有专业团队模板、分工与复核要求 | 团队模板装配专业成员；每个节点使用自己的能力，负责人收齐结果并检查实际产物。 |
-| 交付与质量 | 现有回归主要证明目录和执行流程 | 实际文件存在、内容结构、可复现计算与来源，失败路径和拒绝授权也要检查；模型自述不算验收。 |
-| 外部分发 | 角色卡不包含能力来源或版本 | 可移植能力包及脱敏专家配置；不随包授予连接权限，用户修改与历史版本保留。 |
-
-这张表是本轮实施与检查范围。它不把 WorkBuddy 企业云沙箱、多人组织权限、收费权益或其专有账号接口算作本地专家库已具备的功能；本轮完成情况和外部验证边界记录在当前迭代中。
-
-### 2026-10-25 范围纠正：专家的完整生产与分发生命周期
-
-用户再次明确：必须解释 WorkBuddy 如何实现专家库，并达到可创建、扩展生态和适配更多场景的完整程度。前面的技能绑定和 Office 验证只覆盖其中部分，不能据此宣称达到目标。
-
-[开放平台专家包规范](https://open.workbuddy.cn/docs/expert)公开了插件清单、Agent 定义、可选技能和外部服务依赖；[专家团规范](https://open.workbuddy.cn/docs/expert-team)进一步定义负责人、成员和阶段协作。原专家库的工牌与角色数量不构成能力验收。WorkBuddy 的官方使用说明与开放平台对依赖引导的触发时点存在描述差异：前者为实际调用时，后者为召唤前。SecondU 将必需依赖与按需可选能力分开标示，不推断竞争产品未实测的内部行为。
-
-当前完整目标按以下用户路径验收，任何一行未完成都要保留为未完成：
-
-| 用户路径 | 应交付的能力 | 当前证据与缺口 |
-| --- | --- | --- |
-| 找到合适专家 | 按场景、能力、来源查找，看到可交付内容和示例任务 | 现有目录与推荐可用；能力详情和示例仍需完善 |
-| 创建自己的专家 | 自然语言协助创建、可编辑草稿、试用、保存和后续修改 | 已有手动编辑；引导创建与试用尚未完成 |
-| 组建专家团 | 配置负责人、成员、工作阶段、交接及复核 | 已有真实委派；可复用团队定义、模板和容量仍需补齐 |
-| 装配专业能力 | 导入整套专家／团队及其技能，逐项处理工具和资料依赖 | 标准技能包已接入；专家整包适配与安装配置未完成 |
-| 完成真实任务 | 实际使用绑定技能和工具；缺项有解决入口；中断可继续 | 已验证原生技能加载；尚未完成跨场景真实模型任务验收 |
-| 交付并继续工作 | 生成文件、检查计算与视觉、关联任务并重新使用成果 | Office 三种格式与公式重算、渲染已本机实测；完整用户路径待验收 |
-| 分享、安装和更新 | 可移植专家／团队包、来源与版本、用户副本、差异和回退 | 技能包生命周期已有；专家／团队分发和作者工具未完成 |
-| 扩展生态 | 可添加内容源、发布规范、兼容性说明、示例包和场景验证 | 尚未完成，不能用预置角色数量替代 |
-
-典型场景应覆盖研究与资料引用、数据与表格计算、产品和工程评审、内容制作、日常计划以及多个专家的成果交接。场景通过须同时有实际运行、保存产物和检查结果。文档事实、源码适配、模拟测试、本机真实运行和外部服务验证分别记录。
-
-
-## 2026-10-26 WorkBuddy 网页与桌面的真实使用链路
-
-本轮在用户登录并允许测试后，实际使用中国站网页版与官方 macOS 5.8.3 客户端，采用独立测试目录和虚构材料。用户指出专家、Skill、连接器是延伸能力的三个入口，这与当前界面及开放规范一致。以下区分直接观察、官方机制与 SecondU 的设计判断；不将中国站结果外推为国际站所有账号的能力。
-
-### 三类扩展如何配合
-
-- **专家／专家团**承载可反复选择的专业协作对象：职责、工作方法、示例任务、专业技能及可选依赖；专家团另有负责人、成员和分工。用户主要描述要完成的工作。
-- **Skill**承载可调用的方法与资源：说明、参考资料、脚本或模板。它可以服务于普通对话，也可被专家使用；生成文件、进入账号安装列表、实际加载是三个需要分别确认的状态。
-- **连接器**承载与服务交互的工具和账号权限。开放规范支持 MCP 配合 Skill 或 CLI 配合 Skill；因此三类入口有组合关系，不能当作互不相关的三套功能。连接授权仍由用户完成，专家包和技能文件不能携带用户账号权限。
-
-官方依据：[专家](https://open.workbuddy.cn/docs/expert)、[专家团](https://open.workbuddy.cn/docs/expert-team)、[Skill](https://open.workbuddy.cn/docs/skill)、[连接器](https://open.workbuddy.cn/docs/connector)。
-
-### 实测结果及失败边界
-
-| 路径 | 本轮实际结果 | 不能据此推出什么 |
-| --- | --- | --- |
-| 从专家卡片开始工作 | 查看能力与任务示例，点击召唤后进入带专家身份的对话；网页中由战略咨询专家生成 HTML 备忘录并可继续修改 | 初次产物出现未给出的日期和续费人数，修改后改善；卡片完整和产物生成不等于事实可靠 |
-| 创建个人专家 | 桌面“我的专家 → 创建专家”打开带 expert-manager 的对话；用自然语言创建资料核对员后，出现个人专家卡片、示例任务及试用入口 | 网页相应对话没有可注册专家的管理工具，只生成说明文件；不能声称两端创建能力相同 |
-| 使用和修改个人专家 | 新任务实际调用创建的专家；从卡片“修改专家”进入管理对话，调整规则后再用不同数字的新任务复测 | 初测混淆咨询条数与人数，并默认付款人均为新客户；复测保留单位、身份未知和计算前提，但仍有自相矛盾的计算表述，质量只算部分改善 |
-| 专家团协作 | 经用户允许一次小规模测试后，产品战略团队实际调度两位成员；界面可展开各成员的下发要求、完成状态和回传；负责人汇总，耗时显示 2 分 9 秒、1.63 积分 | 仍出现“3 天需求超出 4 天预算”等错误及未经证实的判断；真实委派不保证结论质量。此数值仅代表这一轮界面记录，不是通用成本估计 |
-| 市场安装 Skill | 技能创建指南安装后进入已安装列表，启用开关及试用入口可见 | 不以市场数量代表可用质量或第三方内容可信度 |
-| 通过对话创建 Skill | 网页使用内置创建入口生成英文标识的测试技能和 ZIP；模型声称已安装到运行目录 | 全新对话实际加载失败，账号安装列表也没有该技能。会话目录中的文件不等于账号级安装 |
-| 正式上传与新会话复用 | 下载仅含 SKILL.md 的测试 ZIP，经“上传技能至个人技能库”导入并安全检查后，用户自定义列表出现技能且已启用；点击试用开启全新会话，运行记录显示技能名称，三类记录整理结果正确 | 本测试只证明一个无外部依赖的简单 Skill 完成这条链路，不代表脚本依赖、跨设备同步或复杂 Office 工作流已验收 |
-| 连接器授权 | 查看连接目录并打开 GitHub 授权入口，确认需要外部服务登录／授权；没有授予账号范围 | 未完成外部服务调用、授权撤销、过期恢复或按需连接后自动继续，保留为未验证 |
-
-当前自建专家详情仍显示 v1.0.0；修改后的文本在新任务中产生了可观察变化，但未验证发布版本升级策略。个人测试内容未公开发布，未绑定私人文件或账号资料。
-
-### 生态与共享底座
-
-[开放平台总览](https://open.workbuddy.cn/docs/what-is-open-platform)描述开发者创建、配置、审核、发布和版本运营；个人本地创建与市场发布是不同路径。[Buddy App](https://open.workbuddy.cn/docs/buddy-app)以工作模式和场景组合系统指令、Skill、Agent、示例及模型选择，形成行业工作台；[第三方应用接入](https://open.workbuddy.cn/docs/third-party-app)另有 OAuth 与接口权限。上述为文档研究，本次没有注册开发者、发布市场内容或申请第三方应用权限。
-
-专家、技能、连接器共同运行于对话、模型、工具执行、任务状态、工作空间、资料与产物的底座。资料库、自动化和行业工作台属于该底座及场景组织的扩展，不能全部塞入专家创建表单。官方使用说明的缺失服务引导与开放规范的依赖检查时点存在差异，本轮尚未实测到该分支，保留原差异说明。
-
-### 对 SecondU 的修正方向
-
-前轮配置式界面已撤回，不能把本次调研当作旧方案被接受。新的完整流程应从原有专家库中选人、查看能完成的任务、直接开始对话；“创建”打开带明确创建目的的对话，产出可试用与修改的草稿，确认后进入个人专家库。专家团由负责人组织工作，并让用户查看真实成员任务和成果。Skill 作为独立的可安装能力管理，普通任务与专家共享；只有实际需要服务时才出现具体连接动作。包、版本、脚本和阶段等细节放在作者或管理路径，普通用户无需逐项配置才能开始。
-
-能力验收应同时记录入口、持久状态、真实加载、任务执行和成果质量；模型的“已创建／已安装／已完成”自述均不能单独作为成功信号。本轮研究补齐了上述使用证据，SecondU 的整体专家升级仍未完成，外部服务、复杂场景、共享与版本回退还需按对应链路验证。
-
-## 2026-10-28 ZCode 动态工作流与任务模型选择
-
-用户要求参考 ZCode 的工作流、任务分工与模型指定，并明确通过他人的实际使用材料研究，不下载或安装产品。本轮阅读两篇作者亲自操作的案例，在浏览器逐张查看五张案例原图及一张官方子智能体表单截图；没有安装、登录或运行 ZCode。以下属于公开材料核查，不是本机功能验收。
-
-### 实际素材与证据范围
-
-| 来源 | 实际查看的材料 | 可支持的判断 |
-| --- | --- | --- |
-| 程序员鱼皮，2026-10-22：[教程检查案例](https://cloud.tencent.cn/developer/article/2766636) | [运行前确认](https://developer.qcloudimg.com/http-save/yehe-2553644/b9658245e263dbb6a3b287f8a252a054.png)、[运行过程](https://developer.qcloudimg.com/http-save/yehe-2553644/f87c34c8e2963acc62017d6c2e3d1647.png) | 对话内生成六阶段工作流；确认卡包含默认模型、并发上限及修改要求入口。运行卡显示依赖、成员状态、折叠后的更多成员和成果入口。 |
-| 萤柳设计，2026-10-22：[十个 UI 竞品拆解案例](https://www.woshipm.com/ai/6482213.html) | [三个阶段](https://image.woshipm.com/wp-files/sha256/2a/13/2a13579fbb14bae70024ee8859375f95696c0c940a307f9cbfeb77616e1f8a0e.png)、[详情侧栏](https://image.woshipm.com/wp-files/sha256/65/50/65500237a813a0803cb80d7aacfeed3b24c98529b5e00de2d4a1591c2b069fa3.png)、[追加要求后的五阶段交付](https://image.woshipm.com/wp-files/sha256/d0/f7/d0f7429bd4dba215990aa2ebb34a1618215471c97239a91df4132cc507db02e9.png) | 研究、归纳、审读分阶段呈现，侧栏展开成员进度和产物；追加图文要求后增加截图与组装阶段。截图也出现重连及额度耗尽提示，不能只采用成功描述。 |
-| 官方[更新记录](https://zcode.z.ai/cn/changelog)与[子智能体说明](https://zcode.z.ai/cn/docs/subagents) | 3.15.1（2026-10-12）更新条目；[子智能体表单原图](https://zcode.z.ai/content/docs/v2/screenshots/subagent-create-20260701.webp) | 官方确认工作流可给每个子代理指定模型，并支持创建前调参、运行中改并发、保存复跑。子智能体定义另可选择继承默认或具体模型。表单图片文件名标注 2026-07-01，不能当作最新工作流选模菜单。 |
-
-### 必须分清的层次
-
-工作流定义步骤、依赖、并行和检查条件；一个阶段可包含多个子代理或脚本步骤。用户所说的“每个任务选择模型”，目前明确证据支持的是**每个子代理可指定模型**，不能据此扩展为所有阶段、脚本节点都独立选模型。用户案例截图清楚展示了工作流默认模型；逐个子代理改模型的完整操作录屏尚未取得，其能力以官方更新说明为依据。
-
-可复用的子智能体定义与某一次工作流运行也须区分。官方子智能体说明支持专属模型、推理档位、工具范围及工作指令；它是角色定义。工作流运行则组织当次分工、状态与成果。流程图是运行的可视化表达，现有素材不足以证明这是要求用户手动拖拽搭建的节点编辑器。
-
-### 对 SecondU UI/UX 的修正建议
-
-这是待评审的设计判断，未实施新界面：
-
-1. 在已有任务对话中承接工作流。用户描述目标后生成可读的步骤卡片，先展示任务名称、顺序与并行关系、负责专家和预期成果。
-2. 默认沿用当前任务模型；需要调整时，在对应专家／执行任务的详情中选择模型，并明确仅影响本次还是修改专家默认值。具体入口仍需预览评审。
-3. 主对话保留简洁的运行卡：当前阶段、进行中与待处理状态、成果入口。复杂成员列表和详细记录展开到侧栏，多成员折叠，避免铺满页面。
-4. 追加要求继续在原对话表达，展示哪些步骤新增、哪些成果可复用；停止、失败、等待授权与完成分别显示。重试和模型切换必须说明将从哪里继续，不能静默重跑有外部影响的动作。
-5. 成果与工作流关联保存，可进一步形成可复用流程。专家负责角色与方法，Skill 提供专业资源，连接器提供服务能力，工作流组织这些能力在一次任务中的协作。
-
-该研究补充了前轮只强调专家／群聊的方案：任务分工、依赖、模型选择与成果交接需要有清楚的工作流表达。原有工牌、对话与组件体系仍是视觉基础；此前被否定的配置式预览不因此恢复。作者报告的耗时、消耗与产物正确率未独立重跑验证，不作性能承诺。
-
-## 2026-10-29 ZCode 补充研究：模型分工、交接、恢复与复用
-
-按用户“再多调研补充些，不止这些”的要求，在前轮两篇案例之外，补充五组公开使用材料与社区讨论，并在线核对官方工作流设计文档和相关工具实现。未下载、安装或运行 ZCode；下文分别标记截图可见内容、作者陈述、官方设计／源码和 SecondU 的设计判断。公开资料只保留链接，不将研究图片复制进产品仓库。
-
-### 新增使用材料及可信边界
-
-| 材料 | 本轮取得的证据 | 增量价值与限制 |
-| --- | --- | --- |
-| [苏米客刊载的办公与市场调研案例](https://www.xmsumi.com/detail/4455) | 阅读全文，查看三张原图；其中两张分别展示发起需求、七阶段确认卡，另一张实际是反馈表 | 可见先调研并汇总统一数据，再并行制作 Excel 与演示文稿。确认卡有模型、并发和授权选项。页面未清楚交代第一人称案例的原作者，不能据此声称新增一位独立实测者；其 GitHub 链接也不作为产品身份依据。 |
-| [银行对账与百份财报分析案例](https://ai-bot.cn/zcode-office-mode-review/) | 阅读公开转载全文，查看工作流 GIF、运行侧栏及保存结果消息 | 运行图中有十个阶段、成员列表、用量和独立的文件处理看板。原文链接指向[微信公众号](https://mp.weixin.qq.com/s/bCg8JXlTg8JcTtoA2wwG3A)，本轮因站点访问限制未核对原文；kldh、来拆啦等同文转载只算一组。准确率、47 个子代理、约 2 亿 tokens 等数字属于作者报告。 |
-| [jfricker：ZCode workflows are nice](https://www.reddit.com/r/ZaiGLM/comments/1wkshv7/zcode_workflows_are_nice/) | 原帖与作者跟帖、同帖用户反馈 | 作者把审查文档分阶段交给工作流，报告了修复、测试、复核循环；六项单行修改也用了 21 分钟。说明编排有开销，不能把多代理等同于更快。同帖早期用户抱怨工作流成员共用模型，与 10 月新功能须按版本区分。数字未经独立复跑。 |
-| [tuhdo：先用 Sol 6.1 规划，再交给 ZCode](https://www.reddit.com/r/ZaiGLM/comments/1x1k3jc/plan_generated_by_sol_61_zcode_picks_up_as/) | 原帖作者回答，说明把任务与依赖写入 Markdown，再交给 ZCode | 支持“规划结果作为可交接材料”的用法。作者说系统自动接起工作流，但所读源码要求明确请求 workflow，二者存在版本或上下文差异，不能将自动触发推广为稳定产品规则。帖子图片未能通过浏览器核查，不算已看过的界面证据。 |
-| [重试次数耗尽的用户讨论](https://www.reddit.com/r/ZaiGLM/comments/1wasjnq/zcode_is_unusable/) | 原帖和意见相反的跟帖 | 有用户频繁失败，也有人使用正常；模型、套餐和环境不统一，无法确定根因或发生率。只用于提出错误应显示原因、可恢复范围和下一步操作，不把“换 Flash”或增加重试次数当作已经验证的修复。 |
-
-另核对了官方[目标模式](https://zcode.z.ai/cn/docs/goal)、[自动化](https://zcode.z.ai/cn/docs/automations)与[更新记录](https://zcode.z.ai/cn/changelog)，以及官方仓库 `3c5b227649371507ddc4eb46ac5133afe6db1cab`（提交时间 2026-10-20）的设计文档和工具实现。仓库证据是特定提交的静态证据，不等于 10 月 23 日桌面版本的本机验收。
-
-### 本轮可直接查看的界面素材
-
-| 原图 | 实际看到的内容 | 采用边界 |
-| --- | --- | --- |
-| [市场调研发起与准备](https://www.xmsumi.com/storage/picture/20261023/1449181aa4e2dcdcd86a8f69b3f00274.webp) | 需求同时指定研究问题、来源与 Excel／PPT 交付；执行前探测环境 | 任务入口应从目标与成果出发。 |
-| [七阶段工作流确认卡](https://www.xmsumi.com/storage/picture/20261023/1449197e84b7ed7941291730dbc04250.webp) | 默认模型、最多六个成员并发、分支关系、折叠成员、脚本展开、允许或拒绝 | 页面图片标签叫“多 Agent 进度”，实际是运行前确认，不能按标签误判为运行状态。 |
-| [百份财报工作流 GIF](https://ai-bot.cn/wp-content/uploads/2026/10/640-1.gif) | 十阶段确认图、并发控件、修改建议入口；可见部分角色尚未有清楚名称 | 复杂流程需要折叠与横向查看；角色名称质量仍需改进。查看 GIF 不等于取得完整操作录像。 |
-| [运行卡与详情侧栏](https://ai-bot.cn/wp-content/uploads/2026/10/%E6%9C%AA%E5%91%BD%E5%90%8D43-12.png) | 主对话内概览；右侧按阶段列成员，顶部显示用量，下方显示文件处理看板 | “成员在做什么”与“资料处理了多少”是两种进度，不能只统计完成的代理数。 |
-| [保存后的解释消息](https://ai-bot.cn/wp-content/uploads/2026/10/%E6%9C%AA%E5%91%BD%E5%90%8D43-15.png) | 命名流程、全局范围、目录参数及复用方法；文字提醒换银行名单仍需改固定配置 | 这是保存成功的助手回复截图，没有展示第二次实际复跑；可支持复用说明的呈现方式，不能单独证明复跑成功。 |
-
-### 选模型：能力成立，逐成员下拉菜单仍未获得实测证据
-
-官方 [authoring.md 的模型选择说明](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/authoring.md#choosing-a-model-per-subagent)明确区分三层：主会话模型、工作流的子代理默认模型、各成员自己的模型。成员指定值优先；未指定者沿用工作流默认值。模型名称须在启动前从实际可用目录解析，候选路由也必须预先声明，不能任意生成一个模型名再执行。
-
-官方 [presentation.md 的确认卡说明](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/presentation.md#the-confirmation-window)进一步说明：确认卡不逐项展示脚本里指定的模型，只将总模型控件标为“默认”；成员实际使用的模型在运行详情中显示。本轮看到的七阶段确认图与这一描述一致，但没有验证每种模型配置的界面。
-
-因此，前轮提出的“成员详情中直接改模型”继续作为 **SecondU 待评审建议**，不再含混地描述为 ZCode 已观察到的交互。可借鉴的机制是让用户自然表达“研究用 A、复核用 B”，系统生成清楚分工并说明实际使用的模型。SecondU 若提供逐成员修改控件，应验证主模型、默认模型与覆盖值的显示和生效范围，尤其不能让改模型被误解为自动重审全部旧成果。
-
-### 任务交接：统一中间结果，再产出多种成果
-
-市场调研截图中，产品调研和市场规模研究可以分开推进，随后汇总为统一数据，再并行制作表格和演示稿。百份财报截图则在成员进度之外增加文件看板，用于检查材料覆盖范围。两者都提示：团队协作需要明确交接物和验收口径，仅显示多个头像不足以说明协作发生。
-
-官方 [typed results](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/authoring.md#typed-results)允许子任务返回经结构校验的结果；[成果接口](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/authoring.md#artifacts-what-the-user-keeps)则将内部返回值与给用户打开的文件、文档或看板分开。对 SecondU，可采用“来源与证据表 → 统一结论 → 文档／表格／演示”的交接链，并在阶段详情显示输入、输出、验收条件和负责专家；底层格式无需成为普通用户的配置任务。
-
-### 恢复、修订、调并发应分别表达
-
-| 操作 | 所读官方实现的语义 | SecondU 应向用户交代的内容 |
-| --- | --- | --- |
-| 原样继续 | [ResumeWorkflowRun](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/apps/zcode-cli/packages/core/src/tool/handlers/resume-workflow-run.ts)面向停止的运行，沿用同一运行标识；已完成步骤从记录恢复，未完成步骤再次派发。脚本出错不能直接继续。 | 上次停在哪里、哪些工作保留、将再次执行哪些步骤。用户主动停止后不得自行恢复。 |
-| 修改方案后继续 | [AmendWorkflow](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/apps/zcode-cli/packages/core/src/tool/handlers/amend-workflow-description.ts)创建替代运行，并导入可复用的完成结果 | 显示前后关系、改变的步骤、可复用结果及需重做部分；不能保证任何修改都只重做一个节点。 |
-| 只调整并发 | [运行中调并发](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/apps/zcode-cli/packages/core/src/tool/handlers/amend-workflow-retune.ts)在条件满足时直接更新当前运行，不创建替代运行 | 用明确数值说明变化，不显示成“重新开始”。 |
-
-模型变化有一个容易误判的细节：官方模型说明明确，模型不参与成员结果的缓存身份；只改模型会保留已完成工作，后续新调用才使用新模型。因此，“换模型继续”和“换模型重新检查已有成果”需要不同的用户意图与执行安排。以上是官方设计与代码语义，尚无本轮亲自观察的中断／恢复全过程。
-
-### 保存复用、定时与目标是不同层次
-
-保存案例把资料目录参数化，但仍有固定的机构名单和补充口径。这说明流程复用需要说明适用范围、必需输入和需要调整的条件，不能只给一个“保存成功”。官方[工作流管理页设计](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/launch.md#the-hub-page)还描述了项目／全局范围、参数、最近成果与运行历史，以及“在对话里修订”入口；该管理页本轮只有文档证据，未取得真人操作截图。
-
-工作流回答如何分工和交接；目标模式回答达到什么条件才结束；定时任务回答何时再次发起。对 SecondU，不应因流程能保存就宣称能可靠定时运行，也不应把同一目标内的连续迭代复制成多个无关任务。保存应沉淀为“名称、用途、输入、分工、验收、历史成果”，普通用户通过对话修改复杂逻辑。
-
-### 成本与异常是产品设计的一部分
-
-jfricker 的细碎修复耗时和财报案例的大量消耗，只能证明这些个案存在显著编排成本，不能比较产品速度或推导套餐价格。所读官方[用量说明](https://github.com/zai-org/ZCode/blob/3c5b227649371507ddc4eb46ac5133afe6db1cab/docs/dynamic-workflow/authoring.md#usage-not-budget)明确：该版本工作流层记录累计 tokens 与步骤，没有内建 token 预算或节点数量硬上限；修订后的用量包含前序运行。它与目标模式的用量上限须分开理解。
-
-更新记录给出了具体的历史问题：9 月 22 日改进复用和实时状态，修复工作流崩溃及卡片按钮溢出；10 月 12 日新增逐成员模型，并修复恢复／修订后状态错误；10 月 13 日修复并行调用失败；10 月 20 日修复参数过多把运行按钮挤出屏幕；10 月 23 日修复子代理读取当前会话已打开文档的问题。这些是官方记录的修复，不代表本轮复现，也不能当作最新版仍有相同问题。
-
-对 SecondU 的增量建议按优先级为：
-
-1. **先把可确认的分工做清楚。** 目标、输入资料、负责专家、步骤依赖、交付物与检查条件集中在一张任务卡；简单任务直接推进，复杂协作按需展开。
-2. **说明模型的实际分配。** 主模型、成员默认模型和例外覆盖可辨认，用户可用自然语言调整；模型不可用时应指出受影响步骤。
-3. **让过程与成果可追溯。** 主对话保留概览，侧栏查看成员、资料覆盖、输出、检查结果和待处理事项。
-4. **给恢复动作明确含义。** 区分继续、修订重跑、重做已完成结果和只改并发；已发出的消息或其他外部动作不能因恢复而重复。
-5. **把保存变成可复用的任务方法。** 保留输入参数、范围、运行历史和成果，通过对话修改流程，避免把专家库变成手工拼装页面。
-6. **控制协作开销。** 给出已消耗用量、停止入口与可选的范围／预算约束。预算是 SecondU 的建议，不声称 ZCode 工作流已经提供同等硬限制。
-
-### 仍未核实与排除项
-
-- 仍缺少逐成员选择不同模型的完整用户操作录像、真实失败后的恢复与缓存命中录像、保存后再次运行的全过程。素材清单和官方实现说明不能替代这些运行证据。
-- 社区材料中的成本、速度、正确率均无统一测试条件，不形成性能排名。Reddit 访问挑战未处理；只使用已读取的公开文字，未把不可见图片算作证据。
-- 排除明确自称构造案例的团队效率文章、混淆 Z.AI ZCode 与其他同名项目的内容，以及发布于动态工作流推出前、只演示 Goal／普通 Subagents 的视频。没有把旧视频包装成新工作流演示。
-- 本轮完成研究与设计建议补充，未改产品 UI、执行器、安装包或发布状态。现有 Codex CLI 执行底座、原有专家入口和被撤回配置式预览的决定保持有效。
-
-## 2026-10-29 Grok Bot 对话与协作体验复核
-
-用户要求重新深入研究 Grok Bot，并明确强调研究应包含完整 UI、UX 和交互细节。此前仅将其归纳为个人助理、长期运行电脑和信息层级，遗漏了对话的具体形态与操作体验。
-
-本轮证据包括用户提供的 Bot A／通信空间／Bot B 三屏图、重新打开的[官方设计页](https://x.ai/news/designing-grok-bot)、[消息与协作指南](https://docs.x.ai/grok-bot/chat-and-collaboration)、[移动端指南](https://docs.x.ai/grok-bot/mobile)，以及本机原始研究档案中的手机输入和桌面名册画面。实际操作了官网内嵌卡片切换及头像 Waiting 状态演示，检查了协作事件在整段对话中的布局。官网展示页不等同于已登录产品；三屏静态图不能证明转场时长、手势、回退后的滚动恢复或实时通信成功。
-
-### 视觉与交互如何配合
-
-| 观察对象 | 可见设计或官方说明 | 对 SecondU 的具体启发 |
-| --- | --- | --- |
-| 对话身份 | Bot 身份常驻顶栏；三屏图中连续发言没有每条重复一整排姓名、时间与大头像，通信记录保留发言者辨认 | 私聊、群聊、内部协作分别组织身份。只在作者变化、时间分组或有歧义时加强身份提示；不能将群聊身份一起删去 |
-| 消息气泡 | 左右位置、随内容变化的宽度、浅灰／深色对比共同区分发言。短句紧凑，长文自然增高；留白承担分组 | 优先修正文案宽度、气泡内边距、作者对齐和轮次间距。沿用 Apps SDK UI 色彩与字体，不整套照搬品牌配色 |
-| 协作摘要 | 主对话中以消息数、很小的成员头像和名称显示协作事件。它在普通消息之间占用一条轻量信息行 | 将日常内部往来收成可打开的协作事件。完成结果与需要用户决定的内容继续明确展示，避免每次执行都展开工程统计 |
-| 通信空间 | 用户三屏图中，同一次 Bot 间交流可独立阅读，有时间分隔和双方身份，底部明确只读 | 从事件进入对应交流，返回原会话位置。按真实消息记录展示；目前只有派工、工具事件或文件交接时，应准确命名，不能伪造 Bot 聊天 |
-| 对话内操作 | 三屏图有选项卡，官方演示有可编辑草稿等结构化内容；选择与自由补充处于同一工作上下文 | 需要选择时给可直接操作的对象，选项需有选中、提交、已处理状态。允许自然语言补充；旧操作失效后保留已处理结果 |
-| 输入区 | 手机图把附件、文字、语音／发送组织在底部紧凑区域。当前指南说明空输入时提供语音通话；输入有内容时以发送为主 | 输入区按当前任务状态组织主动作。模型、权限、附件都要可发现，但不能挤到输入内容和发送动作之间；窄分栏按实际容器宽度调整 |
-| 工作空间 | 官方设计将电脑分为活动提示、侧栏预览、完整接管；手机主要用于发起、回应与审阅 | 任务过程按需进入，打开后保持原会话和工作对象的关联。返回保留输入草稿、阅读位置与展开选择；接管不能仅是放大窗口 |
-| 状态和动效 | 官方页面可切换头像生命周期状态，当前活动可按需查看；静态消息保持安静 | 身份、运行、等待、失败要有一致反馈，动效必须对应真实状态。保留文字和减少动态效果支持，不能用持续动画伪装任务进展 |
-
-官网协作示例在本次桌面展示中的实测值：时间及协作事件为 12px/16px，事件行至少 24px 高，消息组的纵向 gap 为 12px。它们是官网示意的计算样式，不是 iOS 原生标注或 SecondU 的最终 token。值得采用的是相关内容紧凑、不同轮次明确分开，以及事件行比正文轻的关系。
-
-### 对当前界面的判断
-
-SecondU 当前运行页的完成卡片包含工作流标题、状态、成果列表与四项运行统计。窄分栏里它占用大量注意力，和上方负责人答复重复。输入区在同一窄栏里还并列模型、权限、上下文和语音入口，主动作被挤压。此前把 ZCode 的展示直接嵌入对话，没有完整处理宿主的消息间距与内容宽度，这些是本次实屏可见的问题。
-
-采用方向是：主对话保留负责人表达、轻量协作事件和直接可用的成果；完整阶段图、模型、耗时和执行诊断进入工作区。已选择查看流程的用户仍可使用阶段图和成员会话。Grok 的取舍应影响整条使用路径，而不只是增加一个折叠按钮。
-
-当前实现尚未具备该完整体验。本轮实际落地仅包含用户指出的点号串联、完成卡片贴住下一条消息、窄卡成果可读性问题。后续设计应从一次“提出要求 → 协作进行 → 查看交流 → 返回 → 审阅成果 → 继续修改”走通，覆盖键盘、草稿、滚动、等待与错误状态，再判断能否采用。不能把图示研究或本轮局部修正写成完整 Grok UI/UX 已完成。
-
-### 2026-10-29 后续实施状态
-
-用户要求直接完成改版后，上述会话视觉与协作路径已进入本地实现：整页气泡、头像、顶栏、留白及输入区统一调整，轻量协作入口可进入真实记录、成员执行过程与成果，再返回原会话。桌面、390 像素窄屏与独立手机入口已经实际检查。此处更新替代前文“研究结束时尚未实施”的当前状态，但不代表已复制 Grok 的全部能力或已获用户视觉采纳。完整实现和验证范围见[开发记录](DEVELOPMENT.md#2026-10-29-对话视觉与协作记录落地)。
-
-
-### 2026-10-29 Grok Bot 对话体验实施范围补充
-
-此前明确列出的连续身份、对话内选择/确认、等待、失败、人工介入及返回状态缺口，现已完成本地实现和相关检查。复用流程从主对话表达本次任务开始，负责人先澄清再提交确认；技术配置默认收起。实际 DeepSeek 运行与本地模拟故障检查分别记录，不将参考产品的完整能力、所有极端情况或视觉采纳视为已验证。具体变更和证据见[对话确认、流程复用与异常状态闭环](DEVELOPMENT.md#2026-10-29-对话确认流程复用与异常状态闭环)。
+| 对话身份 | 顶栏常驻身份，连续发言减少重复姓名与大头像，协作记录保留清晰发言者标识 | 私聊、群聊与协作记录分层呈现作者信息；用户消息气泡无需逐条重复姓名头像，群聊保持完整发言者辨识。 |
+| 消息气泡与留白 | 左右位置、自适应内容宽度与明暗对比区分发言，留白承担轮次分组 | 统一消息列宽度上限（760px）、18px 气泡圆角与 24px 轮次间距，色彩与字体沿用 Apps SDK UI 体系。 |
+| 轻量协作摘要 | 主对话中以紧凑可点击行呈现协作事件与极小成员头像 | 主对话聚焦负责人表达、轻量协作事件行与核心交付物，将完整阶段图、执行统计与诊断收进工作区与下钻记录。 |
+| 只读协作记录 | 独立阅读同一次多 Agent 协作过程，带时间分隔与只读边界，返回恢复原滚动位置 | 点击协作事件进入真实的分派、回复与交接只读视图（按真实记录如实命名，不伪造未发生的 Bot 对话），返回时恢复主对话阅读位置与草稿。 |
+| 对话内结构化操作 | 选项卡、确认卡与可编辑草稿融入同一上下文 | 需要澄清或确认时在对话内提供可操作的选项与确认卡，保留已处理状态并支持自然语言补充。 |
+| 状态感知输入区 | 底部紧凑组织附件、文本输入与主动作，随输入内容自然扩展 | 桌面空输入保持紧凑圆润形态，模型、权限与附件控件不挤压主输入与发送动作；窄分栏按实际容器宽度自适应。 |
+| 静默静态与真实动效 | 静态消息保持安静，活动状态按需查看 | 动效严格绑定真实运行态并遵循减少动态效果设置，错误、等待与人工介入明确提示。 |
+
+具体界面落地与验证记录见[对话视觉与协作记录落地](DEVELOPMENT.md#2026-10-29-对话视觉与协作记录落地)及[对话确认、流程复用与异常状态闭环](DEVELOPMENT.md#2026-10-29-对话确认流程复用与异常状态闭环)。

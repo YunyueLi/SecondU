@@ -1,62 +1,86 @@
-<p align="center">
-  <a href="https://secondu.ungetsu.net/?lang=zh"><img src="public/brand/secondu-app-icon.svg" width="88" height="88" alt="SecondU"></a>
-</p>
-<h1 align="center">SecondU</h1>
-<p align="center"><strong>你的数字分身。</strong><br>从懂你，到为你行动。</p>
-<p align="center">以个人数字分身为核心的开源智能体产品。</p>
-<p align="center">
-  <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat"><strong>在线体验</strong></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0"><strong>下载 macOS 版</strong></a>&nbsp;&nbsp;&nbsp;
-  <a href="QUICKSTART.md">快速开始</a>&nbsp;&nbsp;&nbsp;
-  <a href="https://secondu.ungetsu.net/benchmark/?lang=zh">Benchmark</a>&nbsp;&nbsp;&nbsp;
+<div align="center">
+
+<br>
+
+<a href="https://secondu.ungetsu.net/?lang=zh">
+  <img src="public/brand/secondu-app-icon.svg" width="84" height="84" alt="SecondU">
+</a>
+
+<h1>SecondU</h1>
+
+<p><strong>你的数字分身。从懂你，到为你行动。</strong></p>
+<p>以可查、可改的个人理解为核心的本地优先开源智能体工作区。</p>
+
+<p>
+  <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat"><strong>在线体验</strong></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0"><strong>下载 macOS 版</strong></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="QUICKSTART.md">快速开始</a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://secondu.ungetsu.net/benchmark/?lang=zh">Benchmark</a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="README.md">English</a>
 </p>
-<p align="center">
-  <a href="https://github.com/YunyueLi/SecondU/actions/workflows/ci.yml"><img src="https://github.com/YunyueLi/SecondU/actions/workflows/ci.yml/badge.svg" alt="构建与本地测试"></a>
+
+<p>
+  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/版本-v0.3.0-18181b?style=flat-square&labelColor=27272a" alt="Release v0.3.0"></a>
+  <img src="https://img.shields.io/badge/平台-macOS%2013%2B%20(Apple%20Silicon)-18181b?style=flat-square&labelColor=27272a" alt="macOS 13+ Apple Silicon">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/协议-MIT%20%2B%20No%20Anthropic-6d5a8c?style=flat-square&labelColor=27272a" alt="MIT + No Anthropic 协议"></a>
+  <a href="https://github.com/YunyueLi/SecondU/actions/workflows/ci.yml"><img src="https://github.com/YunyueLi/SecondU/actions/workflows/ci.yml/badge.svg" alt="构建与测试"></a>
 </p>
 
-<p align="center">
-  <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/readme-assets/task-workspace-zh-dark.jpg">
-      <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme-assets/task-workspace-zh.jpg">
-      <source media="(prefers-color-scheme: dark)" srcset="docs/readme-assets/task-workspace-zh-dark.gif">
-      <img src="docs/readme-assets/task-workspace-zh.gif" width="1280" alt="SecondU 中文虚构示例的实际交互状态：对话、成果编辑器与历史版本">
-    </picture>
-  </a>
-</p>
+<br>
 
-<p align="center"><sub>截图来自实际产品界面，内容为虚构示例。无需账号或模型密钥，即可<a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat">直接体验产品</a>，或浏览<a href="https://secondu.ungetsu.net/?lang=zh">官网</a>。</sub></p>
+<a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/readme-assets/task-workspace-zh-dark.jpg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme-assets/task-workspace-zh.jpg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme-assets/task-workspace-zh-dark.gif">
+    <img src="docs/readme-assets/task-workspace-zh.gif" width="1280" alt="SecondU 工作区：对话、并排文件编辑与历史版本">
+  </picture>
+</a>
 
-**v0.3.0**：内置执行组件，支持确认分工后协作、复用流程和中断后继续，改进财务对话与窄屏布局。[完整更新说明](docs/releases/v0.3.0.md)。
+<p><sub>真实产品界面实录（使用虚构示例数据）。无需账号或模型密钥即可<a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat">在浏览器中直接体验</a>，或访问 <a href="https://secondu.ungetsu.net/?lang=zh">secondu.ungetsu.net</a>。</sub></p>
 
-## 让理解延续到下一件事
+</div>
 
-**SecondU 是以个人数字分身为核心的开源智能体产品。**
+<br>
 
-SecondU 持续理解你的背景、经历、价值观、偏好、关系和长期目标，在不同任务、场景和设备之间延续这些理解。组织归拢零散多模态信息，调度合适的专家与工具，主动处理任意想法与事务，并支持协作、社交和专业服务。
+---
 
-这条产品方向有三个重点：
+## 为什么是 SecondU
 
-- **少重复解释。** 已经说明的背景与判断可以持续维护，重要理解有来源，也能够纠正。
-- **让上下文一起流转。** 多模态资料、任务与成果，在设备和场景之间接续。
-- **让专业能力走出去。** 在本人授权范围内，由受限专业分身参与协作、社交与 A2A 服务交易。
+大多数 AI 工具每次对话都从零开始。**SecondU** 把你的背景、经历、关系、偏好与长期目标沉淀为透明可查、随时可改的个人理解，并自然延续到每一次真实任务里。
 
-当前的**可运行桌面原型**建立这套体验的基础。跨设备连续体验和完整服务网络仍在开发路线中。[产品定位](docs/PRODUCT.md)与[完整路线](docs/ROADMAP.md)分别说明愿景和当前进度。
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <strong>少重复解释</strong><br><br>
+      每条事实、人物与经历都附带原始出处。随时审阅、纠正，并决定哪些背景进入本次任务。
+    </td>
+    <td width="33%" valign="top">
+      <strong>从理解到交付</strong><br><br>
+      把笔记、聊天、照片与财务记录衔接进真实工作流，产出带版本历史的文档与团队成果。
+    </td>
+    <td width="33%" valign="top">
+      <strong>数据与边界归你</strong><br><br>
+      记录与凭据留在本地。仅在你明确授权时，通过受限专业分身对外参与协作或 A2A 服务。
+    </td>
+  </tr>
+</table>
 
-## 从个人理解到具体成果
+<p><sub>阅读<a href="docs/PRODUCT.md">产品定位</a>与<a href="docs/ROADMAP.md">十二方向路线图</a>。</sub></p>
 
-### 从一份材料开始建设分身
+<br>
 
-在「分身建设」中，从**已有资料、文字与笔记、相册、聊天记录、已有记忆、连接资料、说说自己**七项入口选择材料。已有资料继续使用同一资料库，连接入口统一管理相关服务。
+---
 
-直接输入时可选择「用于了解我」或「只用于这次」。个人空间已配置模型与本机运行环境后，提交会保存材料并开始处理；未配置时先保存，之后可以继续。其他导入先保留原件，用户从原件详情启动理解。照片与视频共用资料库，支持保存和回看原始媒体。
+## 核心体验
 
-**保存材料 → 模型处理 → 本人审阅 → 带入新任务草稿。** 模型提出的事实、人物与经历逐条附上依据，由本人采用、修正或跳过。「用于了解我」的确认结果进入个人记录；「只用于这次」保留本次处理和审阅，不加入长期画像。失败时保留材料和原因，重试由用户发起。
+### 1. 透明可改的个人理解
 
-### 让个人理解参与具体任务
-
-个人画像、时间轴、关系与来源让理解可以检查和修订。用户为任务选择背景，检查实际取用的内容；审阅后的理解可以带入可编辑任务草稿，由本人补充目标后发送。面对工作、学习或生活选择，系统结合经历、偏好和当前条件梳理取舍，决定仍由本人作出。[查看五分钟体验主线](docs/PROTOTYPE.md#连接模型后五分钟验证主线)，或核对[合成材料的上下文对照](docs/CONTEXT-BENCHMARK.md)。
+从笔记、照片视频、聊天记录、已有记忆或外部连接器导入材料。SecondU 优先保留原件，将提取出的事实与人物关系附上出处交给你审阅，让每一次任务调用的上下文清晰可见。
 
 <p>
   <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#self">
@@ -64,102 +88,147 @@ SecondU 持续理解你的背景、经历、价值观、偏好、关系和长期
       <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/readme-assets/personal-context-zh-dark.jpg">
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme-assets/personal-context-zh.jpg">
       <source media="(prefers-color-scheme: dark)" srcset="docs/readme-assets/personal-context-zh-dark.gif">
-      <img src="docs/readme-assets/personal-context-zh.gif" width="1280" alt="万叶虚构示例的个人理解、来源与修正表单">
+      <img src="docs/readme-assets/personal-context-zh.gif" width="1280" alt="个人画像、带来源的理解与修正表单">
     </picture>
   </a>
 </p>
 
-### 把重要选择讨论清楚
+<p align="right"><sub><a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#self">打开个人理解示例 →</a></sub></p>
 
-[打开职业方向讨论示例](https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-decision)，查看已有经历、工作方式和生活安排如何进入方向比较。四轮问答与讨论提纲都在真实任务工作区，提纲可以继续编辑。
+<br>
 
-<p><a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-decision"><picture>
+### 2. 贴合本人的决策权衡
+
+面对职业、学习或生活上的关键选择，SecondU 结合你的真实经历、工作方式与当前条件梳理利弊，并在右侧同步维护可编辑的比较提纲——判断权始终在你手里。
+
+<p>
+  <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-decision">
+    <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/readme-assets/decision-support-zh-dark.jpg">
-      <img src="docs/readme-assets/decision-support-zh.jpg" width="1280" alt="万叶在实际任务工作区讨论职业选择，右侧展示可编辑的比较提纲">
-    </picture></a></p>
+      <img src="docs/readme-assets/decision-support-zh.jpg" width="1280" alt="结合个人背景的职业方向权衡与可编辑比较提纲">
+    </picture>
+  </a>
+</p>
 
-### 组织合适的专家与工具
+<p align="right"><sub><a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-decision">打开决策讨论示例 →</a></sub></p>
 
-选择专家单独对话，或向团队描述目标与材料。查看阶段分工、成员模型和预期成果，确认后再开始执行。可以展开成员会话、检查文件交接，保存流程后带入新材料再次运行。项目目录、模型连接与操作审批共同限定实际工作环境。
+<br>
 
-<p><a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#agents"><picture>
+### 3. 专家目录与可复用工作流
+
+既可以与领域专家一对一持续协作，也可以向团队交付复杂目标。先审阅阶段分工、模型与预期产出再派工，中断后从原进度续跑，并将跑通的分工保存为下次直接复用的流程。
+
+<p>
+  <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#agents">
+    <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/readme-assets/specialists-zh-dark.jpg">
-      <img src="docs/readme-assets/specialists-zh.jpg" width="1280" alt="SecondU 中文虚构示例空间中的专业 Agent">
-    </picture></a></p>
+      <img src="docs/readme-assets/specialists-zh.jpg" width="1280" alt="专家目录与可审阅团队工作流">
+    </picture>
+  </a>
+</p>
 
-### 把财务放回生活全景
+<p align="right"><sub><a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#agents">打开专家协作示例 →</a></sub></p>
 
-财务工作区包含**总览、账户、持仓、行情、负债、收支和计划**七个入口。记录现金、投资和其他资产，保留原币与记录日期，查看汇率折算，区分账户记录与行情估算。总览提供 13 类可配置组件；交易支持手工记录和 CSV 导入，并可整理账单、订阅、预算、储蓄目标、信用记录、财务周报与情景计划。选中的记录可作为可检查的上下文快照带入对话。[财务使用说明](docs/FINANCE.md)
+<br>
 
-在「设置 → 连接器」选择账户服务，预览账户并与已有记录对应后同步。金融研究服务也可从连接器目录中查找和配置。
+### 4. 生活全景中的个人财务
 
-[官网财务展示](https://secondu.ungetsu.net/?lang=zh#finance)将退休储蓄、公司股票、外币资产、日常收支与长期计划放在同一个双语示例中，展示各项记录如何共同形成资产全景。
+把总览、账户、持仓、行情、负债、收支与计划收拢在同一个工作区。完整保留原币种与记录日期，支持手工记账、CSV 导入与只读账户连接，并可将选定财务快照直接带入对话分析。
 
-可连续查看**概览、投资、结构、占比、明细、持仓**六个视图。概览展示净资产变化、分类支出、本月支出与即将到期；投资展示投资组合、持仓行情与已记录的信用评分。点击预览在原处打开完整工作区，关闭后回到之前的阅读位置。示例行情使用太平洋时区，完整时间提示保留实际时区。
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#finance">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/readme-assets/finance-overview-zh-dark.jpg">
+          <img src="docs/readme-assets/finance-overview-zh.jpg" alt="财务概览：净资产趋势、分类支出与即将到期账单">
+        </picture>
+      </a>
+      <br><sub><strong>概览</strong> — 净资产走势、收支结构与即将到期</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#finance">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/readme-assets/finance-portfolio-zh-dark.jpg">
+          <img src="docs/readme-assets/finance-portfolio-zh.jpg" alt="投资组合：持仓明细、实时行情与信用记录">
+        </picture>
+      </a>
+      <br><sub><strong>投资组合</strong> — 持仓行情、多币种估值与信用记录</sub>
+    </td>
+  </tr>
+</table>
 
-<p><a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#finance"><picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/readme-assets/finance-overview-zh-dark.jpg">
-      <img src="docs/readme-assets/finance-overview-zh.jpg" width="1160" alt="财务概览：净资产变化、分类支出、本月支出和即将到期">
-    </picture></a></p>
+<p align="right"><sub><a href="https://secondu.ungetsu.net/?lang=zh#finance">浏览六视图财务展示 →</a> · <a href="docs/FINANCE.md">财务使用说明</a></sub></p>
 
-<p><a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#finance"><picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/readme-assets/finance-portfolio-zh-dark.jpg">
-      <img src="docs/readme-assets/finance-portfolio-zh.jpg" width="1160" alt="SecondU 投资组合、持仓行情与信用记录">
-    </picture></a></p>
+<br>
 
-### 按自己的工作方式配置
+---
 
-十章产品引导新增「财务」与「工作区配置」，可从引导直接进入相关功能。
+## 更多内置能力
 
-在侧栏固定「财务」「Agents」「资料库」，按需展开财务与 Agents 分组。首页建议提供具体任务的起点；连接器目录区分工具、财务账户与研究来源。在「设置 → 电脑」检查本机执行环境、管理 SSH 电脑，并在任务草稿中选择已配置的执行电脑。外观设置统一提供语言、主题、背景和动态效果选项。
-
-### 继续使用和修改成果
-
-在对话旁查看文件，编辑支持的文本格式，保存新版本，再回看之前的内容。修改已发送的问题会建立新会话分支，保留原始讨论。反馈和修正可以继续查阅与确认。
-
-| 其他能力 | 当前范围 |
+| 模块 | 当前能力 |
 | --- | --- |
-| 个人财务 | 账户、资产、持仓、行情、收支和计划；手工／CSV 记录及受支持的只读账户连接。[详细范围](docs/FINANCE.md) |
-| 执行电脑 | 检查本机环境，管理 SSH 电脑，并为任务选择执行电脑。 |
-| 文件与预览 | Markdown、代码、CSV/TSV、静态 HTML/SVG、图片和 PDF。DOCX/XLSX/PPTX 保留原件，可通过本机 LibreOffice 转为只读 PDF 预览。 |
-| 通信接入 | 内置 OpenClaw 连接向导，限定账号与会话，先预览再导入，发送逐条确认。13 个渠道提供授权配置，Slack／Discord 支持记录读取，其余已列渠道支持确认后发送。 |
-| 向其他 AI 提供上下文 | 导出带版本的认知封装，或明确授权只读 MCP 快照，仅开放所选已确认条目。[互操作说明](docs/INTEROPERABILITY.md) |
-| 项目与日常安排 | 项目资料、工作目录、目标，以及本机服务在线时运行的定时任务。 |
-| 受限能力分享 | 本机文本委托与 A2A 协议子集，可选择材料，按接收者授权，审批和撤回。[具体范围](docs/DELEGATION.md) |
-| 可检查的产品界面 | 中英文示例、明暗模式、主题装饰、实际组件目录，以及能够更新的构建时间线。 |
+| **成果编辑与版本** | 与对话并排编辑文本成果并保留历次版本；支持 Markdown、代码、表格、隔离 HTML/SVG、图片、PDF 及可选本机 LibreOffice 只读预览。 |
+| **执行电脑** | 检测本机运行环境、管理 SSH 远端电脑，并按任务自由选择执行目标。 |
+| **连接器与金融研究** | 统一目录管理 MCP 工具、只读财务账户提供方与金融研究数据源（[连接器](docs/CONNECTORS.md) · [财务说明](docs/FINANCE.md)）。 |
+| **消息渠道** | 内置 OpenClaw 13 渠道配置向导，支持 Slack/Discord 历史预览导入与逐条确认发送。 |
+| **跨工具互操作** | 导出带版本的个人上下文，或按明确授权向其他 AI 客户端开放只读 MCP 快照（[互操作说明](docs/INTEROPERABILITY.md)）。 |
+| **受限分身委托** | 本机文本委托与 A2A 子集，支持按接收者授权、审批、限次与随时撤回（[委托范围](docs/DELEGATION.md)）。 |
+| **主动联系与随身端** | 可选的本机只读评估机制，在资料更新且具新增价值时自然发起对话（[主动联系](docs/PROACTIVE_CONTACT.md)），并附紧凑随身布局。 |
 
-### 在资料变化后继续协作
+<br>
 
-在设置中开启「允许分身主动联系我」后，本机当前空间的新资料或资料更新会与活跃事项关联。模型先进行一次只读评估，准备有来源的分析、草稿或判断；有新增价值时进入普通对话，用户可直接继续回复。开启后保持本机服务运行即可。[主动联系](docs/PROACTIVE_CONTACT.md)
+---
 
-### 在较小的屏幕上继续
+## 公开个人上下文评测
 
-「随身入口」复用同一套资料、分身建设与任务组件，支持查看材料、审阅理解和继续对话。当前可在本机浏览器打开；实体手机连接仍需单独配置私有访问。
+我们完整公开每一道题的输入、模型原文、来源核对与失败案例，接受直接检验。
 
-## 个人上下文评测
+**24 个合成场景 · 6 个维度 · 3 种上下文条件 · 各重复 2 次（计划 144 次，返回 143 次）**，同模型、同 8,000 字符预算对照：
 
-[**打开交互式 Benchmark**](https://secondu.ungetsu.net/benchmark/?lang=zh)**：24 个合成场景、六个维度、三种上下文条件、各重复两次；计划调用 144 次，实际返回 143 次。** 可逐题检查两个轮次、实际输入、模型原文、引用来源与失败原因。[评测方法与复现](docs/CONTEXT-BENCHMARK.md) · [冻结计划与完整证据](benchmarks/results/2026-10-01-v2/)
-
-主要对照使用同一模型和 8,000 字符上下文上限：原始资料采用 BM25 检索，SecondU 采用产品实际的确认、纠正和上下文选择流程。
-
-| 预设检查项 | 原始资料检索 | SecondU 上下文 |
+| 预设检查项 | 原始资料 BM25 | SecondU 上下文 |
 | --- | ---: | ---: |
-| 两次均通过的场景 | 24 / 24 | 21 / 24 |
-| 决策或澄清符合预期的调用 | 48 / 48 | 43 / 48 |
-| 硬约束满足，限适用场景 | 36 / 36 | 32 / 36 |
-| 必要来源覆盖，限适用场景 | 40 / 40 | 36 / 40 |
+| 两次均通过（按场景） | 24 / 24 | 21 / 24 |
+| 决策或澄清符合预期（按调用） | 48 / 48 | 43 / 48 |
+| 满足硬性约束 | 36 / 36 | 32 / 36 |
+| 覆盖必要来源 | 40 / 40 | 36 / 40 |
 
-**这轮暴露的问题**：SecondU 在 H03、H04 未取回必需来源，四次回复都作了合理澄清，但仍未完成预设决策。R04 的第二次 SecondU 调用在 180 秒后超时，未重试。这些记录均保留在分母中；传输失败不能归因于检索质量。
+> **暴露的短板**：SecondU 在 `H03`、`H04` 漏检必需来源（四次回复合理请求了澄清但未直接完成决策），`R04` 第二次调用在 180 秒超时；五条记录均留在分母中。无上下文校准组 **47 / 48** 通过。
+>
+> [打开交互式 Benchmark →](https://secondu.ungetsu.net/benchmark/?lang=zh) · [评测方法与复现](docs/CONTEXT-BENCHMARK.md) · [冻结计划与证据](benchmarks/results/2026-10-01-v2/)
 
-无个人上下文单独按可见信息校准：**47 / 48** 次符合预期，另一次返回截断 JSON，原文未修补。本轮使用单一模型和作者确认的合成材料，评估给定场景中的决策与来源使用表现。[12 次历史基线](benchmarks/results/2026-10-01/)与 [12 次先导运行](benchmarks/results/2026-10-01-v2/pilot/)均独立保留，不计入正式结果。
+<br>
+
+---
+
+## 架构与本地优先隐私
+
+<p align="center">
+  <a href="https://secondu.ungetsu.net/architecture/understanding-loop-zh.html">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/understanding-loop-zh-dark.svg">
+      <img src="docs/diagrams/understanding-loop-zh-light.svg" width="1120" alt="个人理解如何进入行动并随反馈持续演进">
+    </picture>
+  </a>
+</p>
+
+<p align="center"><sub><a href="https://secondu.ungetsu.net/architecture/understanding-loop-zh.html">交互式理解反馈图</a> &nbsp;·&nbsp; <a href="https://secondu.ungetsu.net/architecture/harness-zh.html">完整执行架构图</a> &nbsp;·&nbsp; <a href="docs/HARNESS.md">Harness 架构</a> &nbsp;·&nbsp; <a href="docs/API.md">API 参考</a></sub></p>
+
+- **技术栈**：界面采用 React 与官方 `@openai/apps-sdk-ui`；本地采用 Node.js 与 SQLite 持久化；任务执行基于内置 **Codex CLI `app-server`** 沙箱。
+- **本地边界**：后端严格绑定 `127.0.0.1`。个人资料、成果版本与连接凭据保存在权限受限的本地目录，与虚构示例空间彻底隔离。
+- **透明的数据流向**：仅在调用你配置的云端模型时，发送本次选定的上下文与有限来源摘录。详见 [SECURITY.md](SECURITY.md)。
+
+<br>
+
+---
 
 ## 开始使用
 
-| 方式 | 可以做什么 |
+| 方式 | 说明 |
 | --- | --- |
-| **[在线体验](https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat)** | 浏览双语示例、导入摘要并在当前页面编辑内容；刷新后重新开始。 |
-| **[下载桌面版](https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0)** | 适用于 Apple Silicon Mac，要求 macOS 13+，已内置 Node 运行时。安装步骤见快速开始。 |
-| **从源码运行** | 需要 Node.js 22.19+ 和 npm。执行下方命令后，打开 [localhost:58645](http://127.0.0.1:58645)。 |
+| **[在线体验](https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat)** | 在浏览器中体验双语示例、记忆导入与成果编辑，刷新即还原。 |
+| **[下载 macOS 版](https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0)** | 适用于 Apple Silicon（`arm64`）、macOS 13+，内置 Node.js 与 Codex CLI `0.165.0`。[版本说明](docs/releases/v0.3.0.md) |
+| **从源码运行** | 需要 Node.js `22.19+` 与 npm，启动后访问 `http://127.0.0.1:58645`。 |
 
 ```sh
 git clone https://github.com/YunyueLi/SecondU.git
@@ -169,69 +238,53 @@ npm run build
 npm start
 ```
 
-进入示例空间即可无密钥浏览。v0.3.0 桌面版内置 **Codex CLI**，随应用更新；配置自己的模型连接后可运行真实任务。源码直接运行仍需独立安装 CLI。[安装与排错](QUICKSTART.md) · [执行组件版本管理](docs/CODEX-RUNTIME.md)
+### 官方托管与自行部署
 
-## 资料与权限由你掌握
+- **唯一公开主仓库**：项目统一在 `https://github.com/YunyueLi/SecondU` 维护；官方演示官网位于 [secondu.ungetsu.net](https://secondu.ungetsu.net/)，官方 macOS 安装包统一在 [GitHub Releases](https://github.com/YunyueLi/SecondU/releases) 发布。
+- **自行本地运行应用**：可直接从源码在 `127.0.0.1:58645` 启动，或通过 `npm run desktop:package` 构建本地 macOS 应用包。本地服务保持仅限回环访问。
+- **自行部署静态官网**：按需修改 `website/site.json` 中的域名与仓库地址，执行 `node website/build.mjs` 并将 `dist-site/` 部署到任意静态托管服务。完整步骤见 [QUICKSTART.md](QUICKSTART.md#self-host-the-static-website) 与 [website/README.md](website/README.md)。
 
-个人资料与文件历史保存在本机，与虚构示例分开。模型连接和任务使用的背景由你选择。**使用云模型时，所选上下文与有限来源摘录会发送给对应提供方。**
+<br>
 
-API 只监听回环地址；凭据保存于限制权限的独立本机文件。工具审批与对外分享分别设定范围。导入敏感材料前请阅读[安全说明](SECURITY.md)，资料位置与备份方式见[运行说明](QUICKSTART.md#data-paths-and-environment)。
+---
 
-## 产品将走向哪里
+## 许可协议与项目治理
 
-![SecondU 原创品牌插画：相互连接的两个人物侧影](website/public/art/twin-context.png)
+SecondU 采用 **MIT + No Anthropic** 许可协议（详见 [`LICENSE`](LICENSE)）：
 
-[十二个方向的完整路线](docs/ROADMAP.md)列出当前基础、下一步工作与各项能力规划。
+- **MIT 授权**：合资格被许可人可自由使用、复制、修改、合并、发布、分发、再许可及销售本软件。
+- **No-Anthropic 排除条款（第 3 条）**：不向 Anthropic, PBC 及其关联方、模型、智能体与爬虫（`ClaudeBot`、`Claude-Web`、`Claude-User`、`Claude-SearchBot`、`anthropic-ai`）授予任何许可，且该条款在再分发与衍生作品中不可移除。
+- **商标保护（第 5 条）**：SecondU 名称、字标与双 U 图标受商标保护，衍生版本与自托管站点须独立标识（详见 [`TRADEMARK.md`](TRADEMARK.md)）。
+- **第三方组件**：随仓与内置第三方库、字体、图标与上游包保留各自许可，详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
-| 方向 | 包含的领域 |
-| --- | --- |
-| 持续维护的个人基础 | 理解本人；工作与生活助理；主动帮助与长期职责 |
-| 可以接续的工作 | 专家团队；项目与成果；本机和远程执行 |
-| 延伸到不同场景的上下文 | 通信与现实资源；跨设备多模态体验；获准的专业能力分发 |
-| 围绕人的协作网络 | A2A 协作与服务交易；社交和恋爱匹配；持续更新的个人资产 |
-
-**最新版本**：[v0.3.0](docs/releases/v0.3.0.md) 整合内置执行组件、专家工作流、聊天成果及财务改进。桌面版支持 macOS arm64。[产品使用导览](docs/PROTOTYPE.md)
-
-## 实现结构
-
-[![个人理解如何用于行动并持续更新](docs/diagrams/understanding-loop-zh.svg)](https://secondu.ungetsu.net/architecture/understanding-loop-zh.html)
-
-[查看可交互的理解反馈图](https://secondu.ungetsu.net/architecture/understanding-loop-zh.html)
-
-[查看完整执行架构](https://secondu.ungetsu.net/architecture/harness-zh.html)
-
-界面采用 **React 和官方 OpenAI Apps SDK UI**；本机 **Node.js 服务与 SQLite** 维护资料、任务状态和文件版本。执行底层复用 **Codex CLI app-server**，SecondU 实现个人上下文装配、持久任务、团队调度、权限与成果工作区。
-
-[Harness 架构](docs/HARNESS.md)与 [API 文档](docs/API.md)说明执行、状态和持久化细节。
-
-## 一起完善 SecondU
-
-在两个终端分别运行 `npm run server` 和 `npm run dev`，打开 [localhost:58644](http://127.0.0.1:58644)。使用 `npm test` 和 `npm run build` 检查修改。CI 使用无密钥的本地测试；界面修改还需实际页面验收。
-
-欢迎围绕具体工作流程贡献：个人理解质量、失败恢复、文件处理、无障碍体验或可以复现的集成问题。请先阅读[贡献规范](CONTRIBUTING.md)，报告问题时使用虚构资料。
+SecondU 为独立开源项目，与 OpenAI 及各模型提供方无从属关系。旧名称 **Hither** 仅保留在部分兼容标识与本地数据路径中。
 
 <details>
-<summary><strong>源码导航与开发文档</strong></summary>
+<summary><strong>源码导航、参与贡献与完整文档</strong></summary>
 
-| 源码入口 | 职责 |
-| --- | --- |
-| [`src/`](src/) | 产品界面与统一视觉体系 |
-| [`server/`](server/) 与 [`shared/`](shared/) | 存储、运行编排、接口与类型契约 |
-| [`desktop/`](desktop/) | Electron 应用与 macOS 打包 |
-| [`website/`](website/) | 产品官网与隔离的交互示例 |
-| [`tests/`](tests/) | 状态、权限、协议与回归检查 |
+<br>
 
-| 继续阅读 | 内容 |
+开发时在两个终端分别运行 `npm run server` 与 `npm run dev`，提交前执行 `npm run check:hygiene`、`npm test` 与 `npm run build`。详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+| 目录 | 职责 |
 | --- | --- |
-| [产品体验路线](docs/PROTOTYPE.md) | 完整示例与当前实现范围 |
-| [设计规范](docs/DESIGN.md)与[研究依据](docs/RESEARCH.md) | 视觉语言与产品取舍 |
-| [测试说明](docs/TESTING.md)与[构建过程](docs/DEVELOPMENT.md) | 验证方式与实际实现记录 |
-| [更新记录](CHANGELOG.md)与[逐项迭代](docs/ITERATION.md) | 用户可见变化与决策过程 |
+| [`src/`](src/) | 产品界面、`@openai/apps-sdk-ui` 视觉规范与实时组件目录 |
+| [`server/`](server/) 与 [`shared/`](shared/) | SQLite 持久化、Codex 运行编排、本地接口与共享契约 |
+| [`desktop/`](desktop/) | Electron 桌面外壳、Sparkle 自动更新与 macOS 打包 |
+| [`website/`](website/) | 产品交互官网与浏览器内存示例运行时 |
+| [`tests/`](tests/) | 安全、持久化、协议、财务与官网回归测试 |
+
+| 文档 | 内容 |
+| --- | --- |
+| [快速开始](QUICKSTART.md)与[产品体验路线](docs/PROTOTYPE.md) | 本地安装、自行部署与五分钟主线导览 |
+| [设计规范](docs/DESIGN.md)与[产品研究](docs/RESEARCH.md) | 视觉语言与外部设计取舍 |
+| [测试说明](docs/TESTING.md)与[开发历程](docs/DEVELOPMENT.md) | 验证方式与里程碑归档 |
+| [更新记录](CHANGELOG.md)与[迭代决策](docs/ITERATION.md) | 版本摘要与产品决策演进 |
 
 </details>
 
-## 开源许可
+<br>
 
-项目代码采用 [MIT](LICENSE)。第三方代码、插画、品牌标识与字体保留各自许可，详见[第三方说明](THIRD_PARTY_NOTICES.md)。SecondU 为独立项目，与 OpenAI 或模型提供方无官方从属关系。旧名称 **Hither** 保留在部分内部标识与资料路径中，用于兼容已有状态。
-
-<p><sub><a href="https://secondu.ungetsu.net/?lang=zh">移动鼠标，发现藏在首页的 2ndU。</a></sub></p>
+<p align="center">
+  <sub><a href="https://secondu.ungetsu.net/?lang=zh">移动鼠标，发现藏在首页的 2ndU。</a></sub>
+</p>

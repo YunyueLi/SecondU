@@ -2,7 +2,7 @@
   "name": "secondu-team-travel-plan",
   "version": "1.0.0",
   "description": "Verify destination conditions, budget and transport, then build an adjustable itinerary.",
-  "license": "MIT",
+  "license": "LicenseRef-MIT-No-Anthropic",
   "author": {
     "name": "SecondU contributors"
   },

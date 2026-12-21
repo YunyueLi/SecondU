@@ -14,9 +14,9 @@
 
 ## 在线体验
 
-[官网财务展示](https://yunyueli.github.io/SecondU/?lang=zh#finance)提供概览、投资、结构、占比、明细和持仓六个视图。双语虚构示例涵盖银行与券商账户、401(k)、Roth IRA、HSA、公司股票、ESPP 和外币现金，以及相应的收支和长期计划。
+[官网财务展示](https://secondu.ungetsu.net/?lang=zh#finance)提供概览、投资、结构、占比、明细和持仓六个视图。双语虚构示例涵盖银行与券商账户、401(k)、Roth IRA、HSA、公司股票、ESPP 和外币现金，以及相应的收支和长期计划。
 
-概览包含净资产变化、分类支出、本月支出和即将到期；投资包含投资组合、持仓行情与信用评分。点击预览可进入[完整工作区](https://yunyueli.github.io/SecondU/product/embed.html?space=demo-cn-v1&lang=zh#finance)，浏览页面、筛选和查看记录。在桌面版中添加自己的记录、配置账户连接并更新行情。本机运行网站的方法见[官网说明](../website/README.md)。
+概览包含净资产变化、分类支出、本月支出和即将到期；投资包含投资组合、持仓行情与信用评分。点击预览可进入[完整工作区](https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#finance)，浏览页面、筛选和查看记录。在桌面版中添加自己的记录、配置账户连接并更新行情。本机运行网站的方法见[官网说明](../website/README.md)。
 
 ## 连接账户
 

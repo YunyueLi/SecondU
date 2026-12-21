@@ -38,18 +38,18 @@ test('review and canonical documents refresh without rebuilding, and unchanged c
 
 test('document allowlist rejects traversal, absolute paths, local records and unknown endpoints',async t=>{
   const f=await fixture(t);writeFileSync(path.join(f.root,'private.txt'),'synthetic-private-record');writeFileSync(path.join(f.project,'docs/PRIVATE.md'),'synthetic-private-record');
-  for(const target of ['../private.txt',path.join(f.root,'private.txt'),'PRIVATE.md','.local/log.txt','review.json','revision-02/../../private.txt','DEVELOPMENT.md/../PRIVATE.md','DEVELOPMENT.md\0']){
+  for(const target of ['../private.txt',path.join(f.root,'private.txt'),'PRIVATE.md','.local/log.txt','review.json','releases/../../private.txt','DEVELOPMENT.md/../PRIVATE.md','DEVELOPMENT.md\0']){
     const result=await f.api('development/documents?path='+encodeURIComponent(target));assert.equal(result.status,404,target);assert.doesNotMatch(JSON.stringify(result.value),/synthetic-private-record|secondu-review-/);
   }
   assert.equal((await f.api('development/documents')).status,404);assert.equal((await f.api('development/documents/DEVELOPMENT.md')).status,404);
 });
 
 test('allowed filenames cannot follow file or directory symlinks outside the product docs',async t=>{
-  const f=await fixture(t),external=path.join(f.root,'external');mkdirSync(external);writeFileSync(path.join(external,'PRIVATE.md'),'synthetic-private-record');writeFileSync(path.join(external,'BRIEF.md'),'synthetic-private-record');
+  const f=await fixture(t),external=path.join(f.root,'external');mkdirSync(external);writeFileSync(path.join(external,'PRIVATE.md'),'synthetic-private-record');writeFileSync(path.join(external,'v0.3.0.md'),'synthetic-private-record');
   symlinkSync(path.join(external,'PRIVATE.md'),path.join(f.project,'docs/PRODUCT.md'));
   for(const route of ['development/documents?path=PRODUCT.md','development/review']){const result=await f.api(route);assert.equal(result.status,503);assert.doesNotMatch(JSON.stringify(result.value),/synthetic-private-record|secondu-review-/);}
-  symlinkSync(external,path.join(f.project,'docs/revision-02'));
-  assert.equal((await f.api('development/documents?path=revision-02%2FBRIEF.md')).status,503);
+  symlinkSync(external,path.join(f.project,'docs/releases'));
+  assert.equal((await f.api('development/documents?path=releases%2Fv0.3.0.md')).status,503);
 });
 
 test('review metadata rejects broken source references and invented evidence identifiers',async t=>{

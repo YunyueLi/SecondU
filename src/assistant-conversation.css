@@ -1,36 +1,191 @@
-.assistant-workspace .message-footer{display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px 10px;margin-top:10px}
-.assistant-workspace .message-actions{display:flex;align-items:center;gap:2px;flex:none;min-height:30px}
-.assistant-workspace .message-actions button{width:30px;min-width:30px;height:30px;padding:0;border-radius:7px;color:var(--color-text-secondary)}
-.assistant-workspace .message-actions button:hover{color:var(--color-text)}
-.assistant-workspace .message-actions button svg{width:17px;height:17px}
-.assistant-workspace .message-actions button::before{border-radius:7px}
-.assistant-workspace .message-user{padding:0;background:transparent;border-radius:0}
-.assistant-workspace .message-user-bubble{width:fit-content;max-width:100%;margin-inline-start:auto;box-sizing:border-box;border-radius:20px 20px 5px 20px;background:var(--color-surface-secondary);padding:13px 19px}
-.assistant-workspace .message-user-actions{justify-content:flex-end;margin-top:4px;opacity:0;transition:opacity 120ms ease}
-.assistant-workspace .message-user:hover .message-user-actions,.assistant-workspace .message-user:focus-within .message-user-actions{opacity:1}
-@media(hover:none){.assistant-workspace .message-user-actions{opacity:1}}
-@media(prefers-reduced-motion:reduce){.assistant-workspace .message-user-actions{transition:none}}
+.assistant-workspace .message-footer {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 10px;
+}
+.assistant-workspace .message-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  min-height: 30px;
+}
+.assistant-workspace .message-actions button {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 7px;
+  color: var(--color-text-secondary);
+}
+.assistant-workspace .message-actions button:hover {
+  color: var(--color-text);
+}
+.assistant-workspace .message-actions button svg {
+  width: 17px;
+  height: 17px;
+}
+.assistant-workspace .message-actions button::before {
+  border-radius: 7px;
+}
+.assistant-workspace .message-user {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.assistant-workspace .message-user-bubble {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: auto;
+  box-sizing: border-box;
+  border-radius: 20px 20px 5px 20px;
+  background: var(--color-surface-secondary);
+  padding: 13px 19px;
+}
+.assistant-workspace .message-user-actions {
+  justify-content: flex-end;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.assistant-workspace .message-user:hover .message-user-actions,
+.assistant-workspace .message-user:focus-within .message-user-actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .assistant-workspace .message-user-actions {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-workspace .message-user-actions {
+    transition: none;
+  }
+}
 
-.assistant-workspace .task-project-navigation{display:flex;align-items:center;min-width:0;margin:0 0 4px}
-.assistant-workspace .task-project-reference{max-width:100%;min-width:0;margin-block:0;gap:6px;color:var(--color-text-secondary);font-size:var(--hither-font-meta);font-weight:400}
-.assistant-workspace .task-project-reference>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.assistant-workspace .task-project-reference>svg{width:14px;height:14px;flex:none}
-.assistant-workspace .task-project-reference>svg:last-child{width:12px;height:12px}
-.assistant-workspace .task-project-navigation+.messages{padding-top:12px}
+.assistant-workspace .task-project-navigation {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0 0 4px;
+}
+.assistant-workspace .task-project-reference {
+  max-width: 100%;
+  min-width: 0;
+  margin-block: 0;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--hither-font-meta);
+  font-weight: 400;
+}
+.assistant-workspace .task-project-reference > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.assistant-workspace .task-project-reference > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.assistant-workspace .task-project-reference > svg:last-child {
+  width: 12px;
+  height: 12px;
+}
+.assistant-workspace .task-project-navigation + .messages {
+  padding-top: 12px;
+}
 
-.assistant-workspace .assistant-task-failure{--alert-border-color:var(--color-border-subtle);--alert-text-color:var(--color-text);--alert-gutter:12px;--alert-gap:10px;--alert-indicator-size:16px;--alert-font-size:var(--hither-font-caption);--alert-line-height:20px;--alert-title-font-weight:500;align-items:flex-start;margin-block:12px 16px}
+.assistant-workspace .assistant-task-failure {
+  --alert-border-color: var(--color-border-subtle);
+  --alert-text-color: var(--color-text);
+  --alert-gutter: 12px;
+  --alert-gap: 10px;
+  --alert-indicator-size: 16px;
+  --alert-font-size: var(--hither-font-caption);
+  --alert-line-height: 20px;
+  --alert-title-font-weight: 500;
+  align-items: flex-start;
+  margin-block: 12px 16px;
+}
 /* The SDK content wrapper contains Message followed by the named Actions slot. */
-.assistant-workspace .assistant-task-failure>div:has(>.assistant-task-failure-actions){display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
-.assistant-workspace .assistant-task-failure>div:has(>.assistant-task-failure-actions)>div:first-child{flex:1 1 220px;min-width:0}
-.assistant-workspace .assistant-task-failure .assistant-task-failure-actions{flex:none;align-self:center;margin:0}
-.assistant-workspace .assistant-task-failure-icon{color:var(--color-text-danger);margin-top:3px}
-.assistant-workspace .assistant-task-error-details{min-width:0;color:var(--color-text-secondary)}
-.assistant-workspace .assistant-task-error-details>summary{display:flex;align-items:center;gap:4px;width:fit-content;min-height:24px;list-style:none;cursor:pointer;font-size:var(--hither-font-meta)}
-.assistant-workspace .assistant-task-error-details>summary::-webkit-details-marker{display:none}
-.assistant-workspace .assistant-task-error-details>summary:hover{color:var(--color-text)}
-.assistant-workspace .assistant-task-error-details>summary:focus-visible{outline:2px solid var(--color-ring);outline-offset:2px;border-radius:4px}
-.assistant-workspace .assistant-task-error-details>summary>svg{width:12px;height:12px;transition:transform 150ms ease}
-.assistant-workspace .assistant-task-error-details[open]>summary>svg{transform:rotate(90deg)}
-.assistant-workspace .assistant-task-error-details>pre{max-height:160px;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;padding:8px 0 0;border-top:1px solid var(--color-border-subtle);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--hither-font-meta);line-height:1.6;color:var(--color-text-secondary)}
-@media(prefers-reduced-motion:reduce){.assistant-workspace .assistant-task-error-details>summary>svg{transition:none}}
-[data-motion=reduced] .assistant-workspace .assistant-task-error-details>summary>svg{transition:none}
+.assistant-workspace .assistant-task-failure > div:has(> .assistant-task-failure-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.assistant-workspace
+  .assistant-task-failure
+  > div:has(> .assistant-task-failure-actions)
+  > div:first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.assistant-workspace .assistant-task-failure .assistant-task-failure-actions {
+  flex: none;
+  align-self: center;
+  margin: 0;
+}
+.assistant-workspace .assistant-task-failure-icon {
+  color: var(--color-text-danger);
+  margin-top: 3px;
+}
+.assistant-workspace .assistant-task-error-details {
+  min-width: 0;
+  color: var(--color-text-secondary);
+}
+.assistant-workspace .assistant-task-error-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  min-height: 24px;
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--hither-font-meta);
+}
+.assistant-workspace .assistant-task-error-details > summary::-webkit-details-marker {
+  display: none;
+}
+.assistant-workspace .assistant-task-error-details > summary:hover {
+  color: var(--color-text);
+}
+.assistant-workspace .assistant-task-error-details > summary:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.assistant-workspace .assistant-task-error-details > summary > svg {
+  width: 12px;
+  height: 12px;
+  transition: transform 150ms ease;
+}
+.assistant-workspace .assistant-task-error-details[open] > summary > svg {
+  transform: rotate(90deg);
+}
+.assistant-workspace .assistant-task-error-details > pre {
+  max-height: 160px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 6px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--color-border-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--hither-font-meta);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-workspace .assistant-task-error-details > summary > svg {
+    transition: none;
+  }
+}
+[data-motion='reduced'] .assistant-workspace .assistant-task-error-details > summary > svg {
+  transition: none;
+}

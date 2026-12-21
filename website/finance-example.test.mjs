@@ -321,7 +321,7 @@ test('website navigation preferences remain isolated to each disposable example'
   assert.throws(()=>first.response('/finance/accounts','POST',{}),error=>error.code==='showcase_read_only');
 });
 test('browser Finance date validation is extracted from the desktop without persistence imports',async()=>{
-  const source=portableFinanceDates(readFileSync(new URL('../server/finance/journal.mjs',import.meta.url),'utf8'),new URL('../server/finance/arithmetic.mjs',import.meta.url).href);
+  const source=portableFinanceDates(readFileSync(new URL('../server/finance/journal-normalize.mjs',import.meta.url),'utf8'),new URL('../server/finance/arithmetic.mjs',import.meta.url).href);
   assert.doesNotMatch(source,/randomUUID|FinanceJournal|market\.mjs|store\./);
   const dates=await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
   assert.equal(dates.journalMonth('2026-10'),'2026-10');assert.throws(()=>dates.journalDay('2026-02-30'));

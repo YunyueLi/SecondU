@@ -1,7 +1,8 @@
 export type AgentResourceKind = 'phone' | 'email' | 'payment' | 'im';
 export type AgentResourceAdapter = 'unconnected' | 'local-cli' | 'im-connection';
 export type AgentResourceAction = 'read' | 'draft' | 'send' | 'call' | 'pay';
-export type AgentResourceState = 'pending' | 'ready' | 'simulated' | 'unavailable' | 'error' | 'disabled';
+export type AgentResourceState =
+  'pending' | 'ready' | 'simulated' | 'unavailable' | 'error' | 'disabled';
 export interface AgentResourcePolicy {
   read: 'allow' | 'deny';
   draft: 'allow' | 'deny';

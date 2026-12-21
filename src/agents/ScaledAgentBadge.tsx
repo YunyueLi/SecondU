@@ -3,7 +3,7 @@ import { AgentBadgeStage } from './AgentIdentity';
 import './scaled-agent-badge.css';
 
 const BADGE_WIDTH = 238;
-const BADGE_HEIGHT = BADGE_WIDTH * 4 / 3 + 54;
+const BADGE_HEIGHT = (BADGE_WIDTH * 4) / 3 + 54;
 
 /** Scale the complete expert-preview badge, preserving every internal distance. */
 export function ScaledAgentBadge(props: ComponentProps<typeof AgentBadgeStage>) {
@@ -23,9 +23,11 @@ export function ScaledAgentBadge(props: ComponentProps<typeof AgentBadgeStage>) 
     return () => observer.disconnect();
   }, []);
 
-  return <div ref={wrapperRef} className="scaled-agent-badge" style={{height: BADGE_HEIGHT * scale}}>
-    <div className="scaled-agent-badge-canvas" style={{transform: `scale(${scale})`}}>
-      <AgentBadgeStage {...props}/>
+  return (
+    <div ref={wrapperRef} className="scaled-agent-badge" style={{ height: BADGE_HEIGHT * scale }}>
+      <div className="scaled-agent-badge-canvas" style={{ transform: `scale(${scale})` }}>
+        <AgentBadgeStage {...props} />
+      </div>
     </div>
-  </div>;
+  );
 }

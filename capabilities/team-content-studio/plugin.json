@@ -2,7 +2,7 @@
   "name": "secondu-team-content-studio",
   "version": "1.0.0",
   "description": "Create content from audience needs and evidence, then review facts, structure, voice and format.",
-  "license": "MIT",
+  "license": "LicenseRef-MIT-No-Anthropic",
   "author": {
     "name": "SecondU contributors"
   },

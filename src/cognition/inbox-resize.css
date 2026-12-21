@@ -29,9 +29,22 @@
 .inbox-workspace.is-resizing .inbox-pane-resizer::after {
   background: var(--color-text-tertiary);
 }
-.inbox-pane-resizer:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: -2px; }
-.inbox-workspace.is-resizing, .inbox-workspace.is-resizing * { cursor: col-resize !important; user-select: none; }
-@container (max-width: 620px) {
-  .inbox-pane-resizer { display: none; }
+.inbox-pane-resizer:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: -2px;
 }
-@media (prefers-reduced-motion: reduce) { .inbox-pane-resizer::after { transition: none; } }
+.inbox-workspace.is-resizing,
+.inbox-workspace.is-resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+@container (max-width: 620px) {
+  .inbox-pane-resizer {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inbox-pane-resizer::after {
+    transition: none;
+  }
+}

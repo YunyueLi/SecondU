@@ -16,8 +16,17 @@ export interface ConnectorOAuthPublic extends ConnectorOAuthConfig {
   expiresAt?: string;
   grantedScopes?: string[];
 }
-export interface ConnectorOAuthStart {authorizationUrl:string;attemptId:string;expiresAt:string;redirectUri:string}
-export interface ConnectorOAuthStatus {status:'pending'|'connected'|'error'|'expired';message:string;connector?:Connector}
+export interface ConnectorOAuthStart {
+  authorizationUrl: string;
+  attemptId: string;
+  expiresAt: string;
+  redirectUri: string;
+}
+export interface ConnectorOAuthStatus {
+  status: 'pending' | 'connected' | 'error' | 'expired';
+  message: string;
+  connector?: Connector;
+}
 export interface ConnectorTool {
   name: string;
   title?: string;
@@ -56,7 +65,12 @@ export interface SaveConnector {
   clearToken?: boolean;
   authMode?: ConnectorAuthMode;
   catalogId?: string;
-  oauth?: Omit<ConnectorOAuthConfig,'scopes'|'callbackPort'> & {scopes?:string[]|null;callbackPort?:number|null;clientSecret?:string;clearClientSecret?:boolean};
+  oauth?: Omit<ConnectorOAuthConfig, 'scopes' | 'callbackPort'> & {
+    scopes?: string[] | null;
+    callbackPort?: number | null;
+    clientSecret?: string;
+    clearClientSecret?: boolean;
+  };
 }
 export interface ConnectorTestResult {
   ok: boolean;

@@ -17,7 +17,7 @@ export async function buildEmbeddedProduct({ root, output, base, artwork }) {
   const financeApiSource = path.join(productRoot, 'finance/api');
   const financeApiAdapter = path.join(directory, 'src/embed/finance-api.ts');
   const financeArithmetic = path.join(root, 'server/finance/arithmetic.mjs');
-  const financeDates = portableFinanceDates(await readFile(path.join(root, 'server/finance/journal.mjs'), 'utf8'), financeArithmetic);
+  const financeDates = portableFinanceDates(await readFile(path.join(root, 'server/finance/journal-normalize.mjs'), 'utf8'), financeArithmetic);
   const isolatedStorage = path.join(directory, 'src/embed/storage.ts');
   const serverStore = path.join(root, 'server/store.mjs');
   const memoryModule = path.join(root, 'server/memory-import.mjs');

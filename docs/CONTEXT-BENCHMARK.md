@@ -66,7 +66,7 @@ References for the CLI flags and transport settings: [OpenAI non-interactive mod
 
 ## Recorded model run, 2026-10-01
 
-[Open the interactive online benchmark](https://yunyueli.github.io/SecondU/benchmark/?lang=en), view the [standalone historical comparison](https://yunyueli.github.io/SecondU/benchmark/2026-10-01/review.html), or inspect the [exact synthetic inputs](../benchmarks/results/2026-10-01/inputs.json), [unabridged replies and usage](../benchmarks/results/2026-10-01/model-results.json), and [mechanical checks](../benchmarks/results/2026-10-01/review.json). The [original HTML](../benchmarks/results/2026-10-01/review.html) remains available as a standalone local file. The online presentation uses the same saved public evidence; it does not run new model calls.
+[Open the interactive online benchmark](https://secondu.ungetsu.net/benchmark/?lang=en), view the [standalone historical comparison](https://secondu.ungetsu.net/benchmark/2026-10-01/review.html), or inspect the [exact synthetic inputs](../benchmarks/results/2026-10-01/inputs.json), [unabridged replies and usage](../benchmarks/results/2026-10-01/model-results.json), and [mechanical checks](../benchmarks/results/2026-10-01/review.json). The [original HTML](../benchmarks/results/2026-10-01/review.html) remains available as a standalone local file. The online presentation uses the same saved public evidence; it does not run new model calls.
 
 The final isolated run completed all 12 calls with `gpt-6-astra`, medium reasoning, and Codex CLI `0.158.0-alpha.2.1`. The provider-resolved snapshot is unavailable. These are observed choices, not an aggregate quality score:
 

@@ -1,0 +1,341 @@
+/* Navigation uses a consistent 40 px row and 4 px gap. */
+.app-sidebar {
+  gap: 8px;
+}
+.sidebar-brand {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 6px 0 8px;
+  margin-bottom: 0;
+}
+.main-navigation {
+  gap: 4px;
+}
+.main-navigation > .nav-item,
+.main-navigation .new-task-button {
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+}
+.main-navigation .new-task-button {
+  border: 0;
+  padding: 0 11px;
+  font-weight: 400;
+}
+.new-task-button > span {
+  width: 100%;
+}
+.new-task-button .new-chat-shortcut {
+  margin-left: auto;
+  flex: none;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-tertiary);
+  font: 11px var(--font-sans);
+}
+.main-navigation .new-task-button svg {
+  width: 19px;
+  height: 19px;
+}
+.sub-navigation {
+  padding: 0 0 4px 28px;
+  gap: 0;
+}
+.sub-navigation .nav-item {
+  height: 32px;
+  min-height: 32px;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .main-navigation {
+  gap: 4px;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .main-navigation .new-task-button {
+  padding: 0;
+}
+
+[data-atmosphere='custom'] .welcome-artwork .welcome-lettering {
+  color: var(--hither-artwork-ink, #35362e);
+  filter: drop-shadow(0 1px 7px rgb(128 128 128 / 0.25));
+}
+
+.recent-room-link > span {
+  position: relative;
+}
+.recent-room-link > span > .recent-hither-avatar {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  background: var(--color-surface-tertiary);
+  display: grid;
+  place-items: center;
+  flex: 0 0 27px;
+}
+.recent-hither-avatar svg {
+  width: 19px;
+  height: 19px;
+}
+.recent-room-link
+  > span
+  > span:not(.recent-hither-avatar):not(.ag-avatar):not(.ag-group-avatar):not(.chat-status-dot) {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.recent-room-link .chat-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: none;
+  margin-left: 3px;
+  background: var(--color-text-tertiary);
+}
+.recent-room-link .chat-status-dot.needs-attention {
+  background: #c68333;
+}
+.recent-room-link .chat-status-dot.is-running {
+  background: var(--hither-accent);
+}
+/* Shared navigation metrics keep the primary action on the same baseline. */
+.app-sidebar .main-navigation {
+  gap: 2px;
+}
+.app-sidebar .main-navigation > .nav-item,
+.app-sidebar .main-navigation > .new-task-button {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.app-sidebar .main-navigation > .new-task-button {
+  border: 0;
+  box-shadow: none;
+  font-weight: 400;
+}
+.app-sidebar .main-navigation > .new-task-button[aria-current='page'] {
+  font-weight: 500;
+}
+.app-sidebar .main-navigation > .nav-item > span,
+.app-sidebar .main-navigation > .new-task-button > span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+.app-sidebar .main-navigation > .nav-item > span > svg:first-child,
+.app-sidebar .main-navigation > .new-task-button > span > svg:first-child {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+}
+.app-sidebar .task-navigation {
+  padding-top: 14px;
+}
+.app-sidebar .recent-room-link {
+  min-height: 46px;
+  padding-block: 6px;
+}
+.app-sidebar .recent-room-link small {
+  margin-top: 3px;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .main-navigation > .nav-item,
+.app-shell:not(.desktop-mode).sidebar-collapsed .main-navigation > .new-task-button {
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .main-navigation > .nav-item > span,
+.app-shell:not(.desktop-mode).sidebar-collapsed .main-navigation > .new-task-button > span {
+  justify-content: center;
+}
+
+/* Expandable navigation uses the same foreground as other primary destinations. */
+
+/* The account stays at the foot of both navigation modes. */
+.app-shell:not(.desktop-mode).sidebar-collapsed .app-sidebar {
+  align-items: center;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .app-sidebar > .sidebar-bottom {
+  margin-top: auto;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .app-sidebar > .main-navigation {
+  align-items: center;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .app-sidebar > .main-navigation > .nav-item,
+.app-shell:not(.desktop-mode).sidebar-collapsed .app-sidebar > .main-navigation > .new-task-button,
+.app-shell:not(.desktop-mode).sidebar-collapsed .app-sidebar > .nav-item {
+  width: 42px;
+  padding-inline: 0;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .app-sidebar > .main-navigation > .nav-item > span,
+.app-shell:not(.desktop-mode).sidebar-collapsed
+  .app-sidebar
+  > .main-navigation
+  > .new-task-button
+  > span {
+  justify-content: center;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .profile-trigger {
+  width: 42px;
+  padding: 4px;
+  justify-content: center;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .sidebar-bottom {
+  width: 42px;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .sidebar-explore {
+  width: 42px;
+  padding: 0;
+  margin: 0 0 10px;
+  justify-content: center !important;
+}
+.sidebar-explore-card {
+  position: relative;
+  padding: 15px 12px 12px;
+  margin: 0 0 10px;
+  border-radius: 14px;
+  background: var(--color-surface-tertiary);
+}
+.sidebar-explore-card > strong {
+  display: block;
+  padding-right: 22px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.sidebar-explore-card > p {
+  margin: 7px 0 12px;
+  max-width: 24ch;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+.sidebar-explore-card > button:last-child {
+  width: 100%;
+  background: var(--color-surface);
+}
+.sidebar-explore-card .explore-dismiss {
+  position: absolute;
+  top: 7px;
+  right: 5px;
+  width: 26px;
+  height: 26px;
+}
+.sidebar-explore-card .explore-dismiss svg {
+  width: 13px;
+  height: 13px;
+}
+.hither-mark-dot {
+  fill: #907caf;
+}
+
+/* A task and its group conversation share the same usable reading width. */
+:root {
+  --hither-conversation-width: 768px;
+  --hither-conversation-gutter: 28px;
+}
+.assistant-workspace.has-task .task-thread {
+  width: calc(100% - 2 * var(--hither-conversation-gutter));
+  max-width: var(--hither-conversation-width);
+  padding: 24px 0 20px;
+}
+.assistant-workspace.has-task .composer-wrap {
+  width: calc(100% - 2 * var(--hither-conversation-gutter));
+  max-width: var(--hither-conversation-width);
+  padding-inline: 0;
+}
+@media (max-width: 1200px) {
+  :root {
+    --hither-conversation-gutter: 22px;
+  }
+}
+@media (max-width: 520px) {
+  :root {
+    --hither-conversation-gutter: 12px;
+  }
+}
+
+/* The shell moves as one continuous panel; dragging still follows the pointer. */
+.app-sidebar {
+  transition:
+    width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    padding 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sidebar-brand .sidebar-toggle,
+.app-shell:not(.desktop-mode).sidebar-collapsed .sidebar-brand .sidebar-toggle {
+  width: 32px;
+  height: 32px;
+}
+.sidebar-brand .sidebar-toggle svg,
+.app-shell:not(.desktop-mode).sidebar-collapsed .sidebar-brand .sidebar-toggle svg {
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-secondary);
+}
+.app-sidebar .main-navigation > .new-task-button {
+  box-shadow: none;
+  border-radius: 10px;
+}
+.sidebar-brand .brand {
+  min-width: 0;
+  white-space: nowrap;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .app-sidebar {
+  overflow-x: clip;
+}
+.ag-message-actions button {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  min-width: 28px;
+  padding: 0;
+  color: var(--color-text-tertiary);
+}
+.ag-message-actions button:hover {
+  color: var(--color-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar {
+    transition: none !important;
+  }
+}
+[data-motion='reduced'] .app-sidebar {
+  transition: none !important;
+}
+.rail-brand-switch {
+  position: relative;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+}
+.rail-brand-mark,
+.rail-panel-icon {
+  grid-area: 1/1;
+  display: grid;
+  place-items: center;
+  transition: opacity 120ms ease;
+}
+.app-shell:not(.desktop-mode).sidebar-collapsed .sidebar-brand .rail-brand-mark svg {
+  width: 26px;
+  height: 26px;
+  color: var(--color-text);
+}
+.rail-panel-icon {
+  opacity: 0;
+}
+.sidebar-toggle:hover .rail-brand-mark,
+.sidebar-toggle:focus-visible .rail-brand-mark {
+  opacity: 0;
+}
+.sidebar-toggle:hover .rail-panel-icon,
+.sidebar-toggle:focus-visible .rail-panel-icon {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-brand-mark,
+  .rail-panel-icon {
+    transition: none;
+  }
+}

@@ -1,4 +1,3 @@
-// Adapted from Greenroom origin/main e8beec13 at the copyright holder's request.
 /* ============================================================================
    正文里的网址
    ----------------------------------------------------------------------------
@@ -31,7 +30,7 @@ export interface Link {
   label: string;
   /** 取图用的主机名。邮箱没有 */
   host: string;
-  kind: "url" | "mail";
+  kind: 'url' | 'mail';
   /**
    * 这个地址在伪装。两种情形：主机名里混了非拉丁字母（西里尔的 а 冒充拉丁的 a），
    * 或者原文里用 user@host 把真实主机藏在后面（https://github.com@evil.com）。
@@ -47,7 +46,7 @@ export interface Link {
      U+3000–303F  、。〈〉《》「」『』【】
      U+FF01–FF65  全角！？，；：（）与全角字母数字
      U+2018–201D  ‘’“” */
-const NOT_URL = "\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff65\\u2018-\\u201d";
+const NOT_URL = '\\s<>"\'`\\u3000-\\u303f\\uff01-\\uff65\\u2018-\\u201d';
 const URL_PART = `[^${NOT_URL}]+`;
 
 /* 四种一起扫，位置最靠前的先匹配。半角标点留给 trimTail 削。
@@ -59,7 +58,7 @@ const linkRe = () =>
       `|\\bwww\\.${URL_PART}` +
       `|\\b(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}\\/${URL_PART}` +
       `|\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+\\b`,
-    "g"
+    'g',
   );
 
 /** markdown 写法。存档里的逐轮复盘是人写的 markdown，里面本来就有这种链接。 */
@@ -69,18 +68,18 @@ const mdRe = () => /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 const TAIL = /[.,;:!?*_~]+$/;
 
 function trimTail(raw: string): string {
-  let out = raw.replace(TAIL, "");
+  let out = raw.replace(TAIL, '');
   /* 右括号可能是地址自己的（维基那种 /wiki/Foo_(bar)）。只有在右括号多于左括号时
      才当它是中文行文里的收尾括号削掉。 */
-  while (out.endsWith(")") && (out.match(/\(/g)?.length ?? 0) < (out.match(/\)/g)?.length ?? 0)) {
-    out = out.slice(0, -1).replace(TAIL, "");
+  while (out.endsWith(')') && (out.match(/\(/g)?.length ?? 0) < (out.match(/\)/g)?.length ?? 0)) {
+    out = out.slice(0, -1).replace(TAIL, '');
   }
   return out;
 }
 
 /** 显示用主机名。去掉 www.，其余原样（已经是 punycode） */
 function bareHost(host: string): string {
-  return host.replace(/^www\./i, "");
+  return host.replace(/^www\./i, '');
 }
 
 /** 路径部分留多少字。主机名永远完整显示，只截路径——截掉的部分在 title 里看得到。 */
@@ -92,8 +91,8 @@ const PATH_MAX = 28;
  */
 function labelOf(url: URL): string {
   const host = bareHost(url.hostname);
-  const path = decodeSafe(url.pathname).replace(/\/$/, "");
-  if (!path || path === "/") return host;
+  const path = decodeSafe(url.pathname).replace(/\/$/, '');
+  if (!path || path === '/') return host;
   const short = path.length > PATH_MAX ? `${path.slice(0, PATH_MAX - 1)}…` : path;
   return `${host}${short}`;
 }
@@ -117,12 +116,14 @@ function decodeSafe(s: string): string {
  */
 export function hostLabel(raw: string): string {
   const s = raw.trim();
-  if (!s) return "";
+  if (!s) return '';
   try {
-    return new URL(/^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, "")}`).hostname.replace(/^www\./, "");
+    return new URL(
+      /^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, '')}`,
+    ).hostname.replace(/^www\./, '');
   } catch {
     /* 不是个地址：调用方回落到「自己添加」这类说法 */
-    return "";
+    return '';
   }
 }
 
@@ -136,8 +137,8 @@ export function normalizeHttpUrl(raw: string): string | null {
   const s = raw.trim();
   if (!s) return null;
   try {
-    const url = new URL(/^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, "")}`);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+    const url = new URL(/^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, '')}`);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
   } catch {
     return null;
   }
@@ -168,16 +169,22 @@ export function mailtoAddress(raw: string): string | null {
  * 一个地址字符串该变成什么。位置由调用方填。
  * 认不出（协议不对、解析不了）返回 null，调用方当普通文字处理。
  */
-function one(raw: string): Omit<Link, "start" | "end"> | null {
+function one(raw: string): Omit<Link, 'start' | 'end'> | null {
   if (/^mailto:/i.test(raw)) {
     const target = raw.slice(7).trim();
     const address = mailtoAddress(raw);
     if (!address) return null;
     const suffix = target.slice(address.length);
-    return { href: `mailto:${address}${suffix}`, label: address, host: "", kind: "mail", suspicious: false };
+    return {
+      href: `mailto:${address}${suffix}`,
+      label: address,
+      host: '',
+      kind: 'mail',
+      suspicious: false,
+    };
   }
-  if (raw.includes("@") && !/^https?:\/\//i.test(raw) && !/^www\./i.test(raw)) {
-    return { href: `mailto:${raw}`, label: raw, host: "", kind: "mail", suspicious: false };
+  if (raw.includes('@') && !/^https?:\/\//i.test(raw) && !/^www\./i.test(raw)) {
+    return { href: `mailto:${raw}`, label: raw, host: '', kind: 'mail', suspicious: false };
   }
   const href = normalizeHttpUrl(raw);
   if (!href) return null;
@@ -188,23 +195,23 @@ function one(raw: string): Omit<Link, "start" | "end"> | null {
     /* 认出来了但解析不了（端口写错、方括号不配对一类）：当普通文字排 */
     return null;
   }
-  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
 
   /* 原文里主机名那一段。new URL 会把它转成 punycode，两边比对就看得出伪装。 */
-  const rawHost = raw.replace(/^https?:\/\//i, "").split(/[/?#]/)[0];
-  const suspicious = nonAscii(rawHost) || rawHost.includes("@");
+  const rawHost = raw.replace(/^https?:\/\//i, '').split(/[/?#]/)[0];
+  const suspicious = nonAscii(rawHost) || rawHost.includes('@');
   return {
     href: url.href,
     label: suspicious ? bareHost(url.hostname) : labelOf(url),
     host: url.hostname,
-    kind: "url",
+    kind: 'url',
     suspicious,
   };
 }
 
 /** Explicit markdown hrefs must already use a supported scheme. */
-export function linkFromHref(href:string): Omit<Link,'start'|'end'>|null {
-  return /^(?:https?:\/\/|mailto:)/i.test(href)?one(href):null;
+export function linkFromHref(href: string): Omit<Link, 'start' | 'end'> | null {
+  return /^(?:https?:\/\/|mailto:)/i.test(href) ? one(href) : null;
 }
 
 /** 一段纯文字里的裸地址与邮箱 */

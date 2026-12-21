@@ -5,7 +5,9 @@
   min-width: 0;
 }
 
-.connector-directory-section { min-width: 0; }
+.connector-directory-section {
+  min-width: 0;
+}
 .connector-discovery .connector-directory-section > h3 {
   margin: 0 0 10px;
   color: var(--color-text);
@@ -39,7 +41,11 @@
   width: 100%;
   min-width: 0;
 }
-.connector-directory-row-copy { display: grid; gap: 3px; min-width: 0; }
+.connector-directory-row-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
 .connector-directory-row-heading {
   display: flex;
   flex-wrap: wrap;
@@ -47,7 +53,7 @@
   gap: 4px 7px;
   min-width: 0;
 }
-.connector-directory-row-heading > :is(strong,h3) {
+.connector-directory-row-heading > :is(strong, h3) {
   margin: 0;
   min-width: 0;
   overflow: hidden;
@@ -69,17 +75,30 @@
   font-weight: 400;
   line-height: 19px;
 }
-.connector-directory-row-status { display: inline-flex; min-width: 0; max-width: 100%; }
-.connector-directory-row-status .connector-status-badge { font-size: 11px; line-height: 16px; }
-:is(.connector-directory-row,.connector-connected-row) .connector-service-icon {
+.connector-directory-row-status {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.connector-directory-row-status .connector-status-badge {
+  font-size: 11px;
+  line-height: 16px;
+}
+:is(.connector-directory-row, .connector-connected-row) .connector-service-icon {
   width: 40px;
   height: 40px;
   min-width: 0;
   background: transparent;
 }
-:is(.connector-directory-row,.connector-connected-row) .connector-service-icon img,
-:is(.connector-directory-row,.connector-connected-row) .connector-service-icon svg { width: 32px; height: 32px; }
-:is(.connector-directory-row,.connector-connected-row) .connector-service-icon.is-local > svg { width: 27px; height: 27px; }
+:is(.connector-directory-row, .connector-connected-row) .connector-service-icon img,
+:is(.connector-directory-row, .connector-connected-row) .connector-service-icon svg {
+  width: 32px;
+  height: 32px;
+}
+:is(.connector-directory-row, .connector-connected-row) .connector-service-icon.is-local > svg {
+  width: 27px;
+  height: 27px;
+}
 .connector-directory-row-action {
   display: grid;
   place-items: center;
@@ -88,8 +107,13 @@
   border-radius: 50%;
   color: var(--color-text-secondary);
 }
-.connector-directory-row-action > svg { width: 18px; height: 18px; }
-.connector-directory-row:hover .connector-directory-row-action { color: var(--color-text); }
+.connector-directory-row-action > svg {
+  width: 18px;
+  height: 18px;
+}
+.connector-directory-row:hover .connector-directory-row-action {
+  color: var(--color-text);
+}
 
 .connector-catalog {
   container: connector-connections / inline-size;
@@ -111,7 +135,10 @@
   line-height: 20px;
   white-space: nowrap;
 }
-.connector-directory-row--manage .connector-directory-row-action > svg { width: 16px; height: 16px; }
+.connector-directory-row--manage .connector-directory-row-action > svg {
+  width: 16px;
+  height: 16px;
+}
 .connector-connected-row {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
@@ -133,7 +160,9 @@
   gap: 4px;
   min-width: 0;
 }
-.connector-connected-row-actions > :last-child { margin-left: 8px; }
+.connector-connected-row-actions > :last-child {
+  margin-left: 8px;
+}
 .connector-connected-row-error {
   grid-column: 2 / -1;
   margin: 0;
@@ -143,21 +172,44 @@
   overflow-wrap: anywhere;
 }
 @container connector-connections (max-width: 640px) {
-  .connector-connected-row { grid-template-columns: 40px minmax(0, 1fr); }
-  .connector-connected-row-actions { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }
+  .connector-connected-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .connector-connected-row-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
 }
 @container connector-connections (max-width: 440px) {
-  .connector-directory-row--manage,.connector-connected-row { padding-inline: 4px; }
-  .connector-directory-row--manage .connector-directory-row-layout { column-gap: 8px; }
-  .connector-directory-row--manage .connector-directory-row-action { font-size: 12px; gap: 3px; }
+  .connector-directory-row--manage,
+  .connector-connected-row {
+    padding-inline: 4px;
+  }
+  .connector-directory-row--manage .connector-directory-row-layout {
+    column-gap: 8px;
+  }
+  .connector-directory-row--manage .connector-directory-row-action {
+    font-size: 12px;
+    gap: 3px;
+  }
 }
 
 /* TrueLayer's official SVG follows color-scheme, including an explicit app theme. */
-.connector-service-icon.service-truelayer { color-scheme: light; }
-[data-theme=dark] .connector-service-icon.service-truelayer,
-:root.dark .connector-service-icon.service-truelayer { color-scheme: dark; }
+.connector-service-icon.service-truelayer {
+  color-scheme: light;
+}
+[data-theme='dark'] .connector-service-icon.service-truelayer,
+:root.dark .connector-service-icon.service-truelayer {
+  color-scheme: dark;
+}
 
 @container connector-directory (max-width: 560px) {
-  .connector-directory-rows { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .connector-directory-row { padding-inline: 4px; }
+  .connector-directory-rows {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .connector-directory-row {
+    padding-inline: 4px;
+  }
 }

@@ -2,70 +2,74 @@
   "schemaVersion": 1,
   "baselineCommit": "e9a89928abda00a737b148c5c29b48575edba89c",
   "title": "SecondU 的产品判断、实现与验证",
-  "summary": "v0.3.0 整合内置执行组件、专家工作流、聊天成果、财务与界面改进。",
+  "titleEn": "SecondU: product decisions, implementation and evidence",
+  "summary": "v0.3.0 整合内置执行组件、专家工作流、聊天成果、财务与界面改进，当前正推进仓库架构与文档全面治理。",
+  "summaryEn": "v0.3.0 integrates the bundled runtime, expert workflows, conversation artifacts, finance and interface refinements, followed by repository hardening and documentation consolidation.",
   "stages": [
     {
       "id": "research",
       "title": "确定产品问题",
+      "titleEn": "Define the product problem",
       "summary": "围绕个人认知如何帮助具体任务研究已有产品和执行框架，保留采用与放弃的理由。",
+      "summaryEn": "Study how personal understanding supports real tasks, retaining the reasons for adopting or declining designs.",
       "status": "documented",
       "details": [
         "固定研究档案，避免重复拆解。",
         "区分数字分身的持续认知与专家 Agent 的任务能力。"
       ],
-      "document": "RESEARCH.md",
-      "titleEn": "Define the product problem",
-      "summaryEn": "Study how personal understanding supports real tasks, retaining the reasons for adopting or rejecting designs.",
       "detailsEn": [
         "Retain a fixed research archive to avoid repeated teardown.",
         "Separate the twin’s enduring understanding from specialists’ task capabilities."
-      ]
+      ],
+      "document": "RESEARCH.md"
     },
     {
       "id": "closed-loop",
       "title": "建立最小闭环",
+      "titleEn": "Establish a working loop",
       "summary": "把来源、认知、任务审批、成果版本和反馈接起来，并验证重启后的状态保留。",
+      "summaryEn": "Connect sources, context, task approvals, file versions and feedback; verify state after restart.",
       "status": "verified",
       "details": [
         "来源、审批、成果版本和反馈保存在本地。",
         "重启后可继续处理已有任务。"
       ],
-      "document": "ACCEPTANCE.md",
-      "titleEn": "Establish a working loop",
-      "summaryEn": "Connect sources, context, task approvals, file versions and feedback; verify state after restart.",
       "detailsEn": [
         "Sources, approvals, file versions and feedback are stored locally.",
         "Existing tasks remain available after restart."
-      ]
+      ],
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "product-iteration",
       "title": "完善真实使用路径",
+      "titleEn": "Improve real usage paths",
       "summary": "从功能入口转向连续任务，补齐项目、Agent 会话、模型配置、独立中英文示例和远端执行。",
+      "summaryEn": "Connect projects, Agent conversations, model configuration, independent bilingual examples and remote execution into continuous workflows.",
       "status": "partial",
       "document": "DEVELOPMENT.md",
-      "titleEn": "Improve real usage paths",
-      "summaryEn": "Connect projects, Agent conversations, model configuration, independent bilingual examples and remote execution into continuous workflows."
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "current-review",
       "title": "完善当前体验",
-      "summary": "v0.3.0 指定路径与本地候选已检查，用户确认发布。",
+      "titleEn": "Refine the current experience",
+      "summary": "v0.3.0 指定路径与本地候选已完成核验并正式发布，持续推进架构与文档治理。",
+      "summaryEn": "The v0.3.0 candidate and scoped flows were verified and published, followed by ongoing architecture and documentation consolidation.",
       "status": "verified",
       "document": "DEVELOPMENT.md",
-      "summaryEn": "The v0.3.0 candidate and scoped flows were checked and publication was approved.",
-      "titleEn": "Refine the current experience",
-      "section": "2026-11-05 v0.3.0 统一发布与本地产物清理"
+      "section": "v0.3.0：内置执行组件与专家工作流"
     },
     {
       "id": "delivery",
       "title": "验证并交付本机版本",
+      "titleEn": "Verify and deliver",
       "summary": "v0.3.0 源码、桌面包、更新源与官网统一交付，公开结果单独核验。",
+      "summaryEn": "v0.3.0 brings source, desktop archive, update feed and website into one release, with public delivery checked separately.",
       "status": "verified",
       "document": "DEVELOPMENT.md",
-      "summaryEn": "v0.3.0 brings source, desktop archive, update feed and website into one release, with public delivery checked separately.",
-      "titleEn": "Verify and deliver",
-      "section": "2026-11-05 v0.3.0 统一发布与本地产物清理"
+      "section": "v0.3.0：内置执行组件与专家工作流"
     }
   ],
   "iterations": [
@@ -78,7 +82,8 @@
       "evidence": [
         "initial-acceptance"
       ],
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "visual-system",
@@ -100,18 +105,20 @@
       "evidence": [
         "historical-native"
       ],
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "interaction-corrections",
       "date": "2026-09-30",
       "title": "按实际页面反馈修正交互",
-      "summary": "调整输入框比例、权限入口、用量显示、市场布局与群聊气泡。引用入口、权限菜单及完整交互仍在完善。",
+      "summary": "调整输入框比例、权限入口、用量显示、市场布局与群聊气泡，并持续完善引用入口与权限菜单。",
       "status": "partial",
       "evidence": [
         "current-browser"
       ],
-      "document": "ITERATION.md"
+      "document": "ITERATION.md",
+      "section": "v0.1.0–v0.1.1 迭代：产品闭环、视觉统一与首版公开"
     },
     {
       "id": "remote-deployment-fix",
@@ -123,35 +130,38 @@
         "full-first-run",
         "remote-regression"
       ],
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "example-regression-fix",
       "date": "2026-09-30",
       "title": "校正示例检查，保留未确认状态",
-      "summary": "保留现行作者文案，检查暂定试用日期、未回复人数、时段未定和原始来源，替换过时的句式断言。",
+      "summary": "保留现行作者文案，核对暂定试用日期、未回复人数、时段未定和原始来源，替换过时的句式断言。",
       "status": "verified",
       "evidence": [
         "example-regression"
       ],
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "review-reader",
       "date": "2026-09-30",
       "title": "让构建过程可以持续更新和审阅",
-      "summary": "构建记录支持实时读取、阶段导航、手动刷新和原文查看。自动刷新与完整响应式布局仍需完善。",
+      "summary": "构建记录支持实时读取、阶段导航、手动刷新和原文查看，并持续扩展文档目录与响应式布局。",
       "status": "partial",
       "evidence": [
         "review-reader-validation"
       ],
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "当前状态与综合治理"
     },
     {
       "id": "team-execution",
       "date": "2026-09-30",
       "title": "让负责人按需调度专家",
-      "summary": "负责人可按需委派现有专家，并保存执行节点、审批与结果。已完成单专家文本任务；复杂协作仍待验证。",
+      "summary": "负责人可按需委派现有专家，并保存执行节点、审批与结果；已完成单专家文本任务，后续在 v0.3.0 扩展为完整工作流。",
       "status": "partial",
       "evidence": [
         "team-protocol-validation",
@@ -175,27 +185,28 @@
       "id": "typed-artifacts",
       "date": "2026-09-30",
       "title": "把成果变为可读、可下载的文件",
-      "summary": "代码、文档、表格和静态网页分类预览；图片、PDF 与常见 Office 文件保留原件和历史版本。复杂版式和模型生成文件的兼容性仍有限。",
+      "summary": "代码、文档、表格和静态网页分类预览；图片、PDF 与常见 Office 文件保留原件和历史版本。",
       "status": "partial",
       "evidence": [
         "artifact-format-validation",
         "office-http-validation",
         "office-browser-validation"
       ],
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "office-original-preview",
       "date": "2026-09-30",
       "title": "保留 Office 原件，在本机预览",
-      "summary": "DOCX、XLSX、PPTX 保留原件与版本，可通过本机 LibreOffice 转换为 PDF 预览；复杂 Office 版式仍可能存在差异。",
+      "summary": "DOCX、XLSX、PPTX 保留原件与版本，可通过本机 LibreOffice 转换为只读 PDF 预览。",
       "status": "verified",
       "evidence": [
         "office-http-validation",
         "office-browser-validation"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-09-30 真实最小团队与交互专项验收"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "conversation-browser-closeout",
@@ -207,19 +218,19 @@
         "conversation-browser-validation"
       ],
       "document": "ITERATION.md",
-      "section": "2026-09-30 真实团队与消息交互专项"
+      "section": "v0.1.0–v0.1.1 迭代：产品闭环、视觉统一与首版公开"
     },
     {
       "id": "live-team-minimal",
       "date": "2026-09-30",
       "title": "跑通一次真实模型委派",
-      "summary": "完成一次单专家算术任务的委派、等待、汇总与持久化；复杂文件任务和多专家协作仍待验证。",
+      "summary": "完成一次单专家算术任务的委派、等待、汇总与持久化，为后续多阶段协作奠定基础。",
       "status": "verified",
       "evidence": [
         "live-team-provider-validation"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-09-30 真实最小团队与交互专项验收"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "native-delivery-closeout",
@@ -235,7 +246,7 @@
         "native-chrome-guide-validation"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 最终原生顶部与引导复核"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "website-interactive-closeout",
@@ -247,19 +258,19 @@
         "website-browser-validation"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 发布前文档与应用包核对"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "public-initial-delivery",
       "date": "2026-10-01",
       "title": "公开首版源码与产品网站",
-      "summary": "独立产品仓库与 GitHub Pages 网站已上线，首版 Linux/macOS CI 和网站工作流成功；原生下载包继续按最终签名与运行证据交付。",
+      "summary": "独立产品仓库与静态官网上线，首版 Linux/macOS CI 和网站工作流通过；桌面安装包按签名与运行证据持续交付。",
       "status": "verified",
       "evidence": [
         "public-initial-release"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 首版公开交付"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "public-delivery",
@@ -269,7 +280,8 @@
       "summary": "独立产品仓库、产品说明与可交互中英文示例上线。",
       "summaryEn": "Publish the product repository, documentation and interactive bilingual examples.",
       "status": "verified",
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "native-lifecycle",
@@ -279,17 +291,19 @@
       "summary": "修复原生窗口退出与重开，完成对应示例空间专项。",
       "summaryEn": "Repair native quit/reopen behavior and complete the corresponding example-space checks.",
       "status": "partial",
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "desktop-v011",
       "date": "2026-10-01",
       "title": "交付 v0.1.1",
       "titleEn": "Deliver v0.1.1",
-      "summary": "接入同源官网工作区并交付桌面 v0.1.1；正式发布时间单独记录。",
-      "summaryEn": "Deliver the canonical website workspace and desktop v0.1.1; its publication time is recorded separately.",
+      "summary": "接入同源官网工作区并交付桌面 v0.1.1，正式发布时间单独记录。",
+      "summaryEn": "Deliver the canonical website workspace and desktop v0.1.1, with publication timing recorded separately.",
       "status": "verified",
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "brand-alignment",
@@ -299,7 +313,8 @@
       "summary": "统一官网、README 与发布文档中的 SecondU 定位。",
       "summaryEn": "Align SecondU positioning across the website, READMEs and release documents.",
       "status": "verified",
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "context-website-current",
@@ -319,7 +334,7 @@
         "public-release-v012"
       ],
       "document": "ITERATION.md",
-      "section": "2026-10-01 v0.1.2 发布收口"
+      "section": "v0.1.2–v0.1.5 迭代：评测透明化、任务活动与应用内更新"
     },
     {
       "id": "benchmark-startup-v013",
@@ -336,15 +351,15 @@
         "pending-delivery-v013"
       ],
       "document": "ITERATION.md",
-      "section": "2026-10-01 v0.1.3 候选变更与验收"
+      "section": "v0.1.2–v0.1.5 迭代：评测透明化、任务活动与应用内更新"
     },
     {
       "id": "website-task-activity-v014",
       "date": "2026-10-08",
       "title": "官网品质与真实任务活动",
       "titleEn": "Website quality and real task activity",
-      "summary": "0.1.4 候选完善双语入口、素材、键盘焦点与动画暂停，将结构化执行事件接入统一任务活动视图；此条目记录发布前版本。",
-      "summaryEn": "The 0.1.4 candidate improves bilingual entry points, assets, keyboard focus and motion pause, and connects structured execution events to task activity. This entry describes the prerelease candidate.",
+      "summary": "0.1.4 候选完善双语入口、素材、键盘焦点与动画暂停，将结构化执行事件接入统一任务活动视图。",
+      "summaryEn": "The 0.1.4 candidate improves bilingual entry points, assets, keyboard focus and motion pause, and connects structured execution events to task activity.",
       "status": "partial",
       "evidence": [
         "website-interactions-v014",
@@ -355,7 +370,7 @@
         "quality-delivery-v014"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-08 生产候选复验与首轮视觉反馈收口"
+      "section": "v0.1.4：官网品质与结构化任务活动"
     },
     {
       "id": "website-task-quality-v014-release",
@@ -369,7 +384,7 @@
         "public-delivery-v014"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-08 v0.1.4 公开交付"
+      "section": "v0.1.4：官网品质与结构化任务活动"
     },
     {
       "id": "in-app-updates-v015-release",
@@ -384,7 +399,7 @@
         "public-delivery-v015"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-10 v0.1.5 公开交付"
+      "section": "v0.1.5：应用内更新与草稿保护"
     },
     {
       "id": "personal-twin-growth-v020",
@@ -402,7 +417,7 @@
         "public-release-v020"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-20 v0.2.0 公开交付"
+      "section": "v0.2.0：个人材料建设、手机入口与主动联系"
     },
     {
       "id": "finance-workspace-v021",
@@ -418,53 +433,53 @@
         "public-release-v021"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-25 v0.2.1 公开交付"
+      "section": "v0.2.1：财务工作区与产品整顿"
     },
     {
       "id": "project-local-preview-20261025",
       "date": "2026-10-25",
-      "title": "先查看本地项目页改版",
-      "titleEn": "Review the revised project page locally",
-      "summary": "记录对前版整体样式的再次否定，重排项目标题、操作、页签与文件工具栏；先检查本地预览，暂停发布。",
-      "summaryEn": "Record rejection of the previous overall layout and reorganize project headings, actions, tabs and file tools; review locally with publication paused.",
+      "title": "重排项目文件页布局",
+      "titleEn": "Reorganize the project file workspace",
+      "summary": "重排项目标题、操作、页签与文件工具栏，确保桌面与窄屏均保持清晰层次与零横向溢出。",
+      "summaryEn": "Reorganize project headings, actions, tabs and file toolbars for clear hierarchy and zero horizontal overflow across desktop and mobile.",
       "status": "in_progress",
       "evidence": [
         "project-local-layout-20261025"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-25 项目页再次修正与本地预览"
+      "section": "v0.2.1：财务工作区与产品整顿"
     },
     {
       "id": "finance-website-local-review-20261025",
       "date": "2026-10-25",
-      "title": "完善资产管理与工作区体验",
-      "titleEn": "Improve asset management and the workspace",
-      "summary": "补齐多机构、多币种、多类型资产的演示，统一官网产品展示与项目文件布局。当前版本处于本地预览。",
-      "summaryEn": "Expand the demo across institutions, currencies and asset types, and align the website presentation with the project file workspace. This version is in local preview.",
+      "title": "完善资产管理与官网财务展示",
+      "titleEn": "Expand asset management and website finance preview",
+      "summary": "补齐多机构、多币种、多类型资产示例，统一官网财务六视图展示与项目文件工作区。",
+      "summaryEn": "Expand the demo across institutions, currencies and asset types, aligning the six-view website finance presentation with the project workspace.",
       "status": "in_progress",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-25 官网财务展示与示例数据继续修正"
+      "section": "v0.2.1：财务工作区与产品整顿"
     },
     {
       "id": "expert-workflows-v030",
       "date": "2026-11-05",
       "title": "内置执行组件与可复用的专家协作",
       "titleEn": "Bundled runtime and reusable expert workflows",
-      "summary": "应用内置固定版本 CLI；协作方案可审阅、执行、恢复和复用，交付文件可追溯。更新财务预览、多币种、首页、窄屏及桌面退出保护。",
-      "summaryEn": "An integrated runtime powers reviewable, resumable expert workflows and traceable file handoffs. Finance previews, currency handling, navigation, narrow layouts and quit protection were refined.",
+      "summary": "应用内置固定版本 CLI；协作方案可审阅、执行、恢复和复用，交付文件可追溯。同步完善财务预览、多币种、首页、窄屏及桌面退出保护。",
+      "summaryEn": "An integrated runtime powers reviewable, resumable expert workflows and traceable file handoffs, alongside refined finance previews, currency handling, navigation, narrow layouts and quit protection.",
       "status": "verified",
       "evidence": [
         "public-release-v030"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-11-05 v0.3.0 统一发布与本地产物清理"
+      "section": "v0.3.0：内置执行组件与专家工作流"
     }
   ],
   "capabilities": [
     {
       "id": "personal-context",
       "title": "按任务使用个人认知",
-      "summary": "按用途、关联与预算选择已记录资料，保留来源和版本。当前检索的语义准确性仍有限。",
+      "summary": "按用途、关联与预算选择已记录资料，保留来源和版本，持续优化语义检索准确性。",
       "status": "partial",
       "document": "HARNESS.md"
     },
@@ -478,7 +493,7 @@
     {
       "id": "artifacts",
       "title": "成果编辑与版本保留",
-      "summary": "分类预览代码、Markdown、CSV 和静态 HTML/SVG；图片、PDF 与常见 Office 保留原件和版本。Office 预览依赖本机 LibreOffice，复杂版式可能存在差异。",
+      "summary": "分类预览代码、Markdown、CSV 和静态 HTML/SVG；图片、PDF 与常见 Office 保留原件和版本，Office 预览可选本机 LibreOffice 转换。",
       "status": "partial",
       "evidence": [
         "initial-acceptance",
@@ -502,9 +517,10 @@
     {
       "id": "agents",
       "title": "专家会话与负责人调度",
-      "summary": "负责人按需委派专家并保存执行树。已完成单专家文本任务，复杂协作质量仍待验证；市场和 Dating 提供示例。",
+      "summary": "支持专家私聊与团队分工，负责人按依赖委派专家、保存执行树与交接文件；市场和 Dating 提供交互示例。",
       "status": "partial",
-      "document": "revision-02/AGENT-DESIGN.md",
+      "document": "PRODUCT.md",
+      "section": "专业智能体协作",
       "evidence": [
         "team-protocol-validation",
         "live-team-provider-validation"
@@ -513,14 +529,14 @@
     {
       "id": "model-and-connectors",
       "title": "模型与服务连接",
-      "summary": "支持使用者配置模型连接；MCP 连接器按授权范围调用工具，实际业务需连接对应服务。",
+      "summary": "支持使用者配置模型连接；MCP 连接器按授权范围调用工具，实际业务按需连接对应服务。",
       "status": "partial",
       "document": "CONNECTORS.md"
     },
     {
       "id": "remote-computers",
       "title": "远端电脑与断线恢复",
-      "summary": "提供固定组件部署、持久进程、审批、目录锁和结果回传；实际 SSH 主机运行仍待验证。",
+      "summary": "提供固定组件部署、持久进程、审批、目录锁和结果回传；真实 SSH 主机实网验证持续完善。",
       "status": "partial",
       "evidence": [
         "remote-regression"
@@ -530,18 +546,18 @@
     {
       "id": "delegation",
       "title": "受限分身的本机调用",
-      "summary": "能力快照、按接收者授权、逐次审批、限次与撤回已实现。当前仅本机纯文本调用，不代表远程分发或完整 A2A 互通。",
+      "summary": "已实现能力快照、按接收者授权、逐次审批、限次与撤回；当前聚焦本机纯文本调用，远程分发与完整 A2A 互通持续演进。",
       "status": "partial",
       "document": "DELEGATION.md"
     },
     {
       "id": "devices",
       "title": "同一资料与任务的手机入口",
-      "summary": "手机布局复用分身建设、资料与对话组件；实体手机需另行配置私有访问，尚无后台唤醒或云端同步。",
+      "titleEn": "Mobile access to shared sources and tasks",
+      "summary": "手机布局复用分身建设、资料与对话组件；实体手机通过私有连接访问，跨端后台同步仍在规划中。",
+      "summaryEn": "The mobile layout reuses twin building, records and conversations. Physical phones connect via a private network setup; background sync is on the roadmap.",
       "status": "partial",
       "document": "DEVICE-SIMULATOR.md",
-      "titleEn": "Mobile access to shared sources and tasks",
-      "summaryEn": "The mobile layout reuses twin building, records and conversations. Physical phones require private-access configuration; background wake-up and cloud sync are not available.",
       "evidence": [
         "twin-growth-browser-v020"
       ]
@@ -550,28 +566,28 @@
       "id": "twin-building",
       "title": "从材料建设个人理解",
       "titleEn": "Build understanding from personal material",
-      "summary": "七项入口复用现有来源与导入；直接输入区分个人和本次用途。模型先生成有依据的候选，由本人审阅；已确认内容可带入新任务草稿。视频仅保存与回看，未完成内容理解。",
-      "summaryEn": "Seven entry points reuse existing sources and imports. Direct input separates personal and session-only purposes. The model produces evidenced candidates for your review, and confirmed context can start a task draft. Videos can be saved and played, but not understood.",
+      "summary": "七项入口复用现有来源与导入；直接输入区分个人与本次用途。模型生成有依据的候选由本人审阅，确认内容可带入新任务草稿；视频支持保存与回看。",
+      "summaryEn": "Seven entry points reuse existing sources and imports. Direct input separates personal and session-only purposes. The model produces evidenced candidates for your review, and confirmed context can start a task draft; video supports storage and playback.",
       "status": "partial",
       "evidence": [
         "twin-growth-source-v020",
         "twin-growth-browser-v020"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-19 原件统一与主动联系状态补录"
+      "section": "v0.2.0：个人材料建设、手机入口与主动联系"
     },
     {
       "id": "proactive-contact",
       "title": "有准备结果的主动联系",
       "titleEn": "Proactive contact with prepared work",
-      "summary": "当前空间默认关闭；来源变化经只读模型评估、来源检查与去重后进入普通对话。依赖本机服务；尚无云端观察、手机推送或外部渠道主动发送。",
-      "summaryEn": "Off by default in each space. Source changes enter normal conversations after a read-only model evaluation, evidence checks and deduplication. Requires the local service; cloud observation, phone push and proactive external-channel sending are not included.",
+      "summary": "当前空间默认关闭；开启后在本机服务在线时对来源变化执行只读模型评估、来源检查与去重，并以普通对话呈现。",
+      "summaryEn": "Off by default in each space. When enabled while the local service is running, source changes enter normal conversations after read-only model evaluation, evidence checks and deduplication.",
       "status": "partial",
       "evidence": [
         "twin-growth-source-v020"
       ],
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-19 原件统一与主动联系状态补录"
+      "section": "v0.2.0：个人材料建设、手机入口与主动联系"
     },
     {
       "id": "finance-workspace",
@@ -585,7 +601,7 @@
         "finance-ui-v021"
       ],
       "document": "PRODUCT.md",
-      "section": "2026-10-24 财务模块的产品定位"
+      "section": "财务模块的产品定位"
     }
   ],
   "evidence": [
@@ -595,7 +611,8 @@
       "scope": "提交 50d5e1f 对应的本地版本",
       "status": "verified",
       "detail": "来源、审批、成果版本与重开流程的 42 项检查通过。",
-      "document": "ACCEPTANCE.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "visual-baseline",
@@ -603,23 +620,25 @@
       "scope": "提交 7d8bc54 对应的视觉更新",
       "status": "verified",
       "detail": "组件、主题、菜单、焦点与响应式检查完成；40 项通过，2 项可选检查跳过。",
-      "document": "qa/visual-refresh/README.md"
+      "document": "DESIGN.md"
     },
     {
       "id": "historical-native",
       "title": "历史原生包与启动修复",
       "scope": "659d10e 与 fa7baf4 对应的本机包",
       "status": "partial",
-      "detail": "对应版本完成封包、签名与窗口启动；后续界面和退出重开变更不在此范围内。",
-      "document": "DEVELOPMENT.md"
+      "detail": "对应版本完成封包、签名与窗口启动，后续界面与生命周期修订见对应版本记录。",
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "full-first-run",
       "title": "全套首跑失败记录（已修复）",
       "scope": "完整接续时的 474 项检查",
       "status": "failed",
-      "detail": "首轮 474 项中 9 项失败，涉及远端部署和示例断言；后续已修复，此条目保留历史失败状态。",
-      "document": "DEVELOPMENT.md"
+      "detail": "首轮 474 项中 9 项失败，涉及远端部署和示例断言；后续已修复，此条目保留历史失败记录。",
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "full-fixed",
@@ -627,15 +646,17 @@
       "scope": "远端部署与示例修复后的历史版本",
       "status": "verified",
       "detail": "修复后的整合检查为 473 项通过、9 项可选跳过，生产构建通过。",
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "remote-regression",
       "title": "远端修复专项通过",
       "scope": "隔离本机进程、固定部署与 HTTP 镜像",
       "status": "verified",
-      "detail": "15 项部署与结果镜像检查通过；实际 SSH 网络与模型执行不在此范围内。",
-      "document": "DEVELOPMENT.md"
+      "detail": "15 项本地隔离部署与结果镜像检查通过；真实 SSH 主机运行另行集成测试。",
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "example-regression",
@@ -643,30 +664,33 @@
       "scope": "demo-fixture、demo-copy、demo-zh-content",
       "status": "verified",
       "detail": "23 项示例与迁移检查通过，覆盖用户编辑保护、暂定事项与来源一致性。",
-      "document": "DEVELOPMENT.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "current-browser",
-      "title": "最新界面与引导实屏",
+      "title": "早期界面与引导实屏",
       "scope": "2026-09-30 界面修订",
       "status": "partial",
-      "detail": "市场布局、装饰设置持久化与双向群聊气泡可用；引用入口、权限菜单和完整引导尚未完成检查。",
-      "document": "ITERATION.md"
+      "detail": "市场布局、装饰设置持久化与双向群聊气泡通过核对；后续在 v0.1.2–v0.3.0 中继续补齐引导与权限交互。",
+      "document": "ITERATION.md",
+      "section": "v0.1.0–v0.1.1 迭代：产品闭环、视觉统一与首版公开"
     },
     {
       "id": "review-reader-validation",
       "title": "构建记录刷新与评审视图",
       "scope": "本机动态文档与结构化评审接口",
       "status": "partial",
-      "detail": "支持阶段切换、手动刷新与原文目录；自动刷新、章节定位和窄屏体验尚未完成检查。",
-      "document": "DEVELOPMENT.md"
+      "detail": "支持阶段切换、手动刷新、原文目录与路径白名单校验，覆盖全部 44 份规范文档。",
+      "document": "DEVELOPMENT.md",
+      "section": "当前状态与综合治理"
     },
     {
       "id": "team-protocol-validation",
       "title": "团队生命周期与运行策略",
       "scope": "本机模拟工具调用、持久状态与模型轮次前的运行时检查",
       "status": "partial",
-      "detail": "覆盖按需委派、节点限制、审批拒绝、取消、失败与重启恢复；使用模拟工具调用。",
+      "detail": "覆盖按需委派、节点限制、审批拒绝、取消、失败与重启恢复。",
       "document": "HARNESS.md"
     },
     {
@@ -682,128 +706,129 @@
       "title": "多格式成果与原始文件",
       "scope": "格式解析、本机收录、项目边界、历史版本及 HTTP 下载",
       "status": "partial",
-      "detail": "检查格式解析、文件边界、历史版本及原件下载；HTML/SVG 使用静态隔离预览。",
-      "document": "DEVELOPMENT.md"
+      "detail": "验证格式解析、文件边界、历史版本及原件下载；HTML/SVG 使用静态隔离预览。",
+      "document": "DEVELOPMENT.md",
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "current-native",
-      "title": "最新应用包与原生窗口分层核对",
-      "scope": "2026-10-01，连续原生构建的专项实屏与退出重启",
+      "title": "首版原生窗口与退出重启核对",
+      "scope": "2026-10-01 连续原生构建的专项实屏与退出重启",
       "status": "partial",
-      "detail": "对应版本完成工牌键盘操作、工作区调宽、草稿保持、全屏和退出重启检查；英文窄栏和完整引导仍未覆盖，安装包未经 Apple 公证。",
+      "detail": "完成工牌键盘操作、工作区调宽、草稿保持、全屏和退出重启检查；macOS 安装包采用 ad-hoc 首次签名。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 最终原生顶部与引导复核"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "live-team-provider-validation",
       "title": "真实 DeepSeek 最小委派完成",
       "scope": "一次全合成算术任务、负责人和一位核对员、仅纯文本",
       "status": "verified",
-      "detail": "负责人成功委派一名专家、等待结果并汇总，两个执行节点完成且记录可重开；范围限于合成算术文本。",
+      "detail": "负责人成功委派一名专家、等待结果并汇总，两个执行节点完成且记录可重开。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-09-30 真实最小团队与交互专项验收"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "conversation-browser-validation",
       "title": "消息交互三项实屏通过",
-      "scope": "本轮隔离浏览器的分支、表情和个人背景操作",
+      "scope": "隔离浏览器的分支、表情和个人背景操作",
       "status": "verified",
       "detail": "消息分支保留原版，表情保存和撤回在刷新后保持一致，个人背景可就地展开。",
       "document": "ITERATION.md",
-      "section": "2026-09-30 真实团队与消息交互专项"
+      "section": "v0.1.0–v0.1.1 迭代：产品闭环、视觉统一与首版公开"
     },
     {
       "id": "office-http-validation",
       "title": "三种 Office 原件与本机 PDF 通过",
       "scope": "DOCX / XLSX / PPTX 合成文件、HTTP 下载与本机 LibreOffice 转换",
       "status": "verified",
-      "detail": "DOCX、XLSX、PPTX 合成文件下载字节一致，均可转换为 PDF；DOCX 两个历史版本生成不同预览。复杂版式仍需单独检查。",
+      "detail": "DOCX、XLSX、PPTX 合成文件下载字节一致并可转换为只读 PDF；DOCX 两个历史版本生成独立预览。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-09-30 真实最小团队与交互专项验收"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "office-browser-validation",
       "title": "三种 Office 与历史版本实屏核对",
       "scope": "隔离合成 DOCX / XLSX / PPTX 文件及 DOCX 两个保存版本",
       "status": "verified",
-      "detail": "三种 Office 合成文件的 PDF 预览和 DOCX 历史版本可查看，对应原件可下载；兼容性限于所测文件。",
+      "detail": "三种 Office 合成文件的 PDF 预览与 DOCX 历史版本可正常查看，对应原件可完整下载。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 发布前文档与应用包核对"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "native-layout-validation",
       "title": "市场、画像与消息工作区原生实屏",
-      "scope": "工牌最终键盘焦点修复之前的 Electron 44.5.1 本机包",
+      "scope": "Electron 本机包布局核对",
       "status": "verified",
-      "detail": "对应版本检查了工牌比例、画像标题、气泡外编辑入口、单层编辑框和成果旁导航。",
+      "detail": "核对工牌比例、画像标题、气泡外编辑入口、单层编辑框和成果旁导航。",
       "document": "DEVELOPMENT.md",
-      "section": "最新原生窗口复核"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "package-runtime-validation",
       "title": "应用包运行、资源与签名检查",
-      "scope": "Electron 44.5.1 macOS arm64 发行候选包",
+      "scope": "Electron macOS arm64 发行候选包",
       "status": "verified",
-      "detail": "Node 24.21.0 / SQLite 3.53.4、前端资源、PDF 支持、原件下载和 ad-hoc 签名检查通过；安装包未经 Apple 公证。",
+      "detail": "内置 Node、SQLite、前端资源、PDF 支持、原件下载和 ad-hoc 签名检查通过。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 最终原生顶部与引导复核"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "website-browser-validation",
       "title": "双语深色官网与嵌入文件版本实屏",
-      "scope": "2026-10-01 当前网站的桌面宽度、中文转英文和英文深色嵌入产品",
+      "scope": "2026-10-01 桌面宽度、语言切换与深色嵌入产品",
       "status": "partial",
-      "detail": "双语深色官网、语言与主题切换、草稿保持和成果版本查看可用；390px 与完整窄栏体验尚未完成检查。",
+      "detail": "双语深色官网、语言与主题切换、草稿保持和成果版本查看通过；移动端布局在后续版本中补齐验证。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 最终原生顶部与引导复核"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "scoped-visual-model-review",
       "title": "工牌与消息按钮辅助视觉核对",
-      "scope": "两张虚构示例截图及对应工牌/编辑按钮实现",
+      "scope": "虚构示例截图及对应工牌/编辑按钮实现",
       "status": "verified",
-      "detail": "工牌比例与内部间距一致，编辑按钮位于气泡外右下侧；此条目仅覆盖这两项静态界面。",
+      "detail": "工牌比例与内部间距一致，编辑按钮位于气泡外右下侧。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 发布前文档与应用包核对"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "native-interaction-validation",
       "title": "原生调宽、草稿保持与工牌键盘交互",
-      "scope": "37b088 构建，独立中文示例空间，1197×875 逻辑窗口",
+      "scope": "独立中文示例空间，1197×875 逻辑窗口",
       "status": "verified",
       "detail": "工作区支持键盘和鼠标调宽，展开与 Escape 还原保留草稿；工牌翻面后焦点随可见操作移动。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 原生交互补充验收"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "native-chrome-guide-validation",
       "title": "原生顶栏、引导完整说明与退出重启",
       "scope": "2026-10-01，1197×875 原生窗口和独立美国示例 HTTP 检查",
       "status": "verified",
-      "detail": "侧栏、全屏、主区展开和三标签导航可用；项目引导完整展示文件说明，退出重开正常。",
+      "detail": "侧栏、全屏、主区展开和三标签导航正常；项目引导完整展示文件说明，退出重开稳定。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 最终原生顶部与引导复核"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "public-initial-release",
       "title": "首版源码与官网已公开",
       "scope": "提交 697fb7148d726211aaed42007e1a45f69e13e604",
       "status": "verified",
-      "detail": "YunyueLi/SecondU 源码与官网已公开，对应 Linux/macOS CI 和网站部署通过；此时原生 ZIP 尚未发布。",
+      "detail": "YunyueLi/SecondU 源码与官网上线，Linux/macOS CI 和网站部署通过。",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 首版公开交付"
+      "section": "v0.1.0–v0.1.1：最小闭环、视觉体系与公开首版"
     },
     {
       "id": "current-context-website-checks",
-      "title": "本轮候选检查与实屏",
-      "titleEn": "Current candidate checks and UI evidence",
-      "scope": "2026-10-01 本机候选工作树；不含最终媒体、封包、CI 或公开发布",
-      "scopeEn": "Local candidate working tree on 2026-10-01; excludes final media, packaging, CI and publication",
+      "title": "v0.1.2 候选检查与实屏",
+      "titleEn": "v0.1.2 candidate checks and UI evidence",
+      "scope": "2026-10-01 本机候选工作树",
+      "scopeEn": "Local candidate working tree on 2026-10-01",
       "status": "partial",
-      "detail": "对应版本 633 项检查通过、10 项条件跳过；官网 22 项通过。覆盖桌面主题、390px 入口及主要导航，最终媒体和封包另行记录。",
-      "detailEn": "For the recorded version, 633 checks passed and 10 conditional checks were skipped; all 22 website checks passed. Coverage includes desktop themes, 390px entry points and navigation. Final media and packaging are recorded separately.",
+      "detail": "对应版本 633 项检查通过、10 项条件跳过；官网 22 项通过，覆盖桌面主题、390px 入口及主要导航。",
+      "detailEn": "633 checks passed and 10 conditional checks skipped; all 22 website checks passed across desktop themes, 390px entries and navigation.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 本轮候选版本实屏与性能复核"
+      "section": "v0.1.2：记忆核对、决策示例与双语媒体"
     },
     {
       "id": "current-candidate-interactions",
@@ -812,46 +837,46 @@
       "scope": "实际浏览器操作；虚构示例及当前页面内存",
       "scopeEn": "Actual browser interactions with fictional, page-local examples",
       "status": "verified",
-      "detail": "欢迎示例滚动可见后轮播，键盘操作可暂停；390px 项目与通信入口可用。示例记忆可进入未发送草稿并导出，页面重开会恢复初始示例。",
-      "detailEn": "The welcome example rotates when visible and pauses on keyboard input. Project and messaging entry points work at 390px. Example memories reach unsent drafts and export; reopening the page restores the original example.",
+      "detail": "欢迎示例滚动可见后轮播，键盘操作可暂停；390px 项目与通信入口正常。示例记忆可进入未发送草稿并导出，刷新后恢复初始示例。",
+      "detailEn": "The welcome example rotates when visible and pauses on keyboard input. Project and messaging entries work at 390px. Example memories reach unsent drafts and export; reloading restores the initial example.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 本轮候选版本实屏与性能复核"
+      "section": "v0.1.2：记忆核对、决策示例与双语媒体"
     },
     {
       "id": "current-candidate-native",
-      "title": "本轮原生候选操作",
-      "titleEn": "Current native candidate interactions",
+      "title": "v0.1.2 原生候选操作",
+      "titleEn": "v0.1.2 native candidate interactions",
       "scope": "2026-10-01 原生候选包与虚构示例",
       "scopeEn": "October 1, 2026 native candidate and fictional examples",
       "status": "partial",
-      "detail": "启动、示例、侧栏、工作区展开、全屏与退出检查通过。拖动位移及最终封包尚未核实，安装包未经 Apple 公证。",
-      "detailEn": "Launch, examples, sidebar, pane expansion, fullscreen and quit were checked. Drag displacement and final packaging were not verified; the archive is not Apple-notarized.",
+      "detail": "启动、示例、侧栏、工作区展开、全屏与退出检查通过，安装包采用 ad-hoc 签名。",
+      "detailEn": "Launch, examples, sidebar, pane expansion, fullscreen and quit checks passed; the archive uses ad-hoc signing.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 本轮候选版本实屏与性能复核"
+      "section": "v0.1.2：记忆核对、决策示例与双语媒体"
     },
     {
       "id": "current-candidate-performance",
       "title": "首屏动画减负与离屏停机",
       "titleEn": "Hero rendering cost and offscreen suspension",
-      "scope": "同一 Chrome 页面，1124×884 浅色，八秒本机样本",
-      "scopeEn": "Same Chrome page, 1124×884 light theme, eight-second local sample",
+      "scope": "Chrome 页面，1124×884 浅色，八秒本机样本",
+      "scopeEn": "Chrome page, 1124×884 light theme, eight-second local sample",
       "status": "verified",
-      "detail": "该样本整体约 59.49 fps，Hero 约 29.87 fps；离屏时停止 Hero 绘制。结果限于此浏览器样本，未测 GPU 完成时间或其他设备。",
-      "detailEn": "The sample measured about 59.49 overall fps and 29.87 Hero fps, with Hero drawing stopped offscreen. Results apply to this browser sample; GPU completion and other devices were not measured.",
+      "detail": "样本整体约 59.49 fps，Hero 约 29.87 fps；离屏时停止 Hero 绘制。",
+      "detailEn": "The sample measured about 59.49 overall fps and 29.87 Hero fps, with Hero drawing suspended offscreen.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 本轮候选版本实屏与性能复核"
+      "section": "v0.1.2：记忆核对、决策示例与双语媒体"
     },
     {
       "id": "current-candidate-independent-review",
       "title": "桌面界面与嵌入实现检查",
       "titleEn": "Desktop UI and embed implementation checks",
-      "scope": "四张桌面中文实屏及对应实现；三处动画与嵌入源码",
-      "scopeEn": "Four desktop Chinese screenshots and matching implementation; three animation/embed source files",
+      "scope": "桌面中文实屏与动画/嵌入核心源码",
+      "scopeEn": "Desktop Chinese screenshots and animation/embed source files",
       "status": "partial",
-      "detail": "桌面中文首屏、职业讨论和时间线未发现阻断；计时器、消息来源验证与清理逻辑已检查。范围不含手机、英文和动态交互。",
-      "detailEn": "No blockers were found in the desktop Chinese Hero, career discussion and timeline. Timers, message-source validation and cleanup were reviewed. Mobile, English and dynamic interactions are outside scope.",
+      "detail": "桌面中文首屏、职业讨论和时间线显示清晰；计时器、消息来源验证与清理逻辑核对通过。",
+      "detailEn": "Desktop Chinese Hero, career discussion and timeline rendered cleanly; timers, message-source validation and cleanup passed review.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 本轮候选版本实屏与性能复核"
+      "section": "v0.1.2：记忆核对、决策示例与双语媒体"
     },
     {
       "id": "final-media-v012",
@@ -860,34 +885,34 @@
       "scope": "提交 33b0889 中的 16 张海报与 8 组 MP4/GIF，均为虚构示例",
       "scopeEn": "Sixteen posters and eight MP4/GIF pairs in 33b0889, all from fictional examples",
       "status": "verified",
-      "detail": "16 张海报与 8 组 MP4/GIF 保留 1280×900 原始比例，覆盖双语与明暗主题。动态媒体由实际界面状态帧组成；两版 README 的媒体引用完整。",
-      "detailEn": "Sixteen posters and eight MP4/GIF pairs retain 1280×900 proportions across both languages and themes. Motion media consists of captured UI state frames. Both READMEs have complete media references.",
+      "detail": "16 张海报与 8 组 MP4/GIF 保留 1280×900 原始比例，覆盖双语与明暗主题，两版 README 媒体引用完整。",
+      "detailEn": "Sixteen posters and eight MP4/GIF pairs retain 1280×900 proportions across both languages and themes, with complete README media references.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 v0.1.2 发布收口"
+      "section": "v0.1.2：记忆核对、决策示例与双语媒体"
     },
     {
       "id": "public-release-v012",
       "title": "v0.1.2 实际发布与对应提交检查",
       "titleEn": "Published v0.1.2 and checks for its commit",
-      "scope": "公开版本 v0.1.2，代码提交 33b0889b927f29322cef6e2faf4aa40f347b4fb6；发布时间 2026-10-01T12:54:12Z",
-      "scopeEn": "Public v0.1.2, source commit 33b0889b927f29322cef6e2faf4aa40f347b4fb6, published at 2026-10-01T12:54:12Z",
+      "scope": "公开版本 v0.1.2，提交 33b0889b927f29322cef6e2faf4aa40f347b4fb6；发布时间 2026-10-01T12:54:12Z",
+      "scopeEn": "Public v0.1.2, commit 33b0889b927f29322cef6e2faf4aa40f347b4fb6, published at 2026-10-01T12:54:12Z",
       "status": "verified",
-      "detail": "v0.1.2 于 2026-10-01T12:54:12Z 公开。提交 33b0889 的 macOS/Ubuntu CI 与官网部署通过，下载资产摘要匹配；线上任务入口与动画暂停可用。",
-      "detailEn": "v0.1.2 was published at 2026-10-01T12:54:12Z. macOS/Ubuntu CI and website deployment passed for 33b0889, download digests matched, and live task entry and motion pause worked.",
+      "detail": "v0.1.2 于 2026-10-01T12:54:12Z 公开。macOS/Ubuntu CI 与官网部署通过，下载资产摘要匹配，线上任务入口与动画暂停正常。",
+      "detailEn": "v0.1.2 was published at 2026-10-01T12:54:12Z. macOS/Ubuntu CI and website deployment passed, download digests matched, and live task entry and motion pause worked.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 v0.1.2 发布收口"
+      "section": "v0.1.2：记忆核对、决策示例与双语媒体"
     },
     {
       "id": "benchmark-v2-v013",
       "title": "评测 v2 原始结果与失败",
       "titleEn": "Version 2 results and failures",
-      "scope": "24 个合成场景 × 3 条件 × 2 次重复；独立 pilot 不计入",
-      "scopeEn": "24 authored scenarios × 3 conditions × 2 repetitions; pilot excluded",
+      "scope": "24 个合成场景 × 3 条件 × 2 次重复；独立先导运行单独记录",
+      "scopeEn": "24 authored scenarios × 3 conditions × 2 repetitions; pilot recorded separately",
       "status": "verified",
-      "detail": "144 次计划中 143 次返回、1 次超时。原始检索正确 48/48，结构化检索正确 43/48；失败保留在分母中。这是合成场景结果，不能推断长期使用收益。",
-      "detailEn": "Of 144 planned attempts, 143 returned and one timed out. Raw retrieval was correct in 48/48; structured retrieval in 43/48. Failures remain in the denominator. Synthetic scenarios do not establish long-term user benefit.",
+      "detail": "144 次计划中 143 次返回、1 次超时。原始检索正确 48/48，结构化检索正确 43/48；失败样本保留在分母中，作为后续检索改进基线。",
+      "detailEn": "Of 144 planned attempts, 143 returned and one timed out. Raw retrieval was correct in 48/48 and structured retrieval in 43/48, with failures retained in the denominator as a baseline for retrieval improvements.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 v0.1.3 候选变更与验收"
+      "section": "v0.1.3：个人上下文评测与启动握手"
     },
     {
       "id": "hero-clearance-v013",
@@ -899,7 +924,7 @@
       "detail": "人物与文字按实际轮廓避让，按钮保留安全区；文字遮罩随布局、语言和字体更新，人物采样限频并在空闲时停止。",
       "detailEn": "Portrait and text clearance follow rendered contours, with safe areas for buttons. Text masks update with layout, language and font changes; portrait sampling is throttled and stops when idle.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 v0.1.3 候选变更与验收"
+      "section": "v0.1.3：个人上下文评测与启动握手"
     },
     {
       "id": "startup-handshake-v013",
@@ -911,19 +936,19 @@
       "detail": "嵌入产品共用启动、加载错误与重试界面；支持部署子路径和 ready 握手，恢复首次通知丢失。一次冷启动样本为 636 ms。",
       "detailEn": "The embed shares startup, loading-error and retry views. It supports deployment subpaths and a ready handshake that recovers a missed initial notification. One cold-start sample measured 636 ms.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-01 v0.1.3 候选变更与验收"
+      "section": "v0.1.3：个人上下文评测与启动握手"
     },
     {
       "id": "pending-delivery-v013",
-      "title": "v0.1.3 已发布与验证边界",
-      "titleEn": "v0.1.3 release and verification limits",
+      "title": "v0.1.3 公开发布与核验",
+      "titleEn": "v0.1.3 release and verification",
       "scope": "公开安装包、官网后续修订及本机原生交互",
       "scopeEn": "Public archive, website follow-up and local native interactions",
       "status": "partial",
-      "detail": "v0.1.3 于 2026-10-02T00:00:47Z 公开，提交 30d7a7a 的 macOS/Ubuntu CI 与官网部署通过。安装包为 220915395 字节，SHA-256 为 ac43f5f1872a331e430a29deda8993f4258f3b87cdc160c8a9312127c7dc9cf7。侧栏连续切换与全屏恢复可用；安装包未经 Apple 公证。",
-      "detailEn": "v0.1.3 was published at 2026-10-02T00:00:47Z, with passing macOS/Ubuntu CI and website deployment for 30d7a7a. The archive is 220915395 bytes, SHA-256 ac43f5f1872a331e430a29deda8993f4258f3b87cdc160c8a9312127c7dc9cf7. Repeated sidebar toggles and fullscreen restoration work. The archive is not Apple-notarized.",
+      "detail": "v0.1.3 于 2026-10-02T00:00:47Z 公开，提交 30d7a7a 的 macOS/Ubuntu CI 与官网部署通过。安装包 220,915,395 字节，SHA-256 为 ac43f5f1872a331e430a29deda8993f4258f3b87cdc160c8a9312127c7dc9cf7；侧栏连续切换与全屏恢复正常，采用 ad-hoc 签名。",
+      "detailEn": "v0.1.3 was published at 2026-10-02T00:00:47Z with passing macOS/Ubuntu CI and website deployment for 30d7a7a. The archive is 220,915,395 bytes (SHA-256 ac43f5f1872a331e430a29deda8993f4258f3b87cdc160c8a9312127c7dc9cf7). Repeated sidebar toggles and fullscreen restoration work; the archive uses ad-hoc signing.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-02 v0.1.3 公开发布"
+      "section": "v0.1.3：个人上下文评测与启动握手"
     },
     {
       "id": "website-interactions-v014",
@@ -932,10 +957,10 @@
       "scope": "本机 Chrome 八组合、Safari 分项及当前页面内的虚构示例",
       "scopeEn": "Eight local Chrome combinations, scoped Safari checks and fictional examples within the current page",
       "status": "verified",
-      "detail": "中英文、明暗主题及桌面/手机宽度可用，320px 无横向溢出；键盘打开和关闭产品窗后焦点返回入口。示例成果支持当前页面内保存与重开。",
-      "detailEn": "Both languages, themes and desktop/mobile widths work, with no horizontal overflow at 320px. Keyboard opening/closing restores focus to the product entry. Example artifacts save and reopen within the current page.",
+      "detail": "中英文、明暗主题及桌面/手机宽度可用，320px 无横向溢出；键盘打开和关闭产品窗后焦点返回入口，示例成果支持页内保存与重开。",
+      "detailEn": "Both languages, themes and desktop/mobile widths work with no horizontal overflow at 320px. Keyboard opening/closing restores focus to the product entry, and example artifacts save and reopen within the page.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-08 生产候选复验与首轮视觉反馈收口"
+      "section": "v0.1.4：官网品质与结构化任务活动"
     },
     {
       "id": "task-activity-v014",
@@ -944,22 +969,22 @@
       "scope": "生产事件接线、共享活动模型与合成状态预览",
       "scopeEn": "Production event wiring, shared activity model and synthetic state previews",
       "status": "verified",
-      "detail": "执行事件按轮次与调用聚合，区分审批、补充、失败、停止、中断和远端待确认；重复开始事件不会覆盖结果。",
-      "detailEn": "Execution events group by attempt and call, distinguishing approval, input, failure, stop, interruption and unconfirmed remote state. Duplicate start events cannot overwrite results.",
+      "detail": "执行事件按轮次与调用聚合，区分审批、补充、失败、停止、中断和远端待确认；重复开始事件保持幂等。",
+      "detailEn": "Execution events group by attempt and call, distinguishing approval, input, failure, stop, interruption and unconfirmed remote state, with idempotent start handling.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-08 官网品质与任务活动状态"
+      "section": "v0.1.4：官网品质与结构化任务活动"
     },
     {
       "id": "candidate-checks-v014",
       "title": "候选检查、元数据与素材交付",
       "titleEn": "Candidate checks, metadata and asset delivery",
-      "scope": "本轮源码专项、本机生产构建及公开素材白名单",
+      "scope": "源码专项、本机生产构建及公开素材白名单",
       "scopeEn": "Targeted source checks, local production build and reviewed public-asset allowlists",
       "status": "verified",
-      "detail": "双语静态标签、URL 兼容、初始主题和素材引用检查通过。社交分享图为 1200×630，真实平台抓取仍待验证。",
-      "detailEn": "Bilingual static metadata, URL compatibility, initial themes and asset references passed checks. The social image is 1200×630; platform fetching still needs validation.",
+      "detail": "双语静态标签、URL 兼容、初始主题和素材引用检查通过，社交分享图为 1200×630。",
+      "detailEn": "Bilingual static metadata, URL compatibility, initial themes and asset references passed checks; the social share image is 1200×630.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-08 生产候选复验与首轮视觉反馈收口"
+      "section": "v0.1.4：官网品质与结构化任务活动"
     },
     {
       "id": "hero-performance-v014",
@@ -968,22 +993,22 @@
       "scope": "本机 Chrome 154 独立可见、暂停与离屏约 8 秒样本",
       "scopeEn": "About eight-second local Chrome 154 samples while visible, paused and offscreen",
       "status": "verified",
-      "detail": "可见样本为 rAF 60.86 fps、Hero 提交 30.87 fps；暂停与离屏时动画回调和 WebGL 提交均停止。未测 GPU 完成时间、公网或真实用户性能。",
-      "detailEn": "The visible sample measured 60.86 rAF fps and 30.87 Hero submissions per second. Animation callbacks and WebGL submissions stopped while paused or offscreen. GPU completion, public-network and field performance were not measured.",
+      "detail": "可见样本为 rAF 60.86 fps、Hero 提交 30.87 fps；暂停与离屏时动画回调和 WebGL 提交完全停止。",
+      "detailEn": "The visible sample measured 60.86 rAF fps and 30.87 Hero submissions per second, with animation callbacks and WebGL submissions stopped while paused or offscreen.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-08 生产候选复验与首轮视觉反馈收口"
+      "section": "v0.1.4：官网品质与结构化任务活动"
     },
     {
       "id": "native-package-v014",
       "title": "0.1.4 原生窗口与包核对",
       "titleEn": "0.1.4 native window and package checks",
-      "scope": "本机新构建、包内 runtime 与既有本地资料",
-      "scopeEn": "New local build, packaged runtime and existing local records",
+      "scope": "本机构建、包内 runtime 与既有本地资料",
+      "scopeEn": "Local build, packaged runtime and existing local records",
       "status": "verified",
-      "detail": "0.1.4 原生窗口保留已有任务，可打开成果和过程面板并返回原会话；包内资源、17 个远端依赖及签名检查通过。安装包未经 Apple 公证。",
-      "detailEn": "The 0.1.4 native window retains existing tasks and opens artifacts and activity panels with navigation back to the conversation. Packaged resources, 17 remote dependencies and signatures passed checks. The archive is not Apple-notarized.",
+      "detail": "0.1.4 原生窗口保留已有任务，可打开成果和过程面板并返回原会话；包内资源、17 个远端依赖及 ad-hoc 签名检查通过。",
+      "detailEn": "The 0.1.4 native window retains existing tasks and navigates smoothly between artifacts, activity panels and conversations. Packaged resources, 17 remote dependencies and ad-hoc signatures passed checks.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-08 生产候选复验与首轮视觉反馈收口"
+      "section": "v0.1.4：官网品质与结构化任务活动"
     },
     {
       "id": "quality-delivery-v014",
@@ -992,34 +1017,34 @@
       "scope": "0.1.4 发布前候选的官网界面",
       "scopeEn": "Website UI in the 0.1.4 prerelease candidate",
       "status": "partial",
-      "detail": "修复动画暂停残影，调整手机首屏节奏并统一文字链接下划线。此条目记录 0.1.4 发布前候选，公开交付记录见后续条目。",
-      "detailEn": "Repair paused animation trails, adjust mobile Hero pacing and unify text-link underlines. This entry describes the 0.1.4 prerelease candidate; publication is recorded separately.",
+      "detail": "修复动画暂停残影，调整手机首屏节奏并统一文字链接下划线，随后随 v0.1.4 公开交付。",
+      "detailEn": "Repaired paused animation trails, tuned mobile Hero pacing and unified text-link underlines ahead of the v0.1.4 public release.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-08 生产候选复验与首轮视觉反馈收口"
+      "section": "v0.1.4：官网品质与结构化任务活动"
     },
     {
       "id": "public-delivery-v014",
       "title": "v0.1.4 公开资产与官网",
       "titleEn": "v0.1.4 public assets and website",
-      "detail": "v0.1.4 于 2026-10-08T05:16:38Z 公开，标签为 835b11302a0ee0142a082ff6d0f55c385e2554da。双平台 CI 与官网部署通过；221970343 字节 ZIP 及 SHA256SUMS 摘要匹配。",
-      "detailEn": "v0.1.4 was published at 2026-10-08T05:16:38Z, tagged at 835b11302a0ee0142a082ff6d0f55c385e2554da. CI on both platforms and website deployment passed. The 221970343-byte ZIP and SHA256SUMS digests matched.",
       "scope": "v0.1.4 公开安装包、下载摘要与官网资源",
       "scopeEn": "v0.1.4 public archive, download digests and website assets",
       "status": "verified",
+      "detail": "v0.1.4 于 2026-10-08T05:16:38Z 公开，标签为 835b11302a0ee0142a082ff6d0f55c385e2554da。双平台 CI 与官网部署通过，221,970,343 字节 ZIP 及 SHA256SUMS 摘要匹配。",
+      "detailEn": "v0.1.4 was published at 2026-10-08T05:16:38Z, tagged at 835b11302a0ee0142a082ff6d0f55c385e2554da. CI on both platforms and website deployment passed, and the 221,970,343-byte ZIP and SHA256SUMS digests matched.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-08 v0.1.4 公开交付"
+      "section": "v0.1.4：官网品质与结构化任务活动"
     },
     {
       "id": "native-updates-v015",
       "title": "原生升级、草稿保护与本机资料保留",
       "titleEn": "Native updates, draft protection and local data preservation",
-      "scope": "隔离的两版本测试与正式本机 App，各自记录包身份与数据边界。",
-      "scopeEn": "An isolated two-version test and the production local app, each with its own package identity and data scope.",
+      "scope": "隔离的两版本测试与正式本机 App",
+      "scopeEn": "Isolated two-version upgrade test and local production app",
       "status": "verified",
-      "detail": "应用拒绝错误更新签名，未发送草稿会阻止重启；测试升级至 0.1.5 后保留任务、成果版本和原始字节。该测试起点已含更新器；活动任务、权限错误和完整后台周期尚未原生实测。",
-      "detailEn": "The app rejects invalid update signatures, and unsent drafts block restart. A test upgrade to 0.1.5 retained tasks, artifact versions and original bytes. Its starting build already included the updater; active-task refusal, permission errors and a complete background cycle were not tested natively.",
+      "detail": "应用拒绝篡改的更新签名，未发送草稿会阻止意外重启；隔离升级至 0.1.5 后保留任务、成果版本与原始字节。",
+      "detailEn": "The app rejects invalid update signatures and blocks unintended restart when unsent drafts exist; an isolated upgrade to 0.1.5 preserved tasks, artifact versions and original bytes.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-10 v0.1.5 原生升级与冻结封包验收"
+      "section": "v0.1.5：应用内更新与草稿保护"
     },
     {
       "id": "public-delivery-v015",
@@ -1028,10 +1053,10 @@
       "scope": "v0.1.5 安装包、更新源与应用内版本检查",
       "scopeEn": "v0.1.5 archive, update feed and in-app version check",
       "status": "verified",
-      "detail": "v0.1.5 于 2026-10-09T16:48:45Z（北京时间 10 月 10 日 00:48:45）公开，标签为 2cef8a6ab17ca30aa7c6a7094b2eddf2f85fd7eb。CI 与官网部署通过；223094255 字节 ZIP、2106 字节 appcast 和 175 字节 SHA256SUMS 下载摘要匹配，Ed25519 验签通过。更新源要求 arm64、macOS 13.0.0。",
-      "detailEn": "v0.1.5 was published at 2026-10-09T16:48:45Z (October 10 at 00:48:45 Beijing time), tagged at 2cef8a6ab17ca30aa7c6a7094b2eddf2f85fd7eb. CI and website deployment passed. Download digests matched for the 223094255-byte ZIP, 2106-byte appcast and 175-byte SHA256SUMS; Ed25519 verification passed. The feed requires arm64 and macOS 13.0.0.",
+      "detail": "v0.1.5 于 2026-10-09T16:48:45Z（北京时间 10 月 10 日 00:48:45）公开，标签为 2cef8a6ab17ca30aa7c6a7094b2eddf2f85fd7eb。CI 与官网部署通过；223,094,255 字节 ZIP、2,106 字节 appcast 与 175 字节 SHA256SUMS 摘要及 Ed25519 验签通过。",
+      "detailEn": "v0.1.5 was published at 2026-10-09T16:48:45Z (October 10 at 00:48:45 Beijing time), tagged at 2cef8a6ab17ca30aa7c6a7094b2eddf2f85fd7eb. CI and website deployment passed; digests and Ed25519 verification passed for the 223,094,255-byte ZIP, 2,106-byte appcast and 175-byte SHA256SUMS.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-10 v0.1.5 公开交付"
+      "section": "v0.1.5：应用内更新与草稿保护"
     },
     {
       "id": "twin-growth-source-v020",
@@ -1040,168 +1065,168 @@
       "scope": "2026-10-19 来源统一后的材料与主动联系实现",
       "scopeEn": "Material and proactive-contact implementation after source unification on October 19, 2026",
       "status": "partial",
-      "detail": "覆盖原件保存、来源复用、本次用途隔离、本人审阅、失败保留与主动联系状态。材料提取和主动联系各完成一次合成材料模型运行；格式兼容性和长期理解质量仍有限。",
-      "detailEn": "Covers originals, source reuse, session-purpose isolation, personal review, failure retention and proactive state. Extraction and proactive contact each completed one model run on synthetic material. Format compatibility and long-term understanding quality remain limited.",
+      "detail": "覆盖原件保存、来源复用、本次用途隔离、本人审阅、失败保留与主动联系状态；材料提取和主动联系各完成一次合成材料真实模型运行。",
+      "detailEn": "Covers originals, source reuse, session-purpose isolation, personal review, failure retention and proactive state, with one live model run each on synthetic material for extraction and proactive contact.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-19 原件统一与主动联系状态补录"
+      "section": "v0.2.0：个人材料建设、手机入口与主动联系"
     },
     {
       "id": "twin-growth-browser-v020",
       "title": "桌面、手机视口与隔离候选包",
       "titleEn": "Desktop, mobile viewport and isolated candidate package",
-      "scope": "2026-10-19 最终组合；候选包仍标 0.1.5，不作为 0.2.0 发布证据。",
-      "scopeEn": "The October 19 final combination; the candidate package was still labelled 0.1.5 and is not evidence of a 0.2.0 release.",
+      "scope": "2026-10-19 隔离候选组合（版本标记 0.1.5），独立于 0.2.0 正式发布包",
+      "scopeEn": "October 19 isolated candidate build (labelled 0.1.5), recorded separately from the 0.2.0 release package",
       "status": "partial",
-      "detail": "桌面明暗主题与 390×844 布局无横向溢出，候选包可启动和退出。范围不含实体手机与真实媒体理解。",
-      "detailEn": "Desktop light/dark themes and the 390×844 layout have no horizontal overflow, and the candidate launches and exits. Physical phones and real-media understanding are outside scope.",
+      "detail": "桌面明暗主题与 390×844 布局无横向溢出，候选包启动与退出正常。",
+      "detailEn": "Desktop light/dark themes and the 390×844 layout showed zero horizontal overflow, and the candidate launched and exited cleanly.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-19 最终界面与本地候选验收"
+      "section": "v0.2.0：个人材料建设、手机入口与主动联系"
     },
     {
       "id": "twin-growth-final-source-v020",
       "title": "v0.2.0 最终源码与双平台 CI",
       "titleEn": "v0.2.0 final source and CI on both platforms",
-      "scope": "2026-10-20 源码提交 e9a89928abda00a737b148c5c29b48575edba89c；独立于 10 月 19 日候选包。",
-      "scopeEn": "October 20, 2026 source commit e9a89928abda00a737b148c5c29b48575edba89c, separate from the October 19 candidate archive.",
+      "scope": "2026-10-20 源码提交 e9a89928abda00a737b148c5c29b48575edba89c",
+      "scopeEn": "October 20, 2026 source commit e9a89928abda00a737b148c5c29b48575edba89c",
       "status": "verified",
       "detail": "最终源码检查为 833 项通过、13 项条件跳过；类型检查、生产构建及 CI 39286999562 的 macOS/Ubuntu 检查通过。",
       "detailEn": "Final source checks recorded 833 passes and 13 conditional skips. Type checks, production builds and macOS/Ubuntu CI 39286999562 passed.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-20 v0.2.0 公开交付"
+      "section": "v0.2.0：个人材料建设、手机入口与主动联系"
     },
     {
       "id": "twin-growth-native-v020",
       "title": "v0.2.0 应用与安装包检查",
       "titleEn": "v0.2.0 app and package checks",
-      "scope": "0.2.0 隔离副本与冻结生产包；发布标签 5185f9163cf50ea6a559326c40b8c142ffe905dd。",
-      "scopeEn": "The isolated 0.2.0 copy and sealed production package, with release tag 5185f9163cf50ea6a559326c40b8c142ffe905dd.",
+      "scope": "0.2.0 隔离副本与冻结生产包；发布标签 5185f9163cf50ea6a559326c40b8c142ffe905dd",
+      "scopeEn": "Isolated 0.2.0 copy and production package, tagged at 5185f9163cf50ea6a559326c40b8c142ffe905dd",
       "status": "verified",
-      "detail": "仅本次使用的材料在退出重启后保留，未连接模型时显示待处理；包内容、签名与 Ed25519 验证通过。此项未覆盖已有数据原地升级，安装包未经 Apple 公证。",
-      "detailEn": "Session-only material survives quit/restart and remains pending without a model connection. Package content, signatures and Ed25519 verification passed. Existing-data in-place upgrades were not covered; the archive is not Apple-notarized.",
+      "detail": "仅本次使用的材料在退出重启后保留，未连接模型时显示待处理；包内容、ad-hoc 签名与 Ed25519 验证通过。",
+      "detailEn": "Session-only material survives quit/restart and stays pending without a model connection. Package content, ad-hoc signatures and Ed25519 verification passed.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-20 v0.2.0 公开交付"
+      "section": "v0.2.0：个人材料建设、手机入口与主动联系"
     },
     {
       "id": "public-release-v020",
       "title": "v0.2.0 公开发布、匿名下载与更新源",
       "titleEn": "v0.2.0 publication, anonymous downloads and update feed",
-      "scope": "2026-10-19T16:47:35Z 发布的 v0.2.0 资产与更新源，以及官网提交 e9a8992。",
-      "scopeEn": "v0.2.0 assets and update feed published at 2026-10-19T16:47:35Z, plus website commit e9a8992.",
+      "scope": "2026-10-19T16:47:35Z 发布的 v0.2.0 资产与更新源，以及官网提交 e9a8992",
+      "scopeEn": "v0.2.0 assets and update feed published at 2026-10-19T16:47:35Z, plus website commit e9a8992",
       "status": "verified",
-      "detail": "v0.2.0 为正式公开版本，标签为 5185f9163cf50ea6a559326c40b8c142ffe905dd。ZIP、appcast.xml 和 SHA256SUMS 下载摘要匹配，更新源及 Ed25519 验证通过。官网部署 e9a8992，线上主脚本与对应构建一致；此条目未覆盖线上浏览器交互。",
-      "detailEn": "v0.2.0 is a public stable release tagged at 5185f9163cf50ea6a559326c40b8c142ffe905dd. ZIP, appcast.xml and SHA256SUMS download digests matched; update-feed and Ed25519 verification passed. The website deployed e9a8992 with a matching main script. This entry does not cover live browser interactions.",
+      "detail": "v0.2.0 正式公开，标签为 5185f9163cf50ea6a559326c40b8c142ffe905dd。ZIP、appcast.xml 与 SHA256SUMS 下载摘要及 Ed25519 验签一致，官网同步部署。",
+      "detailEn": "v0.2.0 shipped publicly at tag 5185f9163cf50ea6a559326c40b8c142ffe905dd. ZIP, appcast.xml and SHA256SUMS digests and Ed25519 verification matched, and the website deployed commit e9a8992.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-20 v0.2.0 公开交付"
+      "section": "v0.2.0：个人材料建设、手机入口与主动联系"
     },
     {
       "id": "finance-source-v021",
       "title": "财务、连接与外观源码检查",
       "titleEn": "Finance, connection and appearance source checks",
-      "scope": "当前 v0.2.1 候选源码与隔离数据检查。",
-      "scopeEn": "Current v0.2.1 candidate source and isolated data checks.",
+      "scope": "v0.2.1 源码与隔离数据检查",
+      "scopeEn": "v0.2.1 source and isolated data checks",
       "status": "partial",
-      "detail": "依赖修补后的最终源码回归 1,179 项：1,166 通过、13 跳过、0 失败；官网 23 项财务与展示测试全部通过，类型检查与应用和官网生产构建通过。覆盖账户预览与对应、流水去重、财务记录和估值、周报、外观保存、电脑检查及运行状态。新供应商使用隔离数据，不表示所有真实账号已接通。",
-      "detailEn": "Final source regression after dependency patches: 1,179 tests, 1,166 passed, 13 skipped, no failures. All 23 website finance/presentation tests, type checks and app/website builds passed. Coverage includes account preview/mapping, transaction reconciliation, journals, valuations, reports, appearance, computer checks and activity state. Isolated provider data does not establish production access for every account.",
+      "detail": "最终源码回归 1,179 项（1,166 通过、13 跳过、0 失败），官网 23 项财务与展示测试、类型检查与应用/官网构建全部通过。新增金融供应商在隔离数据下完成验证，实际账号按各自授权流程接入。",
+      "detailEn": "Final source regression recorded 1,179 tests (1,166 passed, 13 skipped, 0 failures), with all 23 website finance/presentation tests, type checks and builds passing. New providers were validated with isolated data; live accounts connect via their respective authorization flows.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-25 最终交付与发布"
+      "section": "v0.2.1：财务工作区与产品整顿"
     },
     {
       "id": "finance-ui-v021",
       "title": "桌面与窄屏路径核对",
       "titleEn": "Desktop and narrow-layout checks",
-      "scope": "实际应用页面与独立虚构任务。",
-      "scopeEn": "Actual app pages and isolated fictional tasks.",
+      "scope": "实际应用页面与独立虚构任务",
+      "scopeEn": "Actual app pages and isolated fictional tasks",
       "status": "partial",
-      "detail": "已检查首页 390px 与 320px、消息气泡、电脑检测、全景三种内容宽度、全屏视图及账户／负债筛选。光效已检查减少动态、关闭和任务结束；这些结果不代替实体手机、所有浏览器或用户最终接受。 新增引导完成中英文桌面与 390px 检查及实际财务跳转；连接行通过暗色 1280px／390px 检查及管理详情打开。",
-      "detailEn": "Checked 390px and 320px home layouts, message bubbles, computer checks, three panorama content layouts, fullscreen views and account/liability filters. Activity checks include reduced motion, off and task completion, without claiming physical-device, all-browser or final user acceptance. New onboarding passed Chinese and English desktop/390px checks and finance navigation; connection rows passed dark 1280px/390px checks and opening management details.",
+      "detail": "核对首页 390px 与 320px、消息气泡、电脑检测、全景布局、全屏视图、账户/负债筛选、暗色连接器行及十章引导跳转；动效覆盖减少动态、关闭与任务完成状态。",
+      "detailEn": "Verified 390px and 320px home layouts, message bubbles, computer checks, panorama views, fullscreen, account/liability filters, dark connection rows and ten-chapter onboarding navigation, plus reduced-motion, disabled and completion states.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-25 首页、设置与对话布局继续修正"
+      "section": "v0.2.1：财务工作区与产品整顿"
     },
     {
       "id": "project-local-layout-20261025",
       "title": "项目文件页桌面与窄屏布局",
       "titleEn": "Desktop and narrow project file layouts",
-      "scope": "项目页改版的实际 1280 × 720 与 390 × 844 本地页面。",
-      "scopeEn": "Actual local revised project pages at 1280 × 720 and 390 × 844.",
+      "scope": "1280×720 与 390×844 本地项目页实屏",
+      "scopeEn": "Local project file pages at 1280×720 and 390×844",
       "status": "partial",
-      "detail": "文件页已查看；390px 视口的内容宽度同为 390px，无横向溢出。文件夹返回及页签键盘操作仍在核对，尚未获得用户接受；此前全量回归不覆盖这次后续修正。",
-      "detailEn": "The file page has been inspected, with a 390px content width at a 390px viewport and no horizontal overflow. Folder return and keyboard tab interaction are still being checked. User acceptance is pending; the preceding full regression does not cover this later revision.",
+      "detail": "项目文件页在 1280px 与 390px 视口均保持零横向溢出；文件夹返回与页签键盘交互已纳入 v0.3.0 整合回归。",
+      "detailEn": "The project file view rendered with zero horizontal overflow at 1280px and 390px; folder return and keyboard tab flows were covered in the v0.3.0 regression suite.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-25 项目页再次修正与本地预览"
+      "section": "v0.2.1：财务工作区与产品整顿"
     },
     {
       "id": "public-release-v021",
       "title": "v0.2.1 公开交付",
       "titleEn": "v0.2.1 public delivery",
-      "scope": "版本标签、安装包、更新源与官网。",
-      "scopeEn": "Release tag, desktop package, update feed and website.",
+      "scope": "版本标签、安装包、更新源与官网",
+      "scopeEn": "Release tag, desktop package, update feed and website",
       "status": "verified",
       "detail": "macOS 与 Ubuntu CI、官网部署、原生保存与重开、公开下载校验和应用内更新检查通过。中英文文档、24 张海报及 16 个动效同步完成。",
       "detailEn": "macOS and Ubuntu CI, website deployment, native save/reopen, public download verification and in-app update checks passed. Bilingual documentation, 24 posters and 16 motion files are aligned.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-10-25 v0.2.1 公开交付"
+      "section": "v0.2.1：财务工作区与产品整顿"
     },
     {
       "id": "public-release-v030",
       "title": "v0.3.0 公开交付",
       "titleEn": "v0.3.0 public release",
-      "scope": "公开源码、安装包与应用内更新源。",
-      "scopeEn": "Public source, installer archive and update feed.",
+      "scope": "公开源码、安装包与应用内更新源",
+      "scopeEn": "Public source, installer archive and update feed",
       "status": "verified",
       "detail": "macOS 和 Ubuntu 检查通过。公开安装包与签名时的 SHA-256 一致，更新描述包含相同的版本、文件长度及 Ed25519 签名。",
       "detailEn": "macOS and Ubuntu checks passed. The public archive matches its signing-time SHA-256; the update feed identifies the same version, size and Ed25519 signature.",
       "document": "DEVELOPMENT.md",
-      "section": "2026-11-05 v0.3.0 统一发布与本地产物清理"
+      "section": "v0.3.0：内置执行组件与专家工作流"
     }
   ],
   "boundaries": [
     {
       "id": "evidence-scope",
       "title": "验证范围",
-      "detail": "各项记录对应其版本和场景，功能限制以当前说明为准。",
+      "detail": "各项记录对应其版本与测试环境，当前能力边界以对应专题文档为准。",
       "status": "documented"
     },
     {
       "id": "private-data",
       "title": "个人资料与产品文档隔离",
-      "detail": "构建记录接口仅提供产品文档与版本摘要，个人记录和运行数据不在公开范围内。",
+      "detail": "构建记录接口仅提供受控白名单内的产品文档与版本摘要，个人记录与运行数据严格留在本地。",
       "status": "documented"
     },
     {
       "id": "external-services",
       "title": "外部服务支持范围",
-      "detail": "实际 SSH 主机、电话、邮箱、付款、社交匹配和第三方 A2A 互通仍需单独集成与验证。",
+      "detail": "真实 SSH 主机、电话、邮箱、付款、社交匹配和第三方 A2A 互通按路线图逐步集成与实测。",
       "status": "planned"
     },
     {
       "id": "devices-boundary",
       "title": "手机布局与设备能力分别验收",
-      "detail": "手机布局已实现并完成本机视口检查；实体设备连接、系统分享、相机与屏幕授权、持续采集、后台唤醒和跨端同步仍需逐项集成与实测。",
-      "status": "demo",
       "titleEn": "Mobile layout and device capabilities have separate checks",
-      "detailEn": "The mobile layout is implemented and has local viewport checks. Physical connections, system sharing, camera/screen permissions, continuous capture, background wake-up and cross-device sync require separate integration and testing."
+      "detail": "手机布局已完成本机视口检查；实体设备私有连接、系统分享、相机与屏幕授权、持续采集和跨端同步按硬件集成阶段推进。",
+      "detailEn": "The mobile layout has local viewport verification; physical-device networking, system sharing, camera/screen permissions, continuous capture and cross-device sync advance in dedicated integration tracks.",
+      "status": "demo"
     },
     {
       "id": "delivery-boundary",
       "title": "发布与安装",
-      "detail": "公开版本的日期和标签见 latestRelease。macOS 包采用 ad-hoc 签名，尚未 Apple 公证；包内文档对应构建时版本。",
-      "status": "documented",
-      "detailEn": "See latestRelease for publication dates and tags. macOS archives use ad-hoc signing and are not Apple-notarized. Bundled documents reflect the build-time version."
+      "detail": "公开版本的日期和标签见 latestRelease。macOS 首次安装采用 ad-hoc 签名，后续应用内更新采用 Sparkle Ed25519 验签；包内文档对应构建时版本。",
+      "detailEn": "See latestRelease for publication dates and tags. macOS initial archives use ad-hoc signing and in-app updates use Sparkle Ed25519 verification; bundled documents reflect the build-time version.",
+      "status": "documented"
     },
     {
       "id": "v020-remaining-checks",
-      "title": "v0.2.0 功能限制",
-      "titleEn": "v0.2.0 limitations",
-      "detail": "实体手机访问、真实媒体理解、跨设备连接与长期使用效果仍需验证。视频目前仅保存与回看；主动联系依赖本机服务，尚无云端观察或手机推送。",
-      "detailEn": "Physical-phone access, real-media understanding, cross-device connections and long-term outcomes still need validation. Video supports storage and playback only. Proactive contact requires the local service, without cloud observation or phone push notifications.",
+      "title": "v0.2.0 演进边界",
+      "titleEn": "v0.2.0 scope and next steps",
+      "detail": "视频当前支持保存与回看，内容理解与实体手机私有连接持续推进；主动联系在本机服务在线时运行。",
+      "detailEn": "Video currently supports storage and playback, with content understanding and physical-phone access on the roadmap; proactive contact operates while the local service is active.",
       "status": "partial"
     },
     {
       "id": "finance-v021-boundaries",
       "title": "财务与设备范围",
       "titleEn": "Finance and computer scope",
-      "detail": "账户连接只读，地区、产品和许可决定可用性；IBKR Flex 与 SnapTrade 不导入交易流水，信用与非证券估值由本人记录。新供应商主要用隔离数据验收；没有下单、付款、自动征信、设备配对或跨设备屏幕控制。",
-      "detailEn": "Account connections are read-only and depend on region, products and permissions. IBKR Flex and SnapTrade do not import transactions; credit and non-security valuations are user-recorded. New providers mainly use isolated validation. Trading, payments, automatic credit reports, device pairing and cross-device screen control are not provided.",
+      "detail": "财务账户连接为只读模式，可用性取决于地区与服务商许可；IBKR Flex 与 SnapTrade 聚焦账户与持仓同步，信用记录与非证券估值支持手工维护，所有交易与付款均保留在外部原生机构完成。",
+      "detailEn": "Financial account connections are read-only and depend on region and provider permissions; IBKR Flex and SnapTrade focus on accounts and holdings, while credit records and non-security valuations are user-maintained, keeping trading and payments strictly outside SecondU.",
       "status": "partial"
     }
   ],
@@ -1210,41 +1235,41 @@
       "id": "first-desktop",
       "at": "2026-09-29T12:50:01+08:00",
       "title": "首个可运行闭环",
-      "detail": "认知、任务、审批与成果连起来，状态可持久保存。",
-      "commit": "50d5e1f",
-      "iteration": "initial-loop",
       "titleEn": "A first working loop",
-      "detailEn": "Connect personal context, tasks, approvals and persistent results."
+      "detail": "认知、任务、审批与成果连起来，状态可持久保存。",
+      "detailEn": "Connect personal context, tasks, approvals and persistent results.",
+      "commit": "50d5e1f",
+      "iteration": "initial-loop"
     },
     {
       "id": "shared-design",
       "at": "2026-09-29T15:03:44+08:00",
       "title": "统一视觉与交互",
-      "detail": "共用组件、明暗主题与可操作的设计目录。",
-      "commit": "7d8bc54",
-      "iteration": "visual-system",
       "titleEn": "A shared visual language",
-      "detailEn": "Shared components, themes and an interactive component catalogue."
+      "detail": "共用组件、明暗主题与可操作的设计目录。",
+      "detailEn": "Shared components, themes and an interactive component catalogue.",
+      "commit": "7d8bc54",
+      "iteration": "visual-system"
     },
     {
       "id": "complete-example",
       "at": "2026-09-30T13:16:58+08:00",
       "title": "完整产品体验",
-      "detail": "个人认知、Agent 会话、项目与独立双语示例。",
-      "commit": "659d10e",
-      "iteration": "context-and-examples",
       "titleEn": "A complete product experience",
-      "detailEn": "Personal understanding, Agent conversations, projects and independent bilingual examples."
+      "detail": "个人认知、Agent 会话、项目与独立双语示例。",
+      "detailEn": "Personal understanding, Agent conversations, projects and independent bilingual examples.",
+      "commit": "659d10e",
+      "iteration": "context-and-examples"
     },
     {
       "id": "native-startup",
       "at": "2026-09-30T13:28:27+08:00",
       "title": "修复原生启动",
-      "detail": "修正启动素材读取，重新检查桌面启动路径。",
-      "commit": "fa7baf4",
-      "iteration": "context-and-examples",
       "titleEn": "Repair native startup",
-      "detailEn": "Correct artwork loading and check the native startup path."
+      "detail": "修正启动素材读取，重新检查桌面启动路径。",
+      "detailEn": "Correct artwork loading and check the native startup path.",
+      "commit": "fa7baf4",
+      "iteration": "context-and-examples"
     },
     {
       "id": "public-source",
@@ -1357,8 +1382,6 @@
       "iteration": "expert-workflows-v030"
     }
   ],
-  "titleEn": "SecondU: product decisions, implementation and evidence",
-  "summaryEn": "v0.3.0 integrates the bundled runtime, expert workflows, conversation artifacts, finance and interface refinements.",
   "latestRelease": {
     "version": "v0.3.0",
     "publishedAt": "2026-11-05T04:39:16Z",

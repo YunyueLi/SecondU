@@ -8,6 +8,7 @@ on:
       - 'src/**'
       - 'shared/**'
       - 'server/**'
+      - 'benchmarks/results/**'
       - 'docs/review.json'
       - 'docs/DEVELOPMENT.md'
       - 'docs/ITERATION.md'
@@ -15,12 +16,16 @@ on:
       - 'docs/readme-assets/**'
       - 'THIRD_PARTY_NOTICES.md'
       - 'scripts/license-notices.mjs'
+      - 'scripts/check-repo-hygiene.mjs'
       - 'public/brand/**'
       - 'public/art/**'
       - 'public/fonts/**'
       - 'public/icons/**'
       - 'public/finance/**'
+      - 'public/robots.txt'
+      - 'public/llms.txt'
       - 'LICENSE'
+      - 'TRADEMARK.md'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/pages.yml'
@@ -36,12 +41,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       pages: read
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
           cache: npm
@@ -52,6 +60,8 @@ jobs:
       - run: npm ci --prefix website --ignore-scripts
       - run: node --test tests/website-canonical-example.test.mjs tests/website-diagrams.test.mjs tests/website-artwork.test.mjs tests/website-example-module.test.mjs tests/website-development-loading.test.mjs website/*.test.mjs
       - run: node website/build.mjs
+      - name: Verify repository hygiene and generated crawler blocks
+        run: npm run check:hygiene
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
@@ -59,6 +69,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write

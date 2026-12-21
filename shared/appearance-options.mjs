@@ -6,7 +6,13 @@ export const appearanceAccentOptions = Object.freeze([
   { id: 'green', labelZh: '苔绿', labelEn: 'Moss', color: '#56826b' },
   { id: 'teal', labelZh: '青绿', labelEn: 'Teal', color: '#219f97' },
   { id: 'amber', labelZh: '暖金', labelEn: 'Amber', color: '#c08b31' },
-  { id: 'spectrum', labelZh: '多彩', labelEn: 'Spectrum', color: '#9670e8', swatch: 'linear-gradient(135deg, #3988ff, #9664ec 30%, #e46aa6 55%, #d49c40 78%, #32a99a)' },
+  {
+    id: 'spectrum',
+    labelZh: '多彩',
+    labelEn: 'Spectrum',
+    color: '#9670e8',
+    swatch: 'linear-gradient(135deg, #3988ff, #9664ec 30%, #e46aa6 55%, #d49c40 78%, #32a99a)',
+  },
 ]);
 
 const spectrumStops = Object.freeze([
@@ -22,7 +28,13 @@ export const activityPaletteOptions = Object.freeze([
   { id: 'violet', labelZh: '紫罗兰', labelEn: 'Violet', color: '#9670e8' },
   { id: 'teal', labelZh: '青绿', labelEn: 'Teal', color: '#219f97' },
   { id: 'amber', labelZh: '暖金', labelEn: 'Amber', color: '#c08b31' },
-  { id: 'spectrum', labelZh: '多彩', labelEn: 'Spectrum', color: `linear-gradient(135deg, ${spectrumStops.map(stop => `${stop.color} ${stop.offset}`).join(', ')})`, stops: spectrumStops },
+  {
+    id: 'spectrum',
+    labelZh: '多彩',
+    labelEn: 'Spectrum',
+    color: `linear-gradient(135deg, ${spectrumStops.map(stop => `${stop.color} ${stop.offset}`).join(', ')})`,
+    stops: spectrumStops,
+  },
 ]);
 
 export const activityEffectOptions = Object.freeze([
@@ -32,18 +44,40 @@ export const activityEffectOptions = Object.freeze([
 ]);
 
 export const defaultAppearance = Object.freeze({
-  theme: 'system', atmosphere: 'pencil', decorativeArtwork: false, accent: 'spectrum',
+  theme: 'system',
+  atmosphere: 'pencil',
+  decorativeArtwork: false,
+  accent: 'spectrum',
   activityEffect: 'subtle',
-  opacity: 96, fontSize: 14, motion: 'system', sendKey: 'enter', language: 'zh-CN',
+  opacity: 96,
+  fontSize: 14,
+  motion: 'system',
+  sendKey: 'enter',
+  language: 'zh-CN',
 });
 
 export const appearanceChoices = Object.freeze({
-  theme: ['light', 'dark', 'system'], atmosphere: ['plain', 'pencil', 'tidal', 'night', 'custom'],
-  decorativeArtwork: [true, false], accent: appearanceAccentOptions.map(option => option.id),
-  activityEffect: activityEffectOptions.map(option => option.id), activityPalette: activityPaletteOptions.map(option => option.id),
-  motion: ['system', 'reduced'], sendKey: ['enter', 'modifier'], language: ['zh-CN', 'en'],
+  theme: ['light', 'dark', 'system'],
+  atmosphere: ['plain', 'pencil', 'tidal', 'night', 'custom'],
+  decorativeArtwork: [true, false],
+  accent: appearanceAccentOptions.map(option => option.id),
+  activityEffect: activityEffectOptions.map(option => option.id),
+  activityPalette: activityPaletteOptions.map(option => option.id),
+  motion: ['system', 'reduced'],
+  sendKey: ['enter', 'modifier'],
+  language: ['zh-CN', 'en'],
 });
 export const appearanceRanges = Object.freeze({ opacity: [70, 100], fontSize: [12, 18] });
 
-export function isAppearanceAccent(value) { return typeof value === 'string' && (appearanceAccentOptions.some(option => option.id === value) || /^#[0-9a-f]{6}$/i.test(value)); }
-export function appearanceAccentColor(value) { return appearanceAccentOptions.find(option => option.id === value)?.color ?? (isAppearanceAccent(value) ? value.toLowerCase() : '#347bf5'); }
+export function isAppearanceAccent(value) {
+  return (
+    typeof value === 'string' &&
+    (appearanceAccentOptions.some(option => option.id === value) || /^#[0-9a-f]{6}$/i.test(value))
+  );
+}
+export function appearanceAccentColor(value) {
+  return (
+    appearanceAccentOptions.find(option => option.id === value)?.color ??
+    (isAppearanceAccent(value) ? value.toLowerCase() : '#347bf5')
+  );
+}

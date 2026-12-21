@@ -1,0 +1,196 @@
+/* Reference type system: Albert Sans for Latin, platform CJK sans for Chinese. */
+.site-home {
+  --site-font: 'Albert Sans Variable', 'Albert Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --site-editorial: var(--site-font);
+  --site-section-title: 32px;
+  --site-section-leading: 1.25;
+  --site-body-leading: 1.65;
+  --site-section-space: 80px;
+}
+.site-home :is(.site-section-head h2, .cap-story h2, .privacy-intro h2) {
+  font-family: var(--site-font);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.site-home .site-hero-portrait .site-hero-copy h1 {
+  font: 700 64px/1.08 var(--site-font);
+  letter-spacing: -0.035em;
+}
+.site-home .site-hero-portrait .site-hero-copy h1 > span {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.site-home .site-hero-portrait .site-hero-position {
+  font: 400 16px/1.65 var(--site-font);
+}
+.site-home .site-masthead-links {
+  font: 500 14px/1.2 var(--site-font);
+  gap: 26px;
+}
+.site-home .site-masthead-try {
+  font-family: var(--site-font);
+  font-size: 14px;
+}
+.site-home .cap-story h2 {
+  font-size: 32px;
+  line-height: 1.3;
+  margin-bottom: 20px;
+}
+.site-home .cap-story-intro p {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.site-home .cap-story-action {
+  font: 600 14px/1.5 var(--site-font);
+  margin-top: 20px;
+}
+.site-home .site-story-introduction h2 {
+  font: 700 32px/1.5 var(--site-font);
+  max-width: 940px;
+  letter-spacing: -0.015em;
+}
+.site-home .site-experts-workspace h3,
+.site-home .future-stage-heading h3 {
+  font: 650 26px/1.3 var(--site-font);
+}
+.site-home .site-invitation .site-open h2 {
+  font: 700 38px/1.2 var(--site-font);
+}
+.site-home .privacy-intro h2 {
+  font-size: 32px !important;
+}
+@media (max-width: 800px) {
+  .site-home {
+    --site-section-title: 28px;
+  }
+  .site-home .cap-story h2 {
+    font-size: 28px;
+  }
+  .site-home .site-hero-portrait .site-hero-copy h1 {
+    font-size: 48px;
+  }
+}
+@media (max-width: 560px) {
+  .site-home {
+    --site-section-title: 26px;
+    --site-section-space: 56px;
+    --site-body-size: 15px;
+  }
+  .site-home .site-hero-portrait .site-hero-copy h1 {
+    font-size: 34px !important;
+    line-height: 1.12 !important;
+  }
+  .site-home .site-hero-portrait .site-hero-copy h1 > span {
+    font-size: 24px !important;
+    line-height: 1.25 !important;
+  }
+  .site-home .site-hero-portrait .site-hero-position {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .site-home .cap-story h2 {
+    font-size: 26px;
+  }
+  .site-home .cap-story-intro p {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .site-home .site-story-introduction h2 {
+    font-size: 26px;
+    line-height: 1.5;
+  }
+  .site-home .privacy-intro h2 {
+    font-size: 26px !important;
+  }
+  .site-home .site-invitation .site-open h2 {
+    font-size: 30px;
+  }
+}
+
+.site-home {
+  overflow-x: clip;
+}
+
+/* Serif is reserved for the two brand statements the user chose to retain. */
+.site-home {
+  --site-brand-serif: 'EB Garamond Variable', 'Noto Serif SC Variable', 'Songti SC', Georgia, serif;
+}
+.site-home .site-hero-portrait .site-hero-copy h1 {
+  font-family: var(--site-brand-serif);
+  font-weight: 450;
+  font-size: 64px;
+  line-height: 1.28;
+}
+.site-home .site-hero-portrait .site-hero-copy h1 > span {
+  font-family: inherit;
+  font-weight: 450;
+  font-size: 0.63em;
+  line-height: 1.5;
+}
+.site-home .site-invitation .site-open h2 {
+  font: 450 42px/1.35 var(--site-brand-serif);
+}
+.site-home .site-story-introduction h2 > span {
+  --finish: clamp(0, calc((1.15 - var(--reading-progress)) * 6.67), 1);
+  --crest: clamp(
+    0,
+    calc(
+      1 -
+        max(
+          calc(var(--reading-progress) - var(--word-start)),
+          calc(var(--word-start) - var(--reading-progress))
+        ) *
+        3.3
+    ),
+    1
+  );
+  color: color-mix(
+    in srgb,
+    var(--site-ink),
+    var(--reading-color) calc(var(--crest) * var(--finish) * 100%)
+  );
+}
+.site-home .site-hero-object .hero-portrait-separation {
+  position: absolute;
+  inset: -15px -6%;
+  z-index: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--site-bg) 10%, transparent);
+  -webkit-backdrop-filter: blur(7px) saturate(0.85);
+  backdrop-filter: blur(7px) saturate(0.85);
+  mask-image: radial-gradient(ellipse at 50% 48%, #000 5%, #000b 40%, transparent 72%);
+}
+.site-home .site-hero-object .hero-portrait-field {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 560px) {
+  .site-home .site-hero-portrait .site-hero-copy h1 {
+    font-family: var(--site-brand-serif);
+    font-weight: 450;
+    font-size: 42px !important;
+  }
+  .site-home .site-hero-portrait .site-hero-copy h1 > span {
+    font-size: 26px !important;
+    font-weight: 450;
+  }
+  .site-home .site-invitation .site-open h2 {
+    font-size: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-home .privacy-cards .privacy-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .site-home .site-story-introduction h2 > span {
+    color: var(--site-ink);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-home .hero-portrait-separation {
+    display: none;
+  }
+}

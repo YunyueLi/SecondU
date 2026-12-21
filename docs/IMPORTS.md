@@ -81,19 +81,13 @@ Instagram 原生导出按 `sender_name` 和参与人名称建立文件身份，`
 升级仅在 `profile.demo=true` 的空间运行，以固定命名空间追加缺少的记录并保存迁移版本。不会覆盖已有记录，不改旧任务、正式来源或用户修改，不向正式空间补示例，不在重启时反复恢复已删除示例。
 
 
-## 新增原生格式的边界（2026-09-29）
+## 原生平台格式与图标来源
 
-- Slack 的消息 ID 使用完整 `ts` 字符串，时间转换不改变 ID。原生数组通常不含频道 ID，需要在界面填写稳定 `conversationId`，避免同日期不同频道误合并。可选 `users` 只用作名称映射；未提供时显示平台用户 ID。线程与编辑字段完整保留于来源，不把旧内容覆写成新事实。
-- Telegram 从 Desktop 导出的 `date_unixtime` 读取时间；`text` 字符串或文字片段数组合成可读正文。可见参与者只包含文件中的发送人。附件/服务事件没有正文时明确标注，原字段仍在来源。
-- 飞书解析 `message_id/chat_id/sender.id/create_time/msg_type/body.content`。正文只直接显示 `text` 类型，其他类型提示查看来源；`has_more` 提示还存在后续页。这里读取的是用户保存的 JSON，不是产品连接飞书获取记录。
-- 18 个来源选项代表来源标记与上述文件支持范围，不等于账号连接。邮件和短信接受规范 JSON 文件，分别显示邮件与短信标识；不读取邮箱或手机，也不假定已具备发送能力。图标全部本地提供；微信、QQ、飞书、企业微信、钉钉、Slack、Teams、Telegram、Discord 等已使用各自品牌图形，Signal 等保留对应本地图标。新增彩色 SVG 的固定版本、摘要、改编说明与许可见 `src/cognition/platform-icons/sources.json`，原有资源说明见 `public/icons/platforms/expanded-sources.json`。Lobe UI 资源按 MIT 保留许可，企业微信图形依据 Arcticons 的 CC-BY-SA-4.0 资源改编并保留署名及同许可说明。
+- **Slack**：消息 ID 使用完整 `ts` 字符串，时间转换保持 ID 不变。原生数组不含频道 ID，需在界面填写稳定 `conversationId` 以区分同日期的不同频道。可选 `users` 映射用于显示姓名，缺省时显示平台用户 ID。线程与编辑字段完整保留在原始来源中。
+- **Telegram**：从 Desktop 导出的 `date_unixtime` 读取时间，将 `text` 字符串或文字片段数组拼合为可读正文。可见参与者包含文件中的发送人；附件或服务事件缺少正文时显示明确标注，原始字段保留在来源中。
+- **飞书**：解析 `message_id`、`chat_id`、`sender.id`、`create_time`、`msg_type` 与 `body.content`。正文直接展示 `text` 类型，其余消息类型提示查看原始来源；遇到 `has_more` 时提示存在后续分页。该入口解析用户本地导出的 JSON 文件。
+- **来源标记与本地图标**：18 个来源选项标识文件导入的来源分类与解析格式（在线通信工具接入见 [COMMUNICATIONS.md](COMMUNICATIONS.md)）。邮件和短信支持 `hither.chat.v1` 规范 JSON 文件导入。全部平台图标均由本地静态资源提供，版本、摘要、改编说明与许可登记在 `src/cognition/platform-icons/sources.json` 与 `public/icons/platforms/expanded-sources.json`（Lobe UI 资源遵循 MIT 许可，企业微信图标基于 Arcticons 的 CC-BY-SA-4.0 资源改编并保留署名与同许可声明）。
 
-格式参考于 2026-09-29 读取： [Slack 官方导出说明](https://slack.com/help/articles/220556107-How-to-read-Slack-data-exports)、[Telegram Desktop 官方 JSON 导出代码](https://github.com/telegramdesktop/tdesktop/blob/dev/Telegram/SourceFiles/export/output/export_output_json.cpp)、[飞书官方消息结构](https://github.com/larksuite/oapi-sdk-python/blob/v2_main/lark_oapi/api/im/v1/model/message.py)及[分页响应结构](https://github.com/larksuite/oapi-sdk-python/blob/v2_main/lark_oapi/api/im/v1/model/list_message_response_body.py)。飞书网页正文未被工具读取，字段核对使用官方 SDK 源码。实现有定向 fixture 测试，真实账号与私人导出不在本次验收范围。
+格式规范参考：[Slack 官方导出说明](https://slack.com/help/articles/220556107-How-to-read-Slack-data-exports)、[Telegram Desktop 官方 JSON 导出源码](https://github.com/telegramdesktop/tdesktop/blob/dev/Telegram/SourceFiles/export/output/export_output_json.cpp)、[飞书官方消息结构](https://github.com/larksuite/oapi-sdk-python/blob/v2_main/lark_oapi/api/im/v1/model/message.py) 及 [分页响应结构](https://github.com/larksuite/oapi-sdk-python/blob/v2_main/lark_oapi/api/im/v1/model/list_message_response_body.py)。
 
-联系人结构化画像说明见 [PERSON-PORTRAITS.md](PERSON-PORTRAITS.md)。导入仅补来源和原始会话，不自动补写画像判断。
-
-## 实际浏览器验收补记（2026-09-29 晚间）
-
-浏览器检查使用虚构 Slack 文件：预览显示 1 个会话、2 条消息和 2 位参与者；确认后可打开会话与原始 JSON，刷新后记录保留。编辑联系人名称和画像不会改变来源原文。
-
-画像保存、JSON 修订与重开见 [人物画像](PERSON-PORTRAITS.md)。本批覆盖 Slack 文件导入，未验证账号连接或其他平台的真实导出文件。
+联系人结构化画像说明见 [PERSON-PORTRAITS.md](PERSON-PORTRAITS.md)；聊天导入仅补充来源与原始会话，不自动写入画像判断。

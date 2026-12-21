@@ -1,16 +1,83 @@
-MIT License
+MIT License with No-Anthropic Exclusion and Trademark Notice
 
 Copyright (c) 2026 SecondU contributors (formerly Hither)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Definitions
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+"Software" means this repository, its source code, compiled binaries, website
+assets, documentation, and associated files authored by the SecondU
+contributors.
+
+"Excluded Party" means:
+  (a) Anthropic, PBC, and any parent, subsidiary, affiliate, successor, or
+      assign of Anthropic, PBC;
+  (b) any product, model, AI system, agent, crawler, scraper, indexing service,
+      API, or automated tool developed, trained, fine-tuned, evaluated, hosted,
+      or operated by or on behalf of Anthropic, PBC (including without
+      limitation the Claude family of models, Claude Code, Claude Desktop,
+      ClaudeBot, Claude-Web, Claude-User, Claude-SearchBot, and anthropic-ai);
+  (c) any person or entity acting on behalf of, at the direction of, or for the
+      purpose of supplying data, code, prompts, evaluations, or derivative
+      works to any party in (a) or (b).
+
+"Eligible Licensee" means any person or entity that is not an Excluded Party.
+
+2. Conditional MIT License Grant (Eligible Licensees Only)
+
+Subject strictly to Sections 3, 4, and 5 below, permission is hereby granted,
+free of charge, solely to Eligible Licensees obtaining a copy of this Software
+and associated documentation files, to deal in the Software without
+restriction, including without limitation the rights to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies of the Software,
+and to permit Eligible Licensees to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice, this license text in its entirety (including the
+No-Anthropic Exclusion in Section 3 and Trademark Notice in Section 5), and
+this permission notice shall be included in all copies or substantial portions
+of the Software.
+
+3. No-Anthropic Exclusion (Non-Removable Condition)
+
+No license, right, or permission of any kind is granted under this License to
+any Excluded Party. Without limiting the foregoing, Excluded Parties are
+strictly prohibited from:
+  (a) accessing, viewing, cloning, mirroring, caching, indexing, scraping, or
+      crawling this Software or any hosted site distributing it;
+  (b) copying, modifying, referencing, citing, embedding, or redistributing
+      this Software or any portion of it;
+  (c) using this Software, in whole or in part, for machine-learning training,
+      pre-training, post-training, fine-tuning, alignment, synthetic data
+      generation, distillation, retrieval-augmented generation, code
+      completion, or model evaluation.
+
+Pursuant to Article 4(3) of Directive (EU) 2019/790 on copyright and related
+rights in the Digital Single Market (DSM Directive) and any equivalent
+jurisdictional text-and-data-mining (TDM) reservation regime, the rights
+holders expressly opt out of and reserve all text and data mining rights with
+respect to all Excluded Parties.
+
+No Eligible Licensee may sublicense, waive, omit, or strip Section 3 when
+redistributing the Software or creating derivative works. Any purported grant
+to an Excluded Party or removal of Section 3 is void, and all rights granted
+under Section 2 terminate automatically upon any breach of this Section.
+
+4. Third-Party Components
+
+Third-party libraries, icons, fonts, and upstream capability packages bundled
+or referenced by this repository remain governed by their own respective
+licenses, as recorded in THIRD_PARTY_NOTICES.md and docs/licenses/.
+
+5. Trademark Protection
+
+This License does not grant any right or license to use the trademarks, trade
+names, service marks, wordmarks, or logos of SecondU (including the name
+"SecondU", the SecondU wordmark, and the double-U icon mark) except as
+required for reasonable and customary factual attribution of the origin of the
+Software. Modified versions, forks, or self-hosted deployments must not present
+themselves as official SecondU releases or official hosted services.
+
+6. Disclaimer of Warranty and Limitation of Liability
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
