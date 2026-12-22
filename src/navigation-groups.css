@@ -25,17 +25,20 @@
   margin-left: auto;
   flex: none;
 }
-/* Destinations have near-primary contrast; section labels retain their quieter text role. */
+/* Calm native sidebar hierarchy: inactive items sit quiet; hover & current page brighten cleanly. */
 .app-sidebar :is(.nav-item, .new-task-button):not([data-disabled]) {
-  --button-text-color: var(--gray-900);
+  --button-text-color: var(--hither-ink-2);
+  --button-text-color-hover: var(--hither-ink);
 }
 .app-sidebar .nav-item,
 .mobile-drawer .mobile-drawer-action {
   color: var(--button-text-color);
 }
+.app-sidebar .nav-item[aria-current='page'],
 .app-sidebar .nav-item[data-selected],
+.mobile-drawer .mobile-drawer-action[aria-current='page'],
 .mobile-drawer .mobile-drawer-action[data-selected] {
-  color: var(--button-text-color-hover);
+  color: var(--hither-ink);
 }
 @media (hover: hover) and (pointer: fine) {
   .app-sidebar .nav-item:hover,

@@ -80,7 +80,7 @@ export function CaptureDetail({
           variant="ghost"
           uniform
           size="sm"
-          aria-label={t('收起材料详情', 'Close material details')}
+          aria-label={t('关闭详情', 'Close details')}
           onClick={onClose}
         >
           <CloseBold />
@@ -89,7 +89,7 @@ export function CaptureDetail({
       {capture.text && (
         <details className="twin-original">
           <summary>
-            {t('你带来的原文', 'Your original words')}
+            {t('原始内容', 'Original content')}
             <ChevronDown />
           </summary>
           <p>{capture.text}</p>
@@ -109,28 +109,22 @@ export function CaptureDetail({
         <p className="twin-processing-copy" role="status">
           <span aria-hidden="true" />
           {t(
-            '正在结合原文梳理。完成后，新的理解会先停在这里等你确认。',
-            'Working through the original material. New understanding will wait here for your review.',
+            '正在分析原文，完成后可在此核对提取结果。',
+            'Analyzing source content. Extracted items will appear here for review.',
           )}
         </p>
       )}
       {capture.status === 'queued' && (
         <p className="twin-detail-note">
-          {t(
-            '原始材料已经保存，还没有运行模型。',
-            'The original material is saved. The model has not run yet.',
-          )}
+          {t('资料已保存，尚未开始分析。', 'Source saved. Analysis has not started yet.')}
         </p>
       )}
       {capture.error && (
         <div className="twin-capture-error" role="alert">
-          <strong>{t('这次处理没有完成', 'This attempt did not finish')}</strong>
+          <strong>{t('处理未完成', 'Processing failed')}</strong>
           <p>{capture.error}</p>
           <small>
-            {t(
-              '材料与之前的处理记录仍然保留。',
-              'Your material and previous attempts are still here.',
-            )}
+            {t('原始资料与历史记录已保留。', 'Original source and prior records are preserved.')}
           </small>
         </div>
       )}
@@ -140,12 +134,12 @@ export function CaptureDetail({
             <Button color="primary" size="sm" disabled={busy} onClick={onProcess}>
               {capture.status === 'failed' ? <Reload /> : <ArrowRight />}
               {capture.status === 'failed'
-                ? t('重新处理', 'Try again')
-                : t('开始理解', 'Explore this material')}
+                ? t('重新分析', 'Retry analysis')
+                : t('开始分析', 'Start analysis')}
             </Button>
           ) : (
             <ButtonLink as="a" href="#settings/model" color="secondary" variant="outline" size="sm">
-              {t('配置后继续', 'Set up to continue')}
+              {t('前往配置', 'Configure model')}
               <ArrowRight />
             </ButtonLink>
           )}
@@ -153,16 +147,16 @@ export function CaptureDetail({
       )}
       {needsReview && (
         <div className="twin-review-intro">
-          <h4>{t('这样理解，准确吗？', 'Does this sound right?')}</h4>
+          <h4>{t('核对提取结果', 'Review extracted items')}</h4>
           <p>
             {capture.purpose === 'personal'
               ? t(
-                  '逐条看一看。只有你确认的内容会进入个人画像。',
-                  'Review each point. Only what you confirm joins your profile.',
+                  '确认后写入个人画像，未采用的条目将被忽略。',
+                  'Confirmed items will be added to your personal profile.',
                 )
               : t(
-                  '逐条看一看。这次审阅不会加入长期个人画像。',
-                  'Review each point. This review will stay outside your long-term profile.',
+                  '本次核对结果仅用于当前会话。',
+                  'This review applies to the current session only.',
                 )}
           </p>
         </div>
@@ -191,7 +185,7 @@ export function CaptureDetail({
                   `已选择 ${decided} / ${pending.length} 条`,
                   `Reviewed ${decided} of ${pending.length}`,
                 )
-              : t('没有需要添加的个人理解', 'No personal context to add')}
+              : t('无待添加条目', 'No items to add')}
           </span>
           <Button
             color="primary"
@@ -199,7 +193,7 @@ export function CaptureDetail({
             disabled={busy || decided !== pending.length}
             onClick={() => void onReview(pending.map(candidate => decisions[candidate.id]))}
           >
-            {t('保存我的确认', 'Save my review')}
+            {t('保存确认结果', 'Save review')}
             <Check />
           </Button>
         </div>
@@ -213,7 +207,7 @@ export function CaptureDetail({
             disabled={busy || data.profile.demo}
             onClick={onUse}
           >
-            {t('用于接下来的一件事', 'Use in my next task')}
+            {t('带入新对话', 'Use in new chat')}
             <ArrowRight />
           </Button>
         </div>
@@ -230,12 +224,12 @@ export function CaptureDetail({
                 <span>
                   {
                     {
-                      received: t('原始材料已保存', 'Original material saved'),
-                      started: t('已开始真实模型任务', 'Model task started'),
-                      review_ready: t('理解已生成，等待审阅', 'Understanding ready for review'),
-                      failed: t('处理未完成', 'Processing did not finish'),
-                      reviewed: t('用户审阅已保存', 'Your review saved'),
-                      corrected: t('用户纠正已保存', 'Your correction saved'),
+                      received: t('资料已保存', 'Source saved'),
+                      started: t('开始分析任务', 'Analysis started'),
+                      review_ready: t('分析完成，待确认', 'Ready for review'),
+                      failed: t('处理失败', 'Processing failed'),
+                      reviewed: t('审阅已保存', 'Review saved'),
+                      corrected: t('修订已保存', 'Revision saved'),
                     }[event.type]
                   }
                 </span>
@@ -253,7 +247,7 @@ export function CaptureDetail({
       )}
       {capture.activeTaskId && (
         <a className="twin-running-task" href={`#task/${capture.activeTaskId}`}>
-          {t('打开真实任务，查看过程', 'Open the task to see its progress')}
+          {t('查看运行过程', 'View task progress')}
           <ArrowRight />
         </a>
       )}
@@ -302,7 +296,7 @@ function Candidate({
                 : decision.action === 'correct'
                   ? t('将按修改保存', 'Will save correction')
                   : t('将不采用', 'Will not adopt')
-              : t('待你确认', 'Awaiting your review')
+              : t('待确认', 'Pending')
             : reviewLabel(candidate.status)}
         </span>
       </div>
@@ -388,7 +382,7 @@ function Candidate({
                 setEditing(false);
               }}
             >
-              {t('使用我的表述', 'Use my wording')}
+              {t('保存修订', 'Save revision')}
             </Button>
             <Button
               color="secondary"
@@ -410,7 +404,7 @@ function Candidate({
               <Document />
               <span>
                 {data.sources.find(source => source.id === evidence.sourceId)?.title ||
-                  t('查看原始材料', 'View original material')}
+                  t('查看原始资料', 'View original source')}
               </span>
               <ArrowRight />
             </button>
@@ -428,7 +422,7 @@ function Candidate({
             onClick={() => onDecision({ candidateId: candidate.id, action: 'accept' })}
           >
             <Check />
-            {t('准确', 'That is right')}
+            {t('确认', 'Confirm')}
           </Button>
           <Button
             color="secondary"
@@ -442,7 +436,7 @@ function Candidate({
             }}
           >
             <Edit />
-            {t('改一下', 'Adjust')}
+            {t('修改', 'Edit')}
           </Button>
           <Button
             color="secondary"

@@ -26,6 +26,7 @@ import { APIError, apiUrl, messageOf, write } from '../api';
 import { Dialog, ErrorNotice, Field } from '../components';
 import { ProviderMark } from '../models/providers';
 import { t } from '../i18n';
+import { useSlidingIndicator } from '../design-system/useSlidingIndicator';
 import './memory-import.css';
 
 const LIMIT = 256 * 1024;
@@ -69,8 +70,8 @@ function warningText(code: string) {
           'Grouped by headings and paragraphs. Review their meaning and category.',
         ),
         project_instructions_are_candidates: t(
-          '项目指令不等于个人事实。请只保留适用于你的背景、偏好和边界。',
-          'Project instructions are not personal facts. Keep only relevant background, preferences and boundaries.',
+          '项目指令仅作候选参考，请保留适用于个人的背景、偏好与约束。',
+          'Project instructions are candidates only. Keep relevant personal background, preferences, and constraints.',
         ),
         external_evidence_unverified: t(
           '文件自带的来源信息尚未独立核实。',
@@ -96,6 +97,8 @@ type Props = {
 export function MemoryImport({ onClose, onRefresh, onPrepareTask, onImported }: Props) {
   const [source, setSource] = useState<SourceChoice>('chatgpt');
   const [mode, setMode] = useState<'file' | 'paste'>('paste');
+  const { containerRef: modeTabsRef, indicatorProps: modeTabIndicator } =
+    useSlidingIndicator<HTMLDivElement>(`${source}:${mode}`);
   const [file, setFile] = useState<File>();
   const [content, setContent] = useState('');
   const [preview, setPreview] = useState<MemoryImportPreview>();
@@ -254,21 +257,21 @@ export function MemoryImport({ onClose, onRefresh, onPrepareTask, onImported }: 
     }
   }
   const steps = [
-    t('带入资料', 'Bring your context'),
-    t('核对理解', 'Review understanding'),
-    t('用于任务', 'Use it in a task'),
+    t('导入资料', 'Import context'),
+    t('核对条目', 'Review entries'),
+    t('发起任务', 'Start a task'),
   ];
   const reviewLocked = busy || !!reviewAttempt;
   return (
     <Dialog
-      title={t('让 SecondU 了解你', 'Help SecondU understand you')}
+      title={t('导入个人记忆', 'Import personal context')}
       className="memory-import-dialog"
       onClose={() => {
         if (!busy) onClose();
       }}
     >
       <div className="memory-import-body">
-        <ol className="memory-import-steps" aria-label={t('开始步骤', 'Getting started')}>
+        <ol className="memory-import-steps" aria-label={t('导入步骤', 'Import steps')}>
           {steps.map((label, index) => (
             <li
               key={index}
@@ -283,25 +286,25 @@ export function MemoryImport({ onClose, onRefresh, onPrepareTask, onImported }: 
         <header className="memory-import-heading">
           <h3 ref={headingRef} tabIndex={-1}>
             {step === 0
-              ? t('从已经了解你的地方开始', 'Start with what is already known')
+              ? t('选择资料来源', 'Choose a source')
               : step === 1
-                ? t('这些理解，哪些符合现在的你？', 'Which entries reflect who you are now?')
-                : t('把这份理解用到一件具体的事上', 'Put that understanding to work')}
+                ? t('核对导入条目', 'Review entries to import')
+                : t('用于首个任务', 'Use in your first task')}
           </h3>
           <p>
             {step === 0
               ? t(
-                  '带入已有的背景、偏好与目标，不必重新介绍自己。',
-                  'Bring the background, preferences and goals you have already shared.',
+                  '导入已整理的背景、偏好与目标。',
+                  'Import your existing background, preferences, and goals.',
                 )
               : step === 1
                 ? t(
-                    '可以修改表述与分类，取消不适用的条目。确认后才会成为日常任务的背景。',
-                    'Edit the wording and categories, and remove anything that does not apply. Only confirmed entries inform everyday tasks.',
+                    '可编辑内容或调整分类，确认后写入个人画像。',
+                    'Edit wording or categories before confirming entries into your profile.',
                   )
                 : t(
-                    '写下你现在想推进的事。下一步会打开对话，发送前仍可修改。',
-                    'Describe something you want to move forward. You can edit it again in the conversation before sending.',
+                    '输入待处理事项，将在新对话中带入所选上下文。',
+                    'Enter a task to open in a new conversation with the selected context.',
                   )}
           </p>
         </header>
@@ -376,10 +379,15 @@ export function MemoryImport({ onClose, onRefresh, onPrepareTask, onImported }: 
             )}
             {source === 'file' && (
               <div
-                className="memory-import-modes"
+                ref={modeTabsRef}
+                className="memory-import-modes sliding-tabs"
                 role="group"
                 aria-label={t('导入方式', 'Import method')}
               >
+                <span
+                  className="sliding-tab-indicator sliding-tab-indicator--pill"
+                  {...modeTabIndicator}
+                />
                 <Button
                   color="secondary"
                   variant="ghost"
@@ -427,8 +435,8 @@ export function MemoryImport({ onClose, onRefresh, onPrepareTask, onImported }: 
                 </strong>
                 <span>
                   {t(
-                    '支持 AGENTS.md、CLAUDE.md、Markdown 和 JSON 摘要',
-                    'AGENTS.md, CLAUDE.md, Markdown and JSON summaries',
+                    '支持 AGENTS.md、Markdown、纯文本与 JSON 摘要',
+                    'AGENTS.md, Markdown, plain text, and JSON summaries',
                   )}
                 </span>
                 <Button
@@ -457,8 +465,8 @@ export function MemoryImport({ onClose, onRefresh, onPrepareTask, onImported }: 
             )}
             <p className="memory-import-note">
               {t(
-                '仅在本机读取你选择的内容，最大 256 KiB。不会登录其他账号或自动调用模型。',
-                'Selected content is processed locally, up to 256 KiB. No account access or automatic model calls.',
+                '本地解析所选内容，单次上限 256 KiB。',
+                'Selected content is parsed locally, up to 256 KiB.',
               )}
             </p>
           </>
@@ -649,7 +657,7 @@ export function MemoryImport({ onClose, onRefresh, onPrepareTask, onImported }: 
                   )}
                 </span>
               </div>
-              <Field label={t('你想先推进什么？', 'What would you like to work on first?')}>
+              <Field label={t('任务内容', 'Task prompt')}>
                 <Textarea
                   rows={4}
                   maxLength={10000}
@@ -697,8 +705,8 @@ export function MemoryImport({ onClose, onRefresh, onPrepareTask, onImported }: 
               )}
               <p className="memory-import-note">
                 {t(
-                  '下一步可调整背景、模型与操作权限。只有点击发送，才会开始真实任务。',
-                  'Adjust context, model and permissions in the next step. A live task begins only after you press Send.',
+                  '下一步可调整上下文、模型与权限，点击发送后开始执行。',
+                  'Adjust context, model, and permissions in the next step before sending.',
                 )}
               </p>
             </>
@@ -784,11 +792,11 @@ export function MemoryImportEntry({
       <div className={`memory-import-entry ${compact ? 'is-compact' : ''}`}>
         {!compact && (
           <div>
-            <strong>{t('从已有理解开始', 'Start with context you already have')}</strong>
+            <strong>{t('导入已有记忆', 'Import existing context')}</strong>
             <p>
               {t(
-                '带入记忆，核对理解，再用于第一项任务。',
-                'Bring your context, review it, then use it in your first task.',
+                '导入背景与偏好，确认后用于日常任务。',
+                'Import background and preferences, review them, and apply to tasks.',
               )}
             </p>
           </div>

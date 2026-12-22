@@ -77,7 +77,7 @@ export function TwinCaptureHistory({
         aria-expanded={recordsOpen}
         onClick={onToggleRecords}
       >
-        {t('材料与理解记录', 'Materials and understanding')}
+        {t('资料与处理记录', 'Sources and history')}
         <span>{captures.length}</span>
         <ChevronDown />
       </button>
@@ -85,31 +85,31 @@ export function TwinCaptureHistory({
         <div className="twin-building-body">
           <div className="twin-materials">
             <div className="twin-section-heading">
-              <h2>{t('最近带来的', 'What you have brought')}</h2>
+              <h2>{t('最近导入', 'Recent sources')}</h2>
               {captures.length > 4 && (
                 <Button color="secondary" variant="ghost" size="sm" onClick={onToggleShowAll}>
-                  {showAll ? t('收起', 'Show less') : t('全部材料', 'All materials')}
+                  {showAll ? t('收起', 'Show less') : t('全部资料', 'All sources')}
                 </Button>
               )}
             </div>
             {!loaded ? (
               <p className="twin-empty-copy" role="status">
-                {t('正在读取本机材料……', 'Reading local materials…')}
+                {t('正在加载资料…', 'Loading sources…')}
               </p>
             ) : !captures.length && !loadError ? (
               <div className="twin-empty-material">
                 <Document />
                 <p>
-                  {t('第一份材料，可以很小。', 'Your first piece can be small.')}
+                  {t('暂无资料', 'No sources yet')}
                   <span>
                     {t(
-                      '保存后，你可以在这里查看处理进展和理解依据。',
-                      'Once saved, follow its progress and review the evidence here.',
+                      '添加资料后，可在此查看处理状态与依据。',
+                      'Add a source to track analysis status and review evidence.',
                     )}
                   </span>
                 </p>
                 <Button color="secondary" variant="ghost" size="sm" onClick={onOpenWrite}>
-                  {t('写一点', 'Add a thought')}
+                  {t('添加资料', 'Add source')}
                   <ArrowRight />
                 </Button>
               </div>
@@ -162,7 +162,7 @@ export function TwinCaptureHistory({
             {!!confirmedFacts.length && (
               <section className="twin-understanding">
                 <div className="twin-section-heading">
-                  <h2>{t('已经确认的理解', 'What you have confirmed')}</h2>
+                  <h2>{t('已确认条目', 'Confirmed items')}</h2>
                   <a href="#self">
                     {t('查看画像', 'View profile')}
                     <ArrowRight />
@@ -191,7 +191,7 @@ export function TwinCaptureHistory({
                   disabled={busy || data.profile.demo}
                   onClick={() => onUseInTask()}
                 >
-                  {t('带着这些理解，做一件事', 'Put this understanding to work')}
+                  {t('基于当前画像发起对话', 'Start a chat with this profile')}
                   <ArrowRight />
                 </Button>
               </section>
@@ -199,12 +199,12 @@ export function TwinCaptureHistory({
           </div>
           <aside className="twin-help-inbox" aria-labelledby="twin-help-title">
             <div className="twin-section-heading">
-              <h2 id="twin-help-title">{t('想到一件可以帮你的事', 'A thought that could help')}</h2>
+              <h2 id="twin-help-title">{t('待处理建议', 'Suggested actions')}</h2>
             </div>
             <p className="twin-inbox-intro">
               {t(
-                '从资料里的变化出发，先把建议带给你。',
-                'A useful next step, grounded in what has changed.',
+                '基于近期资料变化生成的行动建议。',
+                'Actionable suggestions generated from recent updates.',
               )}
             </p>
             {pendingSuggestions.length ? (
@@ -235,9 +235,12 @@ export function TwinCaptureHistory({
               <div className="twin-inbox-empty">
                 <span className="twin-inbox-thread" aria-hidden="true" />
                 <p>
-                  {t('目前没有待处理建议。', 'There are no pending suggestions.')}
+                  {t('暂无待处理建议', 'No pending suggestions')}
                   <span>
-                    {t('你可以先带来一份材料。', 'You can bring a piece of material to start.')}
+                    {t(
+                      '添加资料后会自动生成相关建议。',
+                      'Add sources to receive relevant suggestions.',
+                    )}
                   </span>
                 </p>
               </div>
@@ -245,7 +248,7 @@ export function TwinCaptureHistory({
             {!!snapshot.suggestions.find(suggestion => suggestion.status !== 'pending') && (
               <details className="twin-suggestion-history">
                 <summary>
-                  {t('看过的建议', 'Previous suggestions')}
+                  {t('历史建议', 'Suggestion history')}
                   <ChevronDown />
                 </summary>
                 {snapshot.suggestions
@@ -266,13 +269,13 @@ export function TwinCaptureHistory({
                           type="button"
                           onClick={() => onSelectCapture(suggestion.captureId!)}
                         >
-                          {t('查看材料', 'View material')}
+                          {t('查看资料', 'View source')}
                           <ArrowRight />
                         </button>
                       )}
                       {suggestion.followUpTaskId && (
                         <a href={`#task/${suggestion.followUpTaskId}`}>
-                          {t('打开帮助任务', 'Open the task')}
+                          {t('打开任务', 'Open task')}
                           <ArrowRight />
                         </a>
                       )}
@@ -308,7 +311,7 @@ function Suggestion({
       <p>{suggestion.description}</p>
       <button className="twin-suggestion-source" type="button" onClick={onSource}>
         <Document />
-        {t('为什么想到这件事', 'What prompted this')}
+        {t('查看依据', 'View source')}
         <ArrowRight />
       </button>
       {suggestion.taskId && (
@@ -329,8 +332,8 @@ function Suggestion({
             aria-label={t('纠正这条建议', 'Correct this suggestion')}
             placeholder={
               suggestion.kind === 'review_source'
-                ? t('修正这份材料的表述……', 'Correct the wording of this material…')
-                : t('这次我真正需要的帮助是……', 'What I actually need help with…')
+                ? t('输入修订后的内容…', 'Enter revised content…')
+                : t('说明实际需要处理的内容…', 'Describe what you want done instead…')
             }
             rows={3}
             autoResize
@@ -345,7 +348,7 @@ function Suggestion({
               disabled={disabled || !canProcess || !feedback.trim()}
               onClick={() => void onRespond('correct', feedback.trim())}
             >
-              {t('按我的意思继续', 'Continue with my correction')}
+              {t('按修订继续', 'Apply and continue')}
             </Button>
             <Button
               color="secondary"
@@ -368,8 +371,8 @@ function Suggestion({
             onClick={() => void onRespond('accept')}
           >
             {suggestion.kind === 'review_source'
-              ? t('一起看看', 'Explore together')
-              : t('帮我推进', 'Help me move forward')}
+              ? t('查看详情', 'Review details')
+              : t('开始处理', 'Start task')}
             <ArrowRight />
           </Button>
           <Button
@@ -379,7 +382,7 @@ function Suggestion({
             disabled={disabled}
             onClick={() => setEditing(true)}
           >
-            {t('情况有变', 'Things changed')}
+            {t('修改', 'Edit')}
           </Button>
           <Button
             color="secondary"
@@ -388,7 +391,7 @@ function Suggestion({
             disabled={disabled}
             onClick={() => void onRespond('dismiss')}
           >
-            {t('暂时不用', 'Not now')}
+            {t('忽略', 'Dismiss')}
           </Button>
         </div>
       )}

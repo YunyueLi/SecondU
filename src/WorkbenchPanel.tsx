@@ -1,13 +1,17 @@
 import type { WorkflowSelection } from './agents/workflowModel';
-import { useId, useEffect, useRef } from 'react';
+import { lazy, Suspense, useId, useEffect, useRef } from 'react';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
 import { CloseBold, Document, Code, Desktop } from '@openai/apps-sdk-ui/components/Icon';
 import type { Bootstrap, Task, TaskEvent } from '../shared/contracts';
-import { ArtifactEditor, type ArtifactViewState } from './ArtifactWorkspace';
+import type { ArtifactViewState } from './ArtifactEditor';
 import { TaskWorkbench, type WorkbenchTab } from './TaskWorkbench';
 import { t } from './i18n';
 import { WorkbenchExpandButton } from './workbench/WorkbenchPane';
 import { useSlidingIndicator } from './design-system/useSlidingIndicator';
+
+const ArtifactEditor = lazy(() =>
+  import('./ArtifactEditor').then(m => ({ default: m.ArtifactEditor })),
+);
 
 /** Shared chrome for the task and room inspectors. The chat owns neither row. */
 export function WorkbenchPanel({
@@ -147,17 +151,19 @@ export function WorkbenchPanel({
       >
         {artifact && (
           <div className="workbench-document" hidden={tab !== 'files'}>
-            <ArtifactEditor
-              key={artifact.id}
-              artifact={artifact}
-              compact
-              readOnly={false}
-              onDirtyChange={onDirtyChange}
-              onRefresh={onRefresh}
-              onBack={() => onArtifact(undefined)}
-              viewState={editorView}
-              onViewStateChange={onEditorViewChange}
-            />
+            <Suspense fallback={null}>
+              <ArtifactEditor
+                key={artifact.id}
+                artifact={artifact}
+                compact
+                readOnly={false}
+                onDirtyChange={onDirtyChange}
+                onRefresh={onRefresh}
+                onBack={() => onArtifact(undefined)}
+                viewState={editorView}
+                onViewStateChange={onEditorViewChange}
+              />
+            </Suspense>
           </div>
         )}
         {hasWorkflow && (

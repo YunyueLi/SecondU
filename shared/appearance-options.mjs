@@ -43,8 +43,14 @@ export const activityEffectOptions = Object.freeze([
   { id: 'expressive', labelZh: '鲜明', labelEn: 'Expressive' },
 ]);
 
+export const surfaceStyleOptions = Object.freeze([
+  { id: 'liquid-glass', labelZh: '液态玻璃', labelEn: 'Liquid Glass' },
+  { id: 'classic', labelZh: '经典简约', labelEn: 'Classic' },
+]);
+
 export const defaultAppearance = Object.freeze({
   theme: 'system',
+  surfaceStyle: 'liquid-glass',
   atmosphere: 'pencil',
   decorativeArtwork: false,
   accent: 'spectrum',
@@ -58,6 +64,7 @@ export const defaultAppearance = Object.freeze({
 
 export const appearanceChoices = Object.freeze({
   theme: ['light', 'dark', 'system'],
+  surfaceStyle: surfaceStyleOptions.map(option => option.id),
   atmosphere: ['plain', 'pencil', 'tidal', 'night', 'custom'],
   decorativeArtwork: [true, false],
   accent: appearanceAccentOptions.map(option => option.id),

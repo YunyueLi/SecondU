@@ -47,15 +47,15 @@ export function TwinCaptureEntryPanel({
   onSave: () => Promise<void>;
 }) {
   return (
-    <section className="twin-entry-panel" aria-label={t('添加材料', 'Add material')}>
+    <section className="twin-entry-panel" aria-label={t('添加资料', 'Add source')}>
       <div className="twin-entry-panel-heading">
-        <h2>{t('最近，有什么想让我知道的？', 'What would you like me to know?')}</h2>
+        <h2>{t('添加个人资料', 'Add personal context')}</h2>
         <Button
           color="secondary"
           variant="ghost"
           uniform
           size="sm"
-          aria-label={t('收起接入面板', 'Close entry panel')}
+          aria-label={t('关闭面板', 'Close panel')}
           onClick={onClose}
         >
           <CloseBold />
@@ -81,10 +81,10 @@ export function TwinCaptureEntryPanel({
             rows={3}
             maxRows={9}
             autoResize
-            aria-label={t('想让 SecondU 了解的材料', 'Material for SecondU')}
+            aria-label={t('输入资料内容', 'Source content')}
             placeholder={t(
-              '写下或粘贴一段经历、想法……',
-              'Write or paste an experience or thought…',
+              '输入或粘贴背景信息、笔记或近期变化…',
+              'Enter or paste background notes or recent updates…',
             )}
             value={text}
             disabled={!!busy}
@@ -118,7 +118,7 @@ export function TwinCaptureEntryPanel({
                 attachments.hasErrors
               }
             >
-              {canProcess ? t('交给 SecondU', 'Bring to SecondU') : t('保存材料', 'Save material')}
+              {canProcess ? t('保存并分析', 'Save and analyze') : t('保存资料', 'Save source')}
               <ArrowUp />
             </Button>
           </div>
@@ -126,7 +126,7 @@ export function TwinCaptureEntryPanel({
         <div
           className="twin-capture-purpose"
           role="group"
-          aria-label={t('材料用途', 'How to use this material')}
+          aria-label={t('使用范围', 'Usage scope')}
         >
           <button
             type="button"
@@ -135,7 +135,7 @@ export function TwinCaptureEntryPanel({
             disabled={!!busy}
           >
             {purpose === 'personal' && <Check />}
-            {t('用于了解我', 'Help understand me')}
+            {t('更新个人画像', 'Update profile')}
           </button>
           <button
             type="button"
@@ -144,25 +144,25 @@ export function TwinCaptureEntryPanel({
             disabled={!!busy}
           >
             {purpose === 'session' && <Check />}
-            {t('只用于这次', 'Only this time')}
+            {t('仅限本次使用', 'This session only')}
           </button>
         </div>
         <p className="twin-capture-footnote">
           {purpose === 'personal'
             ? t(
-                '新的理解先交给你确认，再进入个人画像。',
-                'New understanding goes to you for review before joining your profile.',
+                '提取结果经你确认后写入个人画像。',
+                'Extracted items are added to your profile after confirmation.',
               )
             : t(
-                '保留这次材料和审阅，不加入长期个人画像。',
-                'Keep this material and review without adding it to your personal profile.',
+                '仅保留本次分析记录，作为临时上下文使用。',
+                'Kept for this session as temporary context.',
               )}
         </p>
         {demo ? (
           <p className="twin-capture-footnote">
             {t(
-              '进入个人空间后，可以保存这些经历并开始理解。',
-              'Enter your personal space to save these experiences and begin understanding.',
+              '切换到个人空间后可保存并分析资料。',
+              'Switch to your personal space to save and analyze sources.',
             )}{' '}
             <a href={`${location.pathname}?space=personal#building`}>
               {t('进入个人空间', 'Open personal space')}
@@ -174,12 +174,12 @@ export function TwinCaptureEntryPanel({
               <span>
                 {!modelConfigured
                   ? t(
-                      '材料可以先存下，连接模型后开始理解。',
-                      'Save now and connect a model when you are ready.',
+                      '可先保存资料，连接模型后即可开始分析。',
+                      'Save now and connect a model to analyze.',
                     )
                   : t(
-                      '启用本机运行环境后，即可处理材料。',
-                      'Enable the local runtime to process your material.',
+                      '启用本机运行环境后即可分析资料。',
+                      'Enable the local runtime to analyze sources.',
                     )}
               </span>
               <a href={!modelConfigured ? '#settings/model' : '#settings/computer'}>
@@ -217,8 +217,8 @@ function SourceAction({
     return (
       <span className="source-detail-note">
         {t(
-          '视频原件已保存，暂不支持视频理解。',
-          'The original video is saved. Video understanding is not yet supported.',
+          '视频已保存，暂不支持视频内容解析。',
+          'Video saved. Video content analysis is not supported yet.',
         )}
       </span>
     );
@@ -226,8 +226,8 @@ function SourceAction({
     return (
       <span className="source-detail-note">
         {t(
-          '原件已保存。用于理解的单份附件需小于 8 MiB。',
-          'Originals are saved. Each attachment for understanding must be at most 8 MiB.',
+          '原件已保存，单份分析附件上限为 8 MiB。',
+          'Original saved. Analysis supports attachments up to 8 MiB.',
         )}
       </span>
     );
@@ -235,12 +235,12 @@ function SourceAction({
     <div>
       {canProcess ? (
         <Button color="primary" disabled={disabled} onClick={onExplore}>
-          {t('从这份材料继续了解', 'Explore this material')}
+          {t('分析此资料', 'Analyze source')}
           <ArrowRight />
         </Button>
       ) : (
         <a href="#settings/model">
-          {t('连接模型后探索这份材料', 'Connect a model to explore this material')}
+          {t('连接模型以分析', 'Connect a model to analyze')}
           <ArrowRight />
         </a>
       )}

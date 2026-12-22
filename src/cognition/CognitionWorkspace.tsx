@@ -1,8 +1,7 @@
 import { useUnsavedChanges } from '../useUnsavedChanges';
 import { t } from '../i18n';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type {
-  AgentProfile,
   Bootstrap,
   Fact,
   FactKind,
@@ -15,24 +14,34 @@ import { Input } from '@openai/apps-sdk-ui/components/Input';
 import { Textarea } from '@openai/apps-sdk-ui/components/Textarea';
 import { Select } from '@openai/apps-sdk-ui/components/Select';
 import { Badge } from '@openai/apps-sdk-ui/components/Badge';
-import { Alert } from '@openai/apps-sdk-ui/components/Alert';
-import { ArrowRight, Document, Group, ChevronDown } from '@openai/apps-sdk-ui/components/Icon';
+import { ArrowRight, Document, ChevronDown } from '@openai/apps-sdk-ui/components/Icon';
 import { Dialog, Empty, ErrorNotice, Field, PageHeading, when } from '../components';
 import { messageOf, write } from '../api';
-import QRCode from 'qrcode';
-import jsQR from 'jsqr';
-import { decodeCard, encodeCard, type AgentCard } from './qr';
 import './cognition.css';
 import { SourcePill } from '../design-system/SourcePill';
-import { ConversationInbox } from './ConversationInbox';
-import { RelationshipGraph } from './RelationshipGraph';
-import { LifeTimeline } from './LifeTimeline';
 import './reading.css';
-import { PersonalOverview } from './PersonalOverview';
-import { TodoWorkspace } from './TodoWorkspace';
-import { TwinBuilding } from './TwinBuilding';
-import { SourceDetail } from './SourceDetail';
-import { SourceTextImport } from './SourceImport';
+
+const ConversationInbox = lazy(() =>
+  import('./ConversationInbox').then(m => ({ default: m.ConversationInbox })),
+);
+const RelationshipGraph = lazy(() =>
+  import('./RelationshipGraph').then(m => ({ default: m.RelationshipGraph })),
+);
+const LifeTimeline = lazy(() => import('./LifeTimeline').then(m => ({ default: m.LifeTimeline })));
+const PersonalOverview = lazy(() =>
+  import('./PersonalOverview').then(m => ({ default: m.PersonalOverview })),
+);
+const TodoWorkspace = lazy(() =>
+  import('./TodoWorkspace').then(m => ({ default: m.TodoWorkspace })),
+);
+const TwinBuilding = lazy(() => import('./TwinBuilding').then(m => ({ default: m.TwinBuilding })));
+const SourceDetail = lazy(() => import('./SourceDetail').then(m => ({ default: m.SourceDetail })));
+const SourceTextImport = lazy(() =>
+  import('./SourceImport').then(m => ({ default: m.SourceTextImport })),
+);
+const VoiceTimeline = lazy(() =>
+  import('./voice-timeline/VoiceTimeline').then(m => ({ default: m.VoiceTimeline })),
+);
 
 interface Props {
   presentation?: 'desktop' | 'mobile';
@@ -40,6 +49,7 @@ interface Props {
   view: string;
   data: Bootstrap;
   onRefresh: () => Promise<void>;
+  onMobileBack?: () => void;
   onCreateTask: (
     prompt: string,
     contextFactIds?: string[],
@@ -75,6 +85,7 @@ export function CognitionWorkspace({
   view,
   data,
   onRefresh,
+  onMobileBack,
   onCreateTask,
   presentation = 'desktop',
   showBuildingProfileLink = true,
@@ -107,49 +118,58 @@ export function CognitionWorkspace({
     ) : null;
   return (
     <div
-      className={`cognition-workspace${presentation === 'mobile' ? ' is-mobile' : ''} ${view === 'conversations' || view === 'relationships' ? 'is-immersive' : ''}`}
+      className={`cognition-workspace${presentation === 'mobile' ? ' is-mobile' : ''} ${view === 'conversations' || view === 'relationships' || view === 'voice-timeline' ? 'is-immersive' : ''}`}
     >
       <ErrorNotice error={taskError} />
-      {view === 'building' ? (
-        <TwinBuilding
-          data={data}
-          showProfileLink={presentation !== 'mobile' && showBuildingProfileLink}
-          onRefresh={onRefresh}
-          onCreateTask={createTask}
-        />
-      ) : view === 'conversations' ? (
-        <ConversationInbox data={data} refs={refs} onRefresh={onRefresh} />
-      ) : view === 'timeline' ? (
-        <LifeTimeline
-          data={data}
-          refs={refs}
-          onRefresh={onRefresh}
-          onAsk={prompt => createTask(prompt, [])}
-        />
-      ) : view === 'relationships' ? (
-        <RelationshipGraph data={data} refs={refs} onRefresh={onRefresh} />
-      ) : view === 'life' ? (
-        <Life data={data} refs={refs} onRefresh={onRefresh} onCreateTask={createTask} />
-      ) : view === 'sources' ? (
-        <Sources data={data} onRefresh={onRefresh} onSelect={setSourceId} />
-      ) : view === 'agents' ? (
-        <Agents data={data} onRefresh={onRefresh} onCreateTask={createTask} />
-      ) : (
-        <Self
-          data={data}
-          refs={refs}
-          onRefresh={onRefresh}
-          onCreateTask={createTask}
-          presentation={presentation}
-        />
-      )}
+      <Suspense fallback={null}>
+        {view === 'building' ? (
+          <TwinBuilding
+            data={data}
+            showProfileLink={presentation !== 'mobile' && showBuildingProfileLink}
+            onRefresh={onRefresh}
+            onCreateTask={createTask}
+          />
+        ) : view === 'conversations' ? (
+          <ConversationInbox data={data} refs={refs} onRefresh={onRefresh} />
+        ) : view === 'voice-timeline' ? (
+          <VoiceTimeline
+            data={data}
+            presentation={presentation}
+            onMobileBack={onMobileBack}
+            onCreateTask={createTask}
+          />
+        ) : view === 'timeline' ? (
+          <LifeTimeline
+            data={data}
+            refs={refs}
+            onRefresh={onRefresh}
+            onAsk={prompt => createTask(prompt, [])}
+          />
+        ) : view === 'relationships' ? (
+          <RelationshipGraph data={data} refs={refs} onRefresh={onRefresh} />
+        ) : view === 'life' ? (
+          <Life data={data} refs={refs} onRefresh={onRefresh} onCreateTask={createTask} />
+        ) : view === 'sources' ? (
+          <Sources data={data} onRefresh={onRefresh} onSelect={setSourceId} />
+        ) : (
+          <Self
+            data={data}
+            refs={refs}
+            onRefresh={onRefresh}
+            onCreateTask={createTask}
+            presentation={presentation}
+          />
+        )}
+      </Suspense>
       {source && (
-        <SourceDetail
-          source={source}
-          attachments={data.attachments}
-          facts={data.facts}
-          onClose={() => setSourceId(undefined)}
-        />
+        <Suspense fallback={null}>
+          <SourceDetail
+            source={source}
+            attachments={data.attachments}
+            facts={data.facts}
+            onClose={() => setSourceId(undefined)}
+          />
+        </Suspense>
       )}
     </div>
   );
@@ -308,15 +328,13 @@ function Self({
               </section>
             ))}
           </div>
-          {!facts.length && (
-            <Empty title={t('这个分类还没有记录', 'No entries in this category')} />
-          )}
+          {!facts.length && <Empty title={t('暂无记录', 'No entries yet')} />}
         </div>
       </details>
       {editing && (
         <Dialog
           className="record-dialog"
-          title={t('纠正助理对你的理解', 'Correct personal context')}
+          title={t('编辑画像条目', 'Edit profile entry')}
           onClose={() => setEditing(undefined)}
         >
           <form
@@ -347,9 +365,9 @@ function Self({
               }
             }}
           >
-            <Field label={t('现在应当怎样理解', 'Updated understanding')}>
+            <Field label={t('修订内容', 'Revised content')}>
               <Textarea
-                aria-label={t('现在的理解', 'Current understanding')}
+                aria-label={t('修订内容', 'Revised content')}
                 rows={4}
                 required
                 value={statement}
@@ -394,22 +412,19 @@ function Self({
             </Field>
             <p className="cog-muted">
               {t(
-                '原始来源和历次修订会保留。之后的新任务采用本次修正。',
-                'Sources and revisions are preserved. New tasks use this correction.',
+                '保留原始来源与修订记录，后续任务将采用更新后的内容。',
+                'Original sources and revision history are preserved for future tasks.',
               )}
             </p>
             <ErrorNotice error={error} />
             <Button color="primary" type="submit" loading={busy}>
-              {t('保存修正', 'Save correction')}
+              {t('保存修订', 'Save revision')}
             </Button>
           </form>
         </Dialog>
       )}
       {history && (
-        <Dialog
-          title={t('理解的修订记录', 'Revision history')}
-          onClose={() => setHistory(undefined)}
-        >
+        <Dialog title={t('修订记录', 'Revision history')} onClose={() => setHistory(undefined)}>
           <div className="cog-stack">
             {[...history.history].reverse().map(h => (
               <article key={h.version} className="cog-revision">
@@ -465,10 +480,10 @@ function Sources({
       <PageHeading
         title={t('资料来源', 'Sources')}
         description={t(
-          '管理导入资料，核对内容与原始来源。',
-          'Manage imported records and inspect their sources.',
+          '管理导入的原始资料与对应条目。',
+          'Manage imported sources and linked entries.',
         )}
-        compactDescription={t('管理资料并核对原始来源。', 'Manage records and sources.')}
+        compactDescription={t('管理原始资料。', 'Manage original sources.')}
         illustration="/art/page-sources-v1.png"
         action={
           <Button color="secondary" variant="outline" size="sm" onClick={() => setAdding(true)}>
@@ -537,12 +552,16 @@ function Sources({
           </details>
         ))}
       </div>
-      {!data.sources.length && <Empty title={t('还没有资料', 'No sources yet')} />}
-      {adding && <SourceTextImport onClose={() => setAdding(false)} onRefresh={onRefresh} />}
+      {!data.sources.length && <Empty title={t('暂无资料', 'No sources yet')} />}
+      {adding && (
+        <Suspense fallback={null}>
+          <SourceTextImport onClose={() => setAdding(false)} onRefresh={onRefresh} />
+        </Suspense>
+      )}
       {candidate && (
         <Dialog
           className="record-dialog"
-          title={t('补充一条待确认的理解', 'Add an insight to review')}
+          title={t('添加待确认条目', 'Add item for review')}
           onClose={() => setCandidate(undefined)}
         >
           <form
@@ -581,10 +600,10 @@ function Sources({
               onChange={o => setFactKind(o.value as FactKind)}
             />
             <Textarea
-              aria-label={t('新的理解', 'New insight')}
+              aria-label={t('条目内容', 'Entry content')}
               required
               rows={4}
-              placeholder={t('这份资料说明了什么？', 'What does this source suggest?')}
+              placeholder={t('输入提取的条目内容', 'Enter extracted content')}
               value={text}
               onChange={e => setText(e.target.value)}
             />
@@ -596,387 +615,5 @@ function Sources({
         </Dialog>
       )}
     </section>
-  );
-}
-
-function Agents({
-  data,
-  onRefresh,
-  onCreateTask,
-}: Pick<Props, 'data' | 'onRefresh' | 'onCreateTask'>) {
-  const [editing, setEditing] = useState<Partial<AgentProfile>>();
-  const [name, setName] = useState('');
-  const [role, setRole] = useState('');
-  const [instructions, setInstructions] = useState('');
-  const [sharing, setSharing] = useState<AgentProfile>();
-  const [qr, setQR] = useState('');
-  const [importing, setImporting] = useState(false);
-  const [pasted, setPasted] = useState('');
-  const [preview, setPreview] = useState<AgentCard>();
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let active = true;
-    setQR('');
-    if (sharing)
-      QRCode.toDataURL(
-        encodeCard({ name: sharing.name, role: sharing.role, instructions: sharing.instructions }),
-        { width: 320, margin: 2 },
-      )
-        .then(url => {
-          if (active) setQR(url);
-        })
-        .catch(e => {
-          if (active) setError(messageOf(e));
-        });
-    return () => {
-      active = false;
-    };
-  }, [sharing]);
-  const edit = (agent: Partial<AgentProfile>) => {
-    setEditing(agent);
-    setName(agent.name || '');
-    setRole(agent.role || '');
-    setInstructions(agent.instructions || '');
-    setError('');
-  };
-  async function scan(file?: File) {
-    if (!file) return;
-    setError('');
-    setBusy(true);
-    try {
-      if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024)
-        throw new Error(
-          t('请选择 10 MB 以内的二维码图片。', 'Choose a QR image smaller than 10 MB.'),
-        );
-      const bitmap = await createImageBitmap(file);
-      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(bitmap.width * scale);
-      canvas.height = Math.round(bitmap.height * scale);
-      const context = canvas.getContext('2d')!;
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
-      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-      const decoded = jsQR(pixels.data, pixels.width, pixels.height);
-      if (!decoded)
-        throw new Error(
-          t(
-            '没有识别出二维码，请选择更清晰的图片或粘贴名片。',
-            'No QR code found. Choose a clearer image or paste the card.',
-          ),
-        );
-      setPasted(decoded.data);
-      setPreview(decodeCard(decoded.data));
-    } catch (err) {
-      setError(messageOf(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <>
-      <PageHeading
-        title={t('我的助理', 'Agents')}
-        action={
-          <div className="cog-actions">
-            <Button
-              color="secondary"
-              variant="outline"
-              onClick={() => {
-                setImporting(true);
-                setPasted('');
-                setPreview(undefined);
-                setError('');
-              }}
-            >
-              {t('扫码创建', 'Import card')}
-            </Button>
-            <Button color="primary" onClick={() => edit({})}>
-              {t('创建助理', 'Create agent')}
-            </Button>
-          </div>
-        }
-      />
-      <div className="cog-agent-heading">
-        <span>
-          {data.agents.length} {t('位助理', ' agents')}
-        </span>
-        <span>{t('由你设定职责和工作方式', 'Roles and instructions are yours to set')}</span>
-      </div>
-      <div className="cog-agents">
-        {data.agents.map(a => (
-          <article key={a.id}>
-            <div className="cog-avatar large">{a.name[0]}</div>
-            <div className="cog-agent-body">
-              <div className="cog-agent-title">
-                <div>
-                  <h2>{a.name}</h2>
-                  <p>{a.role}</p>
-                </div>
-                <Button
-                  color="primary"
-                  variant="soft"
-                  onClick={() =>
-                    onCreateTask(
-                      t(
-                        `请作为${a.name}，帮我推进当前最重要的目标。`,
-                        `As ${a.name}, help me work toward my most important goal.`,
-                      ),
-                      undefined,
-                      [a.id],
-                    )
-                  }
-                >
-                  {t('开始合作', 'Start a task')}
-                  <ArrowRight aria-hidden="true" />
-                </Button>
-              </div>
-              <p className="cog-agent-instructions">{a.instructions}</p>
-              <div className="cog-actions">
-                <Button color="secondary" variant="ghost" size="sm" onClick={() => edit(a)}>
-                  {t('编辑', 'Edit')}
-                </Button>
-                <Button
-                  color="secondary"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setSharing(a);
-                    setError('');
-                  }}
-                >
-                  {t('分享名片', 'Share card')}
-                </Button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-      {!data.agents.length && (
-        <Empty
-          title={t('还没有助理', 'No agents yet')}
-          description={t(
-            '为一项常做的工作，创建第一个角色。',
-            'Create a role for work you do often.',
-          )}
-        />
-      )}
-      {data.agents.length > 1 && (
-        <section className="cog-collaboration">
-          <div className="cog-collaboration-copy">
-            <Group aria-hidden="true" />
-            <div>
-              <h3>{t('让助理一起工作', 'Work together')}</h3>
-              <p>
-                {t(
-                  '各角色按顺序工作，共享同一任务中的背景、过程与成果。',
-                  'Agents work in sequence with shared task context and results.',
-                )}
-              </p>
-            </div>
-          </div>
-          <Button
-            color="secondary"
-            variant="outline"
-            onClick={() =>
-              onCreateTask(
-                t(
-                  '请一起为 Agent 工作台内测制定一份符合我的时间和预算的计划，并复核遗漏。',
-                  'Work together on an Agent workbench beta plan within my time and budget, then review any gaps.',
-                ),
-                undefined,
-                data.agents.map(a => a.id),
-              )
-            }
-          >
-            {t('创建协作任务', 'Create shared task')}
-            <ArrowRight aria-hidden="true" />
-          </Button>
-        </section>
-      )}
-      {editing && (
-        <Dialog
-          className="record-dialog"
-          title={editing.id ? t('编辑助理', 'Edit agent') : t('创建助理', 'Create agent')}
-          onClose={() => setEditing(undefined)}
-        >
-          <form
-            className="cog-stack record-form"
-            onSubmit={async e => {
-              e.preventDefault();
-              setBusy(true);
-              setError('');
-              try {
-                await write(
-                  editing.id ? `/agents/${editing.id}` : '/agents',
-                  { name, role, instructions },
-                  editing.id ? 'PUT' : 'POST',
-                );
-                await onRefresh();
-                setEditing(undefined);
-              } catch (err) {
-                setError(messageOf(err));
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <Field label={t('名字', 'Name')}>
-              <Input
-                aria-label={t('助理名字', 'Agent name')}
-                required
-                maxLength={80}
-                value={name}
-                onChange={e => setName(e.target.value)}
-              />
-            </Field>
-            <Field label={t('职责', 'Role')}>
-              <Input
-                aria-label={t('助理职责', 'Agent role')}
-                required
-                maxLength={200}
-                value={role}
-                onChange={e => setRole(e.target.value)}
-              />
-            </Field>
-            <Field label={t('工作说明', 'Instructions')}>
-              <Textarea
-                aria-label={t('助理工作说明', 'Agent instructions')}
-                required
-                rows={6}
-                maxLength={3000}
-                value={instructions}
-                onChange={e => setInstructions(e.target.value)}
-              />
-            </Field>
-            <ErrorNotice error={error} />
-            <Button color="primary" type="submit" loading={busy}>
-              {t('保存助理', 'Save agent')}
-            </Button>
-          </form>
-        </Dialog>
-      )}
-      {sharing && (
-        <Dialog title={t('助理名片', 'Agent card')} onClose={() => setSharing(undefined)}>
-          <div className="cog-stack">
-            <h3>{sharing.name}</h3>
-            {qr && (
-              <img
-                className="agent-qr"
-                src={qr}
-                alt={t(`${sharing.name}的导入二维码`, `QR code to import ${sharing.name}`)}
-              />
-            )}
-            <p>
-              {t(
-                '包含角色和工作说明，不包含你的资料、任务或模型密钥。',
-                'Includes the role and instructions, without your sources, tasks or API keys.',
-              )}
-            </p>
-            <Textarea
-              aria-label={t('助理名片内容', 'Agent card content')}
-              rows={3}
-              readOnly
-              value={encodeCard({
-                name: sharing.name,
-                role: sharing.role,
-                instructions: sharing.instructions,
-              })}
-            />
-            {qr && (
-              <a className="cog-download" href={qr} download={`${sharing.name}-agent.png`}>
-                {t('下载二维码', 'Download QR code')}
-              </a>
-            )}
-            <ErrorNotice error={error} />
-          </div>
-        </Dialog>
-      )}
-      {importing && (
-        <Dialog title={t('扫码创建助理', 'Import agent card')} onClose={() => setImporting(false)}>
-          <div className="cog-stack">
-            <p>
-              {t(
-                '桌面端可读取二维码图片，或粘贴助理名片。识别后先查看内容，再创建。',
-                'Choose a QR image or paste an agent card. Review its contents before creating the agent.',
-              )}
-            </p>
-            <label className="qr-upload">
-              {t('选择二维码图片', 'Choose QR image')}
-              <input
-                aria-label={t('二维码图片', 'QR image')}
-                type="file"
-                accept="image/*"
-                disabled={busy}
-                onChange={e => void scan(e.target.files?.[0])}
-              />
-            </label>
-            <Textarea
-              aria-label={t('粘贴助理名片', 'Paste agent card')}
-              rows={3}
-              placeholder={t('粘贴完整的 SecondU 名片链接', 'Paste a complete SecondU card link')}
-              value={pasted}
-              onChange={e => {
-                setPasted(e.target.value);
-                setPreview(undefined);
-              }}
-            />
-            <Button
-              color="secondary"
-              variant="outline"
-              disabled={!pasted.trim()}
-              onClick={() => {
-                setError('');
-                try {
-                  setPreview(decodeCard(pasted));
-                } catch (err) {
-                  setError(messageOf(err));
-                }
-              }}
-            >
-              {t('读取名片', 'Read card')}
-            </Button>
-            {preview && (
-              <div className="cog-import-preview">
-                <Badge color="secondary">{t('待确认的外部角色', 'External role to review')}</Badge>
-                <h3>{preview.name}</h3>
-                <p>{preview.role}</p>
-                <pre className="source-text">{preview.instructions}</pre>
-                <Alert
-                  color="info"
-                  variant="soft"
-                  title={t('创建后才能参与工作', 'Review before creating')}
-                  description={t(
-                    '读取名片不会运行指令、访问链接或授予电脑权限。',
-                    'Reading a card does not run instructions, open links or grant computer access.',
-                  )}
-                />
-                <Button
-                  color="primary"
-                  loading={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    setError('');
-                    try {
-                      await write('/agents', preview);
-                      await onRefresh();
-                      setImporting(false);
-                    } catch (err) {
-                      setError(messageOf(err));
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  {t('确认创建助理', 'Create this agent')}
-                </Button>
-              </div>
-            )}
-            <ErrorNotice error={error} />
-          </div>
-        </Dialog>
-      )}
-    </>
   );
 }

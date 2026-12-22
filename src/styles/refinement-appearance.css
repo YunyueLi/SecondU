@@ -1,23 +1,22 @@
-/* One round focus surface, rather than an outline on a clipped inner textarea. */
+/* Borderless floating optical glass composer surface. */
 .composer,
 .is-home .composer {
-  border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+  border: 0;
   border-radius: 28px;
-  background: color-mix(in srgb, var(--color-surface) var(--hither-panel-opacity), transparent);
-  backdrop-filter: blur(20px);
+  background: var(--hither-glass-pill, var(--color-surface));
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(28px) saturate(195%);
   padding: 10px 12px 10px;
-  box-shadow:
-    0 5px 24px -8px rgb(0 0 0 / 0.08),
-    0 1px 3px rgb(0 0 0 / 0.03);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
   transition:
-    box-shadow 0.18s,
-    border-color 0.18s;
+    box-shadow 220ms var(--ease-continuity),
+    background-color 200ms var(--ease-continuity);
 }
 .composer:focus-within {
-  border-color: color-mix(in srgb, var(--color-text) 16%, transparent);
   box-shadow:
-    0 8px 34px -12px rgb(0 0 0 / 0.14),
-    0 0 0 1px color-mix(in srgb, var(--hither-accent) 4%, transparent);
+    var(--hither-glass-rim),
+    0 0 0 3px var(--hither-accent-tint),
+    var(--hither-shadow-player);
 }
 .composer textarea {
   outline: none !important;
@@ -49,17 +48,17 @@
   margin-top: 11px;
 }
 .app-dialog {
-  border-radius: var(--hither-radius-dialog);
-  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
-  background: color-mix(in srgb, var(--color-surface) var(--hither-panel-opacity), transparent);
-  backdrop-filter: blur(30px);
-  box-shadow: var(--hither-float-shadow), var(--hither-surface-specular);
+  border-radius: var(--hither-radius-dialog, 20px);
+  border: 0;
+  background: var(--hither-canvas-solid, var(--color-surface));
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
 }
 [data-theme='dark'] .app-dialog {
-  border-color: color-mix(in srgb, #ffffff 11%, transparent);
+  border: 0;
 }
 .dialog-overlay {
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   background: var(--hither-overlay-scrim);
 }
 /* Settings layout and typography live in settings.css. */
@@ -78,16 +77,23 @@
 .theme-option,
 .atmosphere-option {
   padding: 7px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 14px;
-  background: transparent;
-  color: var(--color-text);
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+  color: var(--hither-ink);
   min-width: 0;
+  transition:
+    background-color 180ms var(--ease-continuity),
+    box-shadow 180ms var(--ease-continuity),
+    transform 200ms var(--hither-spring);
 }
 .theme-option.selected,
 .atmosphere-option.selected {
-  box-shadow: 0 0 0 2px var(--hither-accent);
-  border-color: transparent;
+  background: var(--hither-tx-active-bg);
+  box-shadow:
+    var(--hither-tx-active-rim),
+    0 0 0 1.5px var(--hither-ink);
 }
 .theme-option > span,
 .atmosphere-option > span {
@@ -110,13 +116,13 @@
 .theme-mini {
   display: flex;
   height: 84px;
-  border-radius: 8px;
-  background: white;
-  border: 1px solid #e9e9e9;
+  border-radius: 9px;
+  background: #fcfcfe;
+  box-shadow: inset 0 0 0 0.5px rgba(15, 23, 42, 0.08);
   overflow: hidden;
 }
 .theme-mini aside {
-  background: #f0f0f0;
+  background: #eceef3;
   width: 25%;
   padding: 14px 7px;
 }
@@ -124,7 +130,7 @@
   display: block;
   height: 4px;
   border-radius: 4px;
-  background: #d0d0d0;
+  background: #d2d4dc;
   margin-bottom: 9px;
 }
 .theme-mini section {
@@ -133,40 +139,40 @@
 }
 .theme-mini section > i {
   width: 55%;
-  background: #b5b5b5;
+  background: #b6b8c2;
 }
 .theme-mini section > i:nth-child(2) {
   width: 35%;
   margin-left: auto;
-  background: #ddd;
+  background: #dfe1e8;
 }
 .theme-mini section > div {
   margin-top: 12px;
   height: 17px;
-  border: 1px solid #ddd;
-  border-radius: 7px;
+  box-shadow: inset 0 0 0 0.5px rgba(15, 23, 42, 0.12);
+  border-radius: 9999px;
 }
 .theme-mini-dark {
-  background: #202123;
-  border-color: #303135;
+  background: #0d0d11;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
 }
 .theme-mini-dark aside {
-  background: #161719;
+  background: #07070c;
 }
 .theme-mini-dark i {
-  background: #3b3b3c;
+  background: #282834;
 }
 .theme-mini-dark section > i {
-  background: #555;
+  background: #484856;
 }
 .theme-mini-dark section > i:nth-child(2) {
-  background: #424448;
+  background: #2f2f3c;
 }
 .theme-mini-dark section > div {
-  border-color: #444;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
 }
 .theme-mini-system {
-  background: linear-gradient(90deg, #fff 50%, #202123 50%);
+  background: linear-gradient(90deg, #fcfcfe 50%, #0d0d11 50%);
 }
 .atmosphere-preview {
   height: 79px;
@@ -191,8 +197,10 @@
   border-radius: 4px;
 }
 .preferences-group {
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   padding: 0 16px;
   margin-top: 24px;
 }
@@ -248,27 +256,25 @@
   margin-top: 20px;
 }
 [data-theme='dark'] .composer {
-  background: color-mix(in srgb, #292a2d var(--hither-panel-opacity), transparent);
-  border-color: color-mix(in srgb, #ffffff 12%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.07),
-    0 6px 24px rgb(0 0 0 / 0.24);
+  background: var(--hither-glass-pill);
+  border: 0;
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
 }
 [data-theme='dark'] .composer:focus-within {
-  border-color: color-mix(in srgb, #ffffff 20%, transparent);
+  border: 0;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.09),
-    0 10px 36px -10px rgb(0 0 0 / 0.42),
-    0 0 0 1px color-mix(in srgb, var(--hither-accent) 18%, transparent);
+    var(--hither-glass-rim),
+    0 0 0 3px var(--hither-accent-tint),
+    var(--hither-shadow-player);
 }
 [data-theme='dark'] .preferences-group,
 [data-theme='dark'] .sidebar-explore-card {
-  border: 1px solid color-mix(in srgb, #ffffff 9%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  border: 0;
+  box-shadow: var(--hither-glass-rim-soft);
 }
 [data-theme='dark'] .profile-avatar {
-  color: #e3ccb1;
-  background: #514438;
+  color: var(--hither-ink);
+  background: var(--hither-fill);
 }
 [data-motion='reduced'] *,
 [data-motion='reduced'] *:before,
@@ -280,6 +286,9 @@
 @media (max-width: 800px) {
   .app-sidebar {
     position: fixed;
+    background: var(--hither-canvas-solid);
+    border-radius: 0 20px 20px 0;
+    box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
   }
   .immersive-main {
     overflow: auto;

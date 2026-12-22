@@ -1,86 +1,22 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Button, CopyButton } from '@openai/apps-sdk-ui/components/Button';
 import { CodeBlockBase } from '@openai/apps-sdk-ui/components/CodeBlock';
-import {
-  Code,
-  Document,
-  FileImage,
-  FileSpreadsheet,
-  Globe,
-} from '@openai/apps-sdk-ui/components/Icon';
 import { Markdown } from '@openai/apps-sdk-ui/components/Markdown';
-import type { Artifact } from '../../shared/contracts';
 import { t } from '../i18n';
 import {
   artifactFormat,
   embeddedFile,
-  embeddedFileByteLength,
   fileSizeLabel,
   parseDelimited,
   type ArtifactFormat,
 } from './format.mjs';
 import { staticDocument } from './staticDocument';
 import { OfficePreview } from './OfficePreview';
+import { ArtifactIcon, ArtifactThumbnail, type ArtifactInput } from './ArtifactThumbnail';
 import './artifacts.css';
 
-type ArtifactInput = Pick<Artifact, 'name'> &
-  Partial<Pick<Artifact, 'id' | 'version' | 'type' | 'content'>>;
+export { ArtifactIcon, ArtifactThumbnail };
 const PdfPreview = lazy(() => import('./PdfPreview'));
-
-export function ArtifactIcon({ format }: { format: ArtifactFormat }) {
-  const Icon =
-    format.kind === 'table' || format.label === 'XLSX' || format.label === 'XLS'
-      ? FileSpreadsheet
-      : ['image', 'svg'].includes(format.kind)
-        ? FileImage
-        : format.kind === 'html'
-          ? Globe
-          : format.kind === 'code'
-            ? Code
-            : Document;
-  return <Icon />;
-}
-
-export function ArtifactThumbnail({
-  artifact,
-  large = false,
-}: {
-  artifact: ArtifactInput;
-  large?: boolean;
-}) {
-  const format = artifactFormat(artifact);
-  const content = artifact.content || '';
-  const hasImage = useMemo(
-    () => format.kind === 'image' && embeddedFileByteLength(content, format.mime) !== undefined,
-    [content, format.kind, format.mime],
-  );
-  return (
-    <span
-      className={`artifact-thumbnail ${large ? 'is-large' : ''}`}
-      data-kind={format.kind}
-      aria-hidden="true"
-    >
-      {hasImage ? (
-        <img src={content.trim()} alt="" loading="lazy" />
-      ) : (
-        <>
-          <ArtifactIcon format={format} />
-          {large && (
-            <span className="artifact-thumbnail-lines">
-              {format.editable
-                ? content
-                    .replace(/<[^>]*>/g, '')
-                    .replace(/[#*>`]/g, '')
-                    .slice(0, 240)
-                : format.label}
-            </span>
-          )}
-        </>
-      )}
-      {large && <span className="artifact-thumbnail-format">{format.label}</span>}
-    </span>
-  );
-}
 
 export function ArtifactCode({
   content,

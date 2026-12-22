@@ -165,3 +165,29 @@ test('failed edge settings are retried with later edits and an old response cann
   pending.acknowledge(retry);
   assert.equal(pending.dirty, false);
 });
+
+test('surfaceStyle defaults to liquid-glass for legacy records and preserves classic edits', () => {
+  const { surfaceStyle, ...legacy } = defaultAppearance;
+  assert.equal(surfaceStyle, 'liquid-glass');
+  const loaded = reconcileAppearanceLoad(
+    defaultAppearance,
+    legacy,
+    defaultAppearance,
+    {},
+    'zh-CN',
+    false,
+  );
+  assert.equal(loaded.appearance.surfaceStyle, 'liquid-glass');
+  assert.deepEqual(loaded.patch, {});
+
+  const classicEdit = reconcileAppearanceLoad(
+    defaultAppearance,
+    legacy,
+    defaultAppearance,
+    { surfaceStyle: 'classic' },
+    'zh-CN',
+    false,
+  );
+  assert.equal(classicEdit.appearance.surfaceStyle, 'classic');
+  assert.deepEqual(classicEdit.patch, { surfaceStyle: 'classic' });
+});

@@ -52,6 +52,25 @@ const textMimes = new Set([
 ]);
 const digest = data => createHash('sha256').update(data).digest('hex');
 const invalid = message => new HttpError(400, message, 'invalid_attachment');
+const VERIFIED_ATTACHMENT_CACHE_MAX = 128;
+const verifiedAttachmentCache = new Map();
+
+function verifiedCacheGet(cacheKey) {
+  const entry = verifiedAttachmentCache.get(cacheKey);
+  if (!entry) return undefined;
+  verifiedAttachmentCache.delete(cacheKey);
+  verifiedAttachmentCache.set(cacheKey, entry);
+  return entry;
+}
+
+function verifiedCacheSet(cacheKey, entry) {
+  if (verifiedAttachmentCache.has(cacheKey)) verifiedAttachmentCache.delete(cacheKey);
+  else if (verifiedAttachmentCache.size >= VERIFIED_ATTACHMENT_CACHE_MAX) {
+    const oldest = verifiedAttachmentCache.keys().next().value;
+    if (oldest !== undefined) verifiedAttachmentCache.delete(oldest);
+  }
+  verifiedAttachmentCache.set(cacheKey, entry);
+}
 
 // Identify supported containers from their bytes. This does not decode media,
 // infer its contents, or promise that the browser supports the contained codec.
@@ -149,7 +168,12 @@ export function videoMime(data) {
 }
 
 export function attachmentResponse(attachment, { range, method = 'GET' } = {}) {
-  const video = videoMime(attachment.data),
+  const video =
+      attachment.video !== undefined
+        ? attachment.video
+        : attachment.data
+          ? videoMime(attachment.data)
+          : undefined,
     inline = attachment.kind === 'image' || !!video,
     filename = encodeURIComponent(attachment.name).replaceAll("'", '%27');
   const headers = {
@@ -163,7 +187,13 @@ export function attachmentResponse(attachment, { range, method = 'GET' } = {}) {
     'Accept-Ranges': 'bytes',
   };
   // RFC 9110 defines Range for GET; HEAD returns the full representation headers.
-  if (!range || method === 'HEAD') return { status: 200, headers, data: attachment.data };
+  if (!range || method === 'HEAD')
+    return {
+      status: 200,
+      headers,
+      ...(attachment.data ? { data: attachment.data } : {}),
+      ...(attachment.file ? { file: attachment.file } : {}),
+    };
   const match = /^bytes=(\d*)-(\d*)$/.exec(range),
     size = attachment.size;
   if (!match || (!match[1] && !match[2]))
@@ -194,7 +224,10 @@ export function attachmentResponse(attachment, { range, method = 'GET' } = {}) {
       'Content-Length': end - start + 1,
       'Content-Range': `bytes ${start}-${end}/${size}`,
     },
-    data: attachment.data.subarray(start, end + 1),
+    start,
+    end,
+    ...(attachment.data ? { data: attachment.data.subarray(start, end + 1) } : {}),
+    ...(attachment.file ? { file: attachment.file } : {}),
   };
 }
 
@@ -316,19 +349,53 @@ export function saveAttachment(store, body) {
     unlinkSync(file);
     throw error;
   }
+  try {
+    const st = lstatSync(file, { bigint: true });
+    verifiedCacheSet(`${store.directory}\0${record.id}`, {
+      ino: st.ino,
+      size: st.size,
+      mtimeNs: st.mtimeNs,
+      ctimeNs: st.ctimeNs,
+      sha256: record.sha256,
+      video,
+    });
+  } catch {
+    /* Best-effort verification cache warm-up. */
+  }
   return publicAttachment(record);
 }
-export function getAttachment(store, key) {
+export function verifyAttachment(store, key) {
   const record = store.get('attachments', key);
   if (!record) throw new HttpError(404, '当前空间没有这个附件。', 'attachment_not_found');
   const file = attachmentFile(store, key);
-  if (
-    !existsSync(file) ||
-    lstatSync(file).isSymbolicLink() ||
-    !lstatSync(file).isFile() ||
-    realpathSync(file) !== file
-  )
+  let st;
+  try {
+    st = lstatSync(file, { bigint: true });
+  } catch (error) {
+    if (error?.code === 'ENOENT')
+      throw new HttpError(409, '附件原件缺失或已被替换，请重新添加。', 'attachment_unavailable');
+    throw error;
+  }
+  if (st.isSymbolicLink() || !st.isFile() || realpathSync(file) !== file)
     throw new HttpError(409, '附件原件缺失或已被替换，请重新添加。', 'attachment_unavailable');
+  if (Number(st.size) !== record.size)
+    throw new HttpError(
+      409,
+      '附件原件已变化，请重新添加，避免发送错误版本。',
+      'attachment_changed',
+    );
+  const cacheKey = `${store.directory}\0${key}`;
+  const cached = verifiedCacheGet(cacheKey);
+  if (
+    cached &&
+    cached.ino === st.ino &&
+    cached.size === st.size &&
+    cached.mtimeNs === st.mtimeNs &&
+    cached.ctimeNs === st.ctimeNs &&
+    cached.sha256 === record.sha256
+  ) {
+    return { ...record, file, video: cached.video };
+  }
   const data = readFileSync(file);
   if (data.length !== record.size || digest(data) !== record.sha256)
     throw new HttpError(
@@ -336,9 +403,24 @@ export function getAttachment(store, key) {
       '附件原件已变化，请重新添加，避免发送错误版本。',
       'attachment_changed',
     );
+  const video = videoMime(data);
+  verifiedCacheSet(cacheKey, {
+    ino: st.ino,
+    size: st.size,
+    mtimeNs: st.mtimeNs,
+    ctimeNs: st.ctimeNs,
+    sha256: record.sha256,
+    video,
+  });
+  return { ...record, file, video, _data: data };
+}
+export function getAttachment(store, key) {
+  const verified = verifyAttachment(store, key);
+  const data = verified._data ?? readFileSync(verified.file);
+  const { file: _file, video: _video, _data, ...record } = verified;
   return { ...record, data };
 }
-export function storedAttachmentRefs(store, value = []) {
+function validateAttachmentRefs(store, value = []) {
   if (
     !Array.isArray(value) ||
     value.length > ATTACHMENT_COUNT ||
@@ -346,13 +428,14 @@ export function storedAttachmentRefs(store, value = []) {
   )
     throw invalid('每份材料最多附加 6 个已有原件。');
   const keys = [...new Set(value)];
-  for (const key of keys) getAttachment(store, key);
-  return keys;
+  return keys.map(key => verifyAttachment(store, key));
+}
+export function storedAttachmentRefs(store, value = []) {
+  return validateAttachmentRefs(store, value).map(attachment => attachment.id);
 }
 export function attachmentRefs(store, value = []) {
-  const keys = storedAttachmentRefs(store, value);
-  for (const key of keys) {
-    const attachment = getAttachment(store, key);
+  const attachments = validateAttachmentRefs(store, value);
+  for (const attachment of attachments) {
     if (attachment.kind === 'file')
       throw new HttpError(
         400,
@@ -366,7 +449,7 @@ export function attachmentRefs(store, value = []) {
         'model_attachment_too_large',
       );
   }
-  return keys;
+  return attachments.map(attachment => attachment.id);
 }
 export function messageInput(store, content, ids) {
   const attachmentIds = attachmentRefs(store, ids);

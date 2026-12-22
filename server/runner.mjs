@@ -527,9 +527,9 @@ export class TaskRunner {
       return;
     }
     const artifactVersions = new Map(
-      this.store
-        .list('artifacts')
-        .filter(a => a.taskId === taskId)
+      (task.artifactIds ?? [])
+        .map(aid => this.store.get('artifacts', aid))
+        .filter(a => a && a.taskId === taskId)
         .map(a => [a.name, a.version]),
     );
     record.artifactVersions = artifactVersions;

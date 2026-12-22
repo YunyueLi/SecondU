@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Attachment, Fact, Source } from '../../shared/contracts';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
-import { Document, Play } from '@openai/apps-sdk-ui/components/Icon';
+import { Document, PlayTriangle } from '@openai/apps-sdk-ui/components/Icon';
 import { Dialog, when } from '../components';
 import { MessageAttachments, attachmentUrl } from '../composer/attachments';
 import { previewableVideo } from '../composer/attachmentState';
@@ -34,7 +34,7 @@ export function SourcePreview({
           <>
             <video src={url} muted playsInline preload="metadata" />
             <span>
-              <Play />
+              <PlayTriangle />
             </span>
           </>
         ) : (

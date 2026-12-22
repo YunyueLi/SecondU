@@ -1,6 +1,6 @@
 import { ImConnections, ConversationReply } from '../communications/ImConnections';
 import { plainTextPreview } from '../agents/preview';
-import { t, getLocale } from '../i18n';
+import { t, getLocale, useLocale } from '../i18n';
 import { UserAvatar } from '../UserAvatar';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -35,20 +35,51 @@ type Props = {
   refs: (ids: string[], compact?: boolean) => ReactNode;
   onRefresh: () => Promise<void>;
 };
-const day = (value?: string) =>
-  value && Number.isFinite(Date.parse(value))
-    ? new Date(value).toLocaleDateString(getLocale(), { month: 'long', day: 'numeric' })
-    : '';
-const clock = (value: string) =>
-  Number.isFinite(Date.parse(value))
-    ? new Date(value).toLocaleTimeString(getLocale(), {
+type DateFormatters = {
+  day: Intl.DateTimeFormat;
+  clock: Intl.DateTimeFormat;
+  dayKey: Intl.DateTimeFormat;
+  fullDay: Intl.DateTimeFormat;
+};
+const formattersByLocale = new Map<string, DateFormatters>();
+function getDateFormatters(locale: string): DateFormatters {
+  let cached = formattersByLocale.get(locale);
+  if (!cached) {
+    cached = {
+      day: new Intl.DateTimeFormat(locale, { month: 'long', day: 'numeric' }),
+      clock: new Intl.DateTimeFormat(locale, {
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,
-      })
-    : value;
-const dayKey = (value: string) =>
-  Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleDateString(getLocale()) : value;
+      }),
+      dayKey: new Intl.DateTimeFormat(locale),
+      fullDay: new Intl.DateTimeFormat(locale, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'short',
+      }),
+    };
+    formattersByLocale.set(locale, cached);
+  }
+  return cached;
+}
+const day = (value?: string) => {
+  const ms = value ? Date.parse(value) : NaN;
+  return Number.isFinite(ms) ? getDateFormatters(getLocale()).day.format(ms) : '';
+};
+const clock = (value: string) => {
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? getDateFormatters(getLocale()).clock.format(ms) : value;
+};
+const dayKey = (value: string) => {
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? getDateFormatters(getLocale()).dayKey.format(ms) : value;
+};
+const fullDay = (value: string) => {
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? getDateFormatters(getLocale()).fullDay.format(ms) : value;
+};
 function Highlight({ text, query }: { text: string; query: string }) {
   const term = query.trim();
   if (!term) return <>{text}</>;
@@ -65,6 +96,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 export function ConversationInbox({ data, refs, onRefresh }: Props) {
+  const locale = useLocale();
   const [query, setQuery] = useState('');
   const [platform, setPlatform] = useState('all');
   const [selected, setSelected] = useState(
@@ -96,28 +128,58 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
     () => new Map(data.people.map(person => [person.id, person])),
     [data.people],
   );
-  const selfIds = new Set([
-    ...(data.profile.selfPersonId
-      ? [data.profile.selfPersonId]
-      : data.profile.demo
-        ? ['person-self']
-        : []),
-    ...data.people.filter(person => person.role === '导出记录中的本人').map(person => person.id),
-  ]);
-  const conversations = [...data.conversations]
-    .filter(conversation => {
-      const matchesPlatform =
-        platform === 'all' || (conversation.platform || 'generic') === platform;
-      const text = [
-        conversation.title,
-        ...conversation.personIds.map(id => people.get(id)?.name || ''),
-        ...conversation.messages.map(message => message.content),
-      ]
-        .join(' ')
-        .toLocaleLowerCase();
-      return matchesPlatform && text.includes(query.trim().toLocaleLowerCase());
-    })
-    .sort((a, b) => (b.messages.at(-1)?.time || '').localeCompare(a.messages.at(-1)?.time || ''));
+  const selfIds = useMemo(
+    () =>
+      new Set([
+        ...(data.profile.selfPersonId
+          ? [data.profile.selfPersonId]
+          : data.profile.demo
+            ? ['person-self']
+            : []),
+        ...data.people
+          .filter(person => person.role === '导出记录中的本人')
+          .map(person => person.id),
+      ]),
+    [data.profile.selfPersonId, data.profile.demo, data.people],
+  );
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const conversations = useMemo(
+    () =>
+      data.conversations
+        .filter(conversation => {
+          const matchesPlatform =
+            platform === 'all' || (conversation.platform || 'generic') === platform;
+          if (!matchesPlatform) return false;
+          if (!normalizedQuery) return true;
+          if (conversation.title.toLocaleLowerCase().includes(normalizedQuery)) return true;
+          if (
+            conversation.personIds.some(id =>
+              (people.get(id)?.name || '').toLocaleLowerCase().includes(normalizedQuery),
+            )
+          )
+            return true;
+          return conversation.messages.some(message =>
+            message.content.toLocaleLowerCase().includes(normalizedQuery),
+          );
+        })
+        .sort((a, b) =>
+          (b.messages.at(-1)?.time || '').localeCompare(a.messages.at(-1)?.time || ''),
+        ),
+    [data.conversations, people, platform, normalizedQuery],
+  );
+  const platformOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of data.conversations) {
+      const key = item.platform || 'generic';
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return [
+      { value: 'all', label: t('所有平台', 'All platforms') },
+      ...Object.entries(platformLabels())
+        .filter(([value]) => (counts.get(value) || 0) > 0)
+        .map(([value, label]) => ({ value, label })),
+    ];
+  }, [data.conversations, locale]);
   const conversation = conversations.find(item => item.id === selected) || conversations[0];
   const participants =
     conversation?.personIds
@@ -127,28 +189,39 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
     participants.find(person => person.id === contactId) ||
     participants.find(person => !selfIds.has(person.id)) ||
     participants[0];
-  const messages = conversation
-    ? [...conversation.messages].sort((a, b) => a.time.localeCompare(b.time))
-    : [];
-  const matchingMessages = query.trim()
-    ? messages.filter(message =>
-        message.content.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
-      )
-    : [];
+  const messages = useMemo(
+    () =>
+      conversation ? [...conversation.messages].sort((a, b) => a.time.localeCompare(b.time)) : [],
+    [conversation],
+  );
+  const matchingMessages = useMemo(
+    () =>
+      normalizedQuery
+        ? messages.filter(message => message.content.toLocaleLowerCase().includes(normalizedQuery))
+        : [],
+    [messages, normalizedQuery],
+  );
   const browsedMessages = matchingMessages.length ? matchingMessages : messages;
   const visibleMessages = browsedMessages.slice(-visibleCount);
-  const sourceIds = [
-    ...new Set(
-      messages.flatMap(message =>
-        message.sourceIds?.length ? message.sourceIds : [message.sourceId],
+  const sourceIds = useMemo(
+    () => [
+      ...new Set(
+        messages.flatMap(message =>
+          message.sourceIds?.length ? message.sourceIds : [message.sourceId],
+        ),
       ),
-    ),
-  ];
-  const related = contact
-    ? data.relationships.filter(
-        relation => relation.from === contact.id || relation.to === contact.id,
-      )
-    : [];
+    ],
+    [messages],
+  );
+  const related = useMemo(
+    () =>
+      contact
+        ? data.relationships.filter(
+            relation => relation.from === contact.id || relation.to === contact.id,
+          )
+        : [],
+    [contact, data.relationships],
+  );
   const platformName = platformLabels()[conversation?.platform || 'generic'];
 
   useEffect(() => {
@@ -246,14 +319,7 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
             label={t('筛选聊天平台', 'Filter chat platforms')}
             value={platform}
             onChange={setPlatform}
-            options={[
-              { value: 'all', label: t('所有平台', 'All platforms') },
-              ...Object.entries(platformLabels())
-                .filter(([value]) =>
-                  data.conversations.some(item => (item.platform || 'generic') === value),
-                )
-                .map(([value, label]) => ({ value, label })),
-            ]}
+            options={platformOptions}
           />
           <span
             aria-label={t(
@@ -409,7 +475,11 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
                 <SidebarRight />
               </Button>
             </header>
-            <div className="inbox-messages" ref={messageList}>
+            <div
+              key={`messages:${conversation.id}`}
+              className="inbox-messages pane-stage-enter"
+              ref={messageList}
+            >
               {matchingMessages.length > 0 && (
                 <p className="inbox-search-match-count">
                   {t('找到', 'Found ')}
@@ -451,16 +521,7 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
                   <div className="inbox-message-group" key={message.id}>
                     {newDay && (
                       <div className="inbox-day">
-                        <time dateTime={message.time}>
-                          {Number.isFinite(Date.parse(message.time))
-                            ? new Date(message.time).toLocaleDateString(getLocale(), {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                                weekday: 'short',
-                              })
-                            : message.time}
-                        </time>
+                        <time dateTime={message.time}>{fullDay(message.time)}</time>
                       </div>
                     )}
                     <article className={`inbox-message ${isSelf ? 'is-self' : ''}`}>
@@ -485,7 +546,7 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
               })}
               {!messages.length && (
                 <Empty
-                  title={t('这个会话还没有消息', 'No messages in this conversation')}
+                  title={t('暂无消息', 'No messages yet')}
                   action={
                     <Button color="secondary" variant="outline" onClick={() => openImport()}>
                       {t('导入记录', 'Import records')}
@@ -505,15 +566,15 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
         ) : (
           <div className="inbox-empty">
             <Empty
-              title={t('把重要的交流留在一起', 'No conversations yet')}
+              title={t('暂无聊天记录', 'No conversations yet')}
               description={t(
-                '导入微信、Slack、飞书等平台的记录文件，浏览原始消息和联系人画像。',
-                'Import exported records to browse original messages and contact context.',
+                '导入微信、Slack、飞书等平台的导出文件，查看消息与联系人信息。',
+                'Import exported chat files to browse messages and contact profiles.',
               )}
               action={
                 <Button color="primary" onClick={() => openImport()}>
                   <FileUpload />
-                  {t('导入外部记录', 'Import records')}
+                  {t('导入聊天记录', 'Import records')}
                 </Button>
               }
             />

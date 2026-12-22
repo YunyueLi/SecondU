@@ -21,9 +21,9 @@
   top: -54px;
   height: 61px;
   width: 32px;
-  background: #171819;
-  border-left: 3px solid #28292b;
-  border-right: 3px solid #28292b;
+  background: var(--color-surface-elevated-secondary);
+  border-left: 3px solid var(--hither-sep-strong);
+  border-right: 3px solid var(--hither-sep-strong);
   z-index: 2;
   transform: translateZ(2px);
 }
@@ -31,7 +31,7 @@
   content: '';
   position: absolute;
   inset: 0 3px;
-  border-inline: 1px dashed #555;
+  border-inline: 1px dashed var(--hither-ink-3);
   opacity: 0.55;
 }
 .ag-pass-lanyard::after {
@@ -41,7 +41,7 @@
   height: 10px;
   left: -9px;
   bottom: -3px;
-  border: 3px solid #262728;
+  border: 3px solid var(--hither-sep-strong);
   border-radius: 10px;
 }
 .ag-pass-card {
@@ -59,13 +59,11 @@
   display: flex;
   flex-direction: column;
   padding: 27px 15px 15px;
-  border: 1px solid #dbddd9;
-  border-radius: 15px;
-  color: #1f2121;
-  background: linear-gradient(165deg, #f0f1ed, white 52%);
-  box-shadow:
-    0 18px 28px -17px #17181965,
-    inset 0 1px #fff;
+  border: 0;
+  border-radius: 16px;
+  color: var(--hither-ink);
+  background: var(--hither-glass-pop);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-panel);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -79,15 +77,15 @@
   width: 36px;
   height: 6px;
   border-radius: 4px;
-  background: white;
-  box-shadow: inset 0 1px 1px #ddd;
+  background: var(--hither-canvas-solid);
+  box-shadow: inset 0 1px 1px var(--hither-sep-strong);
 }
 .ag-pass-strip {
   display: flex;
   align-items: center;
-  background: #101111;
-  color: #fafaf8;
-  border-radius: 7px;
+  background: var(--hither-accent-solid);
+  color: var(--hither-accent-ink);
+  border-radius: 8px;
   height: 29px;
   min-height: 29px;
   padding: 4px 9px;
@@ -108,23 +106,25 @@
 }
 .ag-pass-front > .ag-avatar {
   flex-shrink: 0;
-  border: 1px solid #e5e6e2;
-  background: white;
-  border-radius: 8px;
+  border: 0;
+  background: var(--hither-canvas-solid);
+  box-shadow: var(--hither-glass-rim-soft);
+  border-radius: 10px;
 }
 .ag-pass-front h2 {
   font-size: 16px;
-  font-weight: 550;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.5;
   margin: 15px 0 0;
+  color: var(--hither-ink);
   overflow-wrap: anywhere;
 }
 .ag-pass-front p {
   margin: 13px 0 0;
   font-size: 12px;
   line-height: 1.7;
-  color: #777c74;
+  color: var(--hither-ink-2);
   overflow: auto;
   overflow-wrap: anywhere;
 }
@@ -133,7 +133,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-top: 1px dashed #c7cac3;
+  border-top: 1px dashed var(--hither-sep-strong);
   padding-top: 14px;
   margin-top: 0;
 }
@@ -144,6 +144,7 @@
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.06em;
+  color: var(--hither-ink);
 }
 .ag-pass-brand svg {
   width: 23px;
@@ -151,11 +152,12 @@
 }
 .ag-pass-face > footer > button {
   border: 0;
-  border-radius: 6px;
-  background: #1b1c1c;
-  color: white;
-  font-size: 10px;
-  padding: 5px 8px;
+  border-radius: 9999px;
+  background: var(--hither-accent-solid);
+  color: var(--hither-accent-ink);
+  font-size: 11px;
+  padding: 5px 10px;
+  cursor: pointer;
 }
 .ag-pass-face-back > header {
   display: flex;
@@ -167,15 +169,17 @@
   width: 24px;
   height: 24px;
   font-size: 24px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   background: none;
   border: 0;
   padding: 0;
+  color: var(--hither-ink);
+  cursor: pointer;
 }
 .ag-pass-face-back h2 {
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 600;
   flex: 1;
   text-align: center;
   padding-right: 36px;
@@ -192,12 +196,13 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin: 0;
+  color: var(--hither-ink);
 }
 .ag-pass-reading > small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
-  color: #777;
+  color: var(--hither-ink-3);
   margin-top: 15px;
   overflow-wrap: anywhere;
 }
@@ -210,7 +215,9 @@
   padding: 12px 0;
   background: none;
   border: 0;
-  border-bottom: 1px solid #e8e8e4;
+  border-bottom: 1px solid var(--hither-sep);
+  color: var(--hither-ink);
+  cursor: pointer;
 }
 .ag-pass-task > span:first-child {
   display: block;
@@ -256,7 +263,7 @@ html[data-motion='reduced'] .ag-pass-tilt {
 .ag-editor-tabs {
   display: flex;
   gap: 20px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .ag-editor-tabs button {
   padding: 0 0 10px;
@@ -310,18 +317,19 @@ html[data-motion='reduced'] .ag-pass-tilt {
   object-fit: cover;
 }
 .ag-editor-dialog .ag-avatar-picker {
-  background: var(--color-surface-secondary);
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   padding: 13px;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 .ag-editor-count {
   margin-top: -14px;
   align-self: flex-end;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--color-text-tertiary);
 }
 .ag-editor-dialog .ag-form-actions {
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
   padding-top: 16px;
 }
 
@@ -344,18 +352,22 @@ html[data-motion='reduced'] .ag-pass-tilt {
 .ag-pass-front > .ag-avatar.ag-twin-avatar {
   background: #ebe5f3;
   color: #70548f;
-  border-color: #d4c7e4;
+}
+[data-theme='dark'] .ag-pass-front > .ag-avatar.ag-twin-avatar {
+  background: rgba(144, 124, 175, 0.22);
+  color: #d8c9ee;
 }
 .ag-twin-avatar > .hither-mark {
   width: 72%;
   height: 72%;
 }
 .is-self-pass .ag-pass-face {
-  background: linear-gradient(148deg, #f4f0fa, #fff 68%);
-  border-color: #cec1df;
-  box-shadow:
-    0 18px 28px -17px #5f487c65,
-    inset 0 1px #fff;
+  background: linear-gradient(148deg, #f4f0fa, #fcfcfe 68%);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-panel);
+}
+[data-theme='dark'] .is-self-pass .ag-pass-face {
+  background: linear-gradient(155deg, rgba(144, 124, 175, 0.2), rgba(22, 22, 30, 0.94) 68%);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-panel);
 }
 .is-self-pass .ag-pass-strip {
   background: #76608f;
@@ -363,10 +375,10 @@ html[data-motion='reduced'] .ag-pass-tilt {
   justify-content: space-between;
 }
 .is-self-pass .ag-pass-strip > strong {
-  font-size: 9px;
-  font-weight: 450;
+  font-size: 10px;
+  font-weight: 500;
   padding: 2px 5px;
-  border: 1px solid #b6a6ca;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 4px;
 }
 .is-self-pass .ag-pass-front {
@@ -388,8 +400,8 @@ html[data-motion='reduced'] .ag-pass-tilt {
   letter-spacing: -0.7px;
 }
 .ag-pass-owner {
-  font-size: 10px;
-  color: #877790;
+  font-size: 11px;
+  color: var(--hither-ink-2);
   margin-top: 9px;
 }
 .is-self-pass .ag-pass-lanyard {
@@ -403,11 +415,7 @@ html[data-motion='reduced'] .ag-pass-tilt {
   border-color: #7c668d;
 }
 .ag-pass-front p {
-  color: #545a51;
-}
-.ag-pass-owner {
-  color: #685575;
-  font-size: 11px;
+  color: var(--hither-ink-2);
 }
 
 /* Front rows follow card width, keeping the portrait below the strip at every size. */

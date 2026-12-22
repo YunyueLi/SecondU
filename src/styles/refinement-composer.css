@@ -34,8 +34,6 @@
   min-height: 56px;
   padding: 8px;
   border-radius: 30px;
-  backdrop-filter: none;
-  box-shadow: 0 2px 9px rgb(0 0 0 / 0.04);
 }
 .composer-leading {
   grid-column: 1;
@@ -487,17 +485,24 @@ body,
   gap: 6px;
   min-height: 56px;
   padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--color-border) 38%, transparent);
+  border: 0;
   border-radius: 30px;
-  background: var(--color-surface);
-  box-shadow: 0 3px 13px rgb(0 0 0 / 0.045);
+  background: var(--hither-glass-pill, var(--color-surface));
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(28px) saturate(195%);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-player);
   position: relative;
   z-index: 1;
+  transition:
+    box-shadow 220ms var(--ease-continuity),
+    transform 240ms var(--hither-spring);
 }
 .is-home .composer-main-layer:focus-within {
-  border-color: color-mix(in srgb, var(--color-border) 38%, transparent);
   outline: none;
-  box-shadow: 0 3px 13px rgb(0 0 0 / 0.045);
+  box-shadow:
+    var(--hither-glass-rim),
+    0 0 0 3px var(--hither-accent-tint),
+    var(--hither-shadow-player);
 }
 .is-home .composer.is-expanded .composer-main-layer {
   padding: 10px 12px;

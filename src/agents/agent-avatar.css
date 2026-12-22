@@ -1,0 +1,71 @@
+/* Core agent avatar styles loaded wherever AgentAvatar or AgentGroupAvatar renders. */
+.ag-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--hither-fill);
+  vertical-align: middle;
+}
+.ag-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ag-avatar.is-pixel img {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.ag-twin-avatar {
+  display: grid;
+  place-items: center;
+  background: #ebe5f3;
+  color: #70548f;
+}
+[data-theme='dark'] .ag-twin-avatar {
+  background: rgba(144, 124, 175, 0.22);
+  color: #d8c9ee;
+}
+.ag-twin-avatar > .hither-mark {
+  width: 72%;
+  height: 72%;
+}
+.ag-group-avatar {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 7px;
+}
+.ag-group-face {
+  position: absolute;
+  border: 1.5px solid var(--hither-canvas-solid, var(--color-surface));
+  border-radius: 6px;
+}
+.ag-group-face-0 {
+  left: 0;
+  top: 0;
+}
+.ag-group-face-1 {
+  right: 0;
+  bottom: 0;
+}
+.ag-group-face-2 {
+  left: 0;
+  bottom: 0;
+  transform: scale(0.73);
+  transform-origin: left bottom;
+}
+.ag-empty-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
+  border-radius: 10px;
+}

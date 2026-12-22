@@ -73,8 +73,10 @@ export function guardExecutionRoute(
       (resource === 'model-connections' && action === 'test') ||
       (resource === 'settings' && key === 'provider' && action === 'test');
     const localFiles =
-      resource === 'projects' &&
-      (key === 'choose-directory' || (action === 'files' && !authoredExampleProject(store, key)));
+      (resource === 'voice-timeline' && key === 'config' && mutate) ||
+      (resource === 'projects' &&
+        (key === 'choose-directory' ||
+          (action === 'files' && !authoredExampleProject(store, key))));
     const realMode =
       mutate && ['tasks', 'agent-rooms', 'automations'].includes(resource) && body.mode === 'live';
     const schedule = resource === 'automations' && mutate && body.enabled === true;

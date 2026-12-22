@@ -12,7 +12,7 @@ import { Checkbox } from '@openai/apps-sdk-ui/components/Checkbox';
 import { SegmentedControl } from '@openai/apps-sdk-ui/components/SegmentedControl';
 import {
   Plus,
-  Play,
+  PlayTriangle,
   Edit,
   Clock,
   Search,
@@ -559,10 +559,10 @@ export function AutomationWorkspace({
                   <strong>{scheduleOf(item)}</strong>
                   <small>
                     {item.trigger === 'daily'
-                      ? t('按这台电脑的时区', 'This computer’s time zone')
+                      ? t('本地时区', 'Local time zone')
                       : item.trigger === 'source_import'
-                        ? t('资料保存后触发', 'After data is saved')
-                        : t('从启用时开始计算', 'From the time it is enabled')}
+                        ? t('资料保存后触发', 'Triggered on source import')
+                        : t('自启用起计时', 'Measured from activation')}
                   </small>
                 </div>
                 <div className="automation-next">
@@ -605,7 +605,7 @@ export function AutomationWorkspace({
                       loading={busy === `${item.id}:run`}
                       onClick={() => void act(item, 'run')}
                     >
-                      <Play />
+                      <PlayTriangle />
                     </Button>
                     <Button
                       color="secondary"
@@ -643,10 +643,10 @@ export function AutomationWorkspace({
       ) : data.automations.length ? (
         <div className="automations-empty">
           <Empty
-            title={t('没有符合条件的安排', 'No matching routines')}
+            title={t('无匹配任务', 'No matching automations')}
             description={t(
-              '试试其他关键词，或查看全部自动化。',
-              'Try another search or show all automations.',
+              '请调整关键词或切换筛选条件。',
+              'Adjust your search or filter settings.',
             )}
             action={
               <Button
@@ -665,14 +665,14 @@ export function AutomationWorkspace({
       ) : (
         <div className="automations-empty">
           <Empty
-            title={t('从一件常做的事开始', 'Start with one recurring task')}
+            title={t('暂无自动化任务', 'No automations yet')}
             description={t(
-              '每天整理项目进展，或在导入资料后提醒你检查新的认识。',
-              'Prepare a daily project update or review new insights after importing data.',
+              '配置定时任务或触发条件，例如每日整理项目进展或在导入资料后自动汇总。',
+              'Configure scheduled or event-driven tasks, such as daily project updates or summaries after imports.',
             )}
             action={
               <Button color="secondary" variant="outline" onClick={() => setEditing(null)}>
-                {t('创建第一项自动化', 'Create your first automation')}
+                {t('新建自动化', 'New automation')}
               </Button>
             }
           />

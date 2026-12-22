@@ -182,10 +182,10 @@ export function DailyActivities({
       ))}
       {!filtered.length && (
         <Empty
-          title={t('这段日常还没有记录', 'No daily activity yet')}
+          title={t('暂无日常活动记录', 'No daily activity yet')}
           description={t(
-            '在 SecondU 中开始对话或任务，或导入你已有的活动 JSON。普通对话不会成为人生经历。',
-            'Start a chat or task in SecondU, or import your activity JSON. Conversations do not become life milestones.',
+            '发起对话或任务后会自动生成活动记录，也可导入活动 JSON 文件。',
+            'Activity records appear after chats or tasks, or when you import an activity JSON file.',
           )}
         />
       )}
@@ -306,8 +306,8 @@ export function ActivityImportDialog({
       <div className="daily-import">
         <p>
           {t(
-            '先预览，再保存到本机。原始 JSON 会保留为来源，不会自动生成认知或人生经历，也不会触发模型或自动化。',
-            'Preview before saving locally. The original JSON is retained as a source. It does not create personal facts or milestones, or trigger models or automations.',
+            '预览确认后保存至本地，保留原始 JSON 作为来源。',
+            'Preview before saving locally. The original JSON is retained as a source.',
           )}
         </p>
         {!preview ? (

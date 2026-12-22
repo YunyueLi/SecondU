@@ -156,5 +156,3 @@ export function ConnectorGlyph() {
     </svg>
   );
 }
-
-export { ConnectorsSettings } from './ConnectorCatalogue';

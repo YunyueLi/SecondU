@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Alert } from '@openai/apps-sdk-ui/components/Alert';
 import { Button, ButtonLink } from '@openai/apps-sdk-ui/components/Button';
@@ -7,21 +7,29 @@ import { ArrowRight, ArrowRotateCw, CloseBold } from '@openai/apps-sdk-ui/compon
 import { PageHeading } from '../components';
 import { t, useLocale } from '../i18n';
 import { getAppNavigation } from '../navigation';
-import { FinanceOnboarding } from './FinanceOnboarding';
-import { FinancePlanning, type PlanningTab } from './FinancePlanning';
+import type { PlanningTab } from './FinancePlanning';
 import {
   FinanceAccountListSection,
   FinanceMobileNavigation,
   FinanceOverviewSection,
   buildFinanceHeaderActions,
 } from './FinanceWorkspaceChrome';
-import { FinanceWorkspaceModals } from './FinanceWorkspaceModals';
-import { Holdings } from './Holdings';
-import { Market } from './Market';
-import { Transactions } from './Transactions';
 import { positionsFor } from './model';
 import { useFinanceWorkspace } from './useFinanceWorkspace';
 import './finance.css';
+
+const FinanceOnboarding = lazy(() =>
+  import('./FinanceOnboarding').then(m => ({ default: m.FinanceOnboarding })),
+);
+const FinancePlanning = lazy(() =>
+  import('./FinancePlanning').then(m => ({ default: m.FinancePlanning })),
+);
+const FinanceWorkspaceModals = lazy(() =>
+  import('./FinanceWorkspaceModals').then(m => ({ default: m.FinanceWorkspaceModals })),
+);
+const Holdings = lazy(() => import('./Holdings').then(m => ({ default: m.Holdings })));
+const Market = lazy(() => import('./Market').then(m => ({ default: m.Market })));
+const Transactions = lazy(() => import('./Transactions').then(m => ({ default: m.Transactions })));
 
 export type FinanceQuestion = {
   prompt: string;
@@ -204,14 +212,16 @@ export function FinanceWorkspace({
           </div>
         )
       ) : showOnboarding ? (
-        <FinanceOnboarding
-          state={data}
-          hidden={hidden}
-          onSaved={nextState => {
-            applyState(nextState);
-            if (nextState.metadata?.onboarding?.completed) go('overview');
-          }}
-        />
+        <Suspense fallback={null}>
+          <FinanceOnboarding
+            state={data}
+            hidden={hidden}
+            onSaved={nextState => {
+              applyState(nextState);
+              if (nextState.metadata?.onboarding?.completed) go('overview');
+            }}
+          />
+        </Suspense>
       ) : (
         <>
           {data.officialObservationIssue && (
@@ -271,58 +281,66 @@ export function FinanceWorkspace({
             />
           )}
           {page === 'transactions' && (
-            <Transactions
-              state={data}
-              hidden={hidden}
-              onSaved={applyState}
-              onAsk={onAsk}
-              initialCategory={destination.category}
-              initialMonth={destination.month}
-              initialTab={
-                ['transactions', 'bills', 'subscriptions'].includes(destination.tab || '')
-                  ? (destination.tab as 'transactions' | 'bills' | 'subscriptions')
-                  : 'transactions'
-              }
-            />
+            <Suspense fallback={null}>
+              <Transactions
+                state={data}
+                hidden={hidden}
+                onSaved={applyState}
+                onAsk={onAsk}
+                initialCategory={destination.category}
+                initialMonth={destination.month}
+                initialTab={
+                  ['transactions', 'bills', 'subscriptions'].includes(destination.tab || '')
+                    ? (destination.tab as 'transactions' | 'bills' | 'subscriptions')
+                    : 'transactions'
+                }
+              />
+            </Suspense>
           )}
           {page === 'planning' && (
-            <FinancePlanning
-              state={data}
-              hidden={hidden}
-              onSaved={applyState}
-              onAsk={onAsk}
-              initialTab={
-                ['weekly', 'goals', 'budgets', 'scenario', 'creditRecords', 'memories'].includes(
-                  destination.tab || '',
-                )
-                  ? (destination.tab as PlanningTab)
-                  : 'goals'
-              }
-            />
+            <Suspense fallback={null}>
+              <FinancePlanning
+                state={data}
+                hidden={hidden}
+                onSaved={applyState}
+                onAsk={onAsk}
+                initialTab={
+                  ['weekly', 'goals', 'budgets', 'scenario', 'creditRecords', 'memories'].includes(
+                    destination.tab || '',
+                  )
+                    ? (destination.tab as PlanningTab)
+                    : 'goals'
+                }
+              />
+            </Suspense>
           )}
           {page === 'holdings' && (
-            <Holdings
-              state={data}
-              hidden={hidden}
-              initialAccount={holdingAccount}
-              onAccountChange={setHoldingAccount}
-              onEdit={id => setModal({ type: 'position', id })}
-            />
+            <Suspense fallback={null}>
+              <Holdings
+                state={data}
+                hidden={hidden}
+                initialAccount={holdingAccount}
+                onAccountChange={setHoldingAccount}
+                onEdit={id => setModal({ type: 'position', id })}
+              />
+            </Suspense>
           )}
           {page === 'market' && (
-            <Market
-              state={data}
-              onSaved={applyState}
-              market={data.market}
-              positions={positionsFor(data)}
-              accounts={data.accounts}
-              onHolding={openHoldings}
-              hidden={hidden}
-              onRefresh={refreshMarket}
-              officialObservations={data.officialObservations}
-              headerActions={marketHeaderActions}
-              headerNavigation={navigation}
-            />
+            <Suspense fallback={null}>
+              <Market
+                state={data}
+                onSaved={applyState}
+                market={data.market}
+                positions={positionsFor(data)}
+                accounts={data.accounts}
+                onHolding={openHoldings}
+                hidden={hidden}
+                onRefresh={refreshMarket}
+                officialObservations={data.officialObservations}
+                headerActions={marketHeaderActions}
+                headerNavigation={navigation}
+              />
+            </Suspense>
           )}
         </>
       )}
@@ -330,27 +348,29 @@ export function FinanceWorkspace({
         <FinanceMobileNavigation page={page} onNavigate={go} />
       )}
       {modal && data && (
-        <FinanceWorkspaceModals
-          modal={modal}
-          data={data}
-          page={page}
-          hidden={hidden}
-          baseCurrency={baseCurrency}
-          activeAccount={activeAccount}
-          reconcilePosition={reconcilePosition}
-          savingArchive={savingArchive}
-          savingPreference={savingPreference}
-          preferenceError={preferenceError}
-          onClose={() => setModal(null)}
-          onSetModal={setModal}
-          onSaved={saved}
-          onApplyState={applyState}
-          onSetNotice={setNotice}
-          onArchiveAccount={archiveAccount}
-          onChooseDisplayCurrency={chooseDisplayCurrency}
-          onOpenHoldings={openHoldings}
-          onAsk={onAsk}
-        />
+        <Suspense fallback={null}>
+          <FinanceWorkspaceModals
+            modal={modal}
+            data={data}
+            page={page}
+            hidden={hidden}
+            baseCurrency={baseCurrency}
+            activeAccount={activeAccount}
+            reconcilePosition={reconcilePosition}
+            savingArchive={savingArchive}
+            savingPreference={savingPreference}
+            preferenceError={preferenceError}
+            onClose={() => setModal(null)}
+            onSetModal={setModal}
+            onSaved={saved}
+            onApplyState={applyState}
+            onSetNotice={setNotice}
+            onArchiveAccount={archiveAccount}
+            onChooseDisplayCurrency={chooseDisplayCurrency}
+            onOpenHoldings={openHoldings}
+            onAsk={onAsk}
+          />
+        </Suspense>
       )}
     </div>
   );

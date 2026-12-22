@@ -14,15 +14,19 @@ type IndicatorState = {
   animated: boolean;
 };
 
+const ACTIVE_TAB_SELECTOR =
+  ':scope > [role="tab"][aria-selected="true"], :scope > [aria-pressed="true"], :scope > [data-selected]';
+
 /**
- * Tracks the active `[role="tab"][aria-selected="true"]` element inside a tablist
- * container and returns GPU-composited style variables (`--indicator-x`, `--indicator-w`)
- * for a fluid sliding indicator. Snaps on first paint and animates only on subsequent
- * selection changes.
+ * Tracks the active tab or segmented pill button inside a container and returns
+ * GPU-composited style variables (`--indicator-x`, `--indicator-w`) for a fluid
+ * sliding indicator. Snaps on first paint and container resize, and animates only
+ * on intentional selection changes.
  */
-export function useSlidingIndicator(activeKey: string) {
-  const containerRef = useRef<HTMLDivElement>(null);
+export function useSlidingIndicator<T extends HTMLElement = HTMLDivElement>(activeKey: string) {
+  const containerRef = useRef<T>(null);
   const measuredOnceRef = useRef(false);
+  const lastContainerWidthRef = useRef<number | null>(null);
   const [state, setState] = useState<IndicatorState>({
     x: 0,
     width: 0,
@@ -33,7 +37,11 @@ export function useSlidingIndicator(activeKey: string) {
   const measure = useCallback((allowAnimate: boolean) => {
     const container = containerRef.current;
     if (!container) return;
-    const activeTab = container.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    const activeTab =
+      container.querySelector<HTMLElement>(ACTIVE_TAB_SELECTOR) ??
+      container.querySelector<HTMLElement>(
+        '[role="tab"][aria-selected="true"], [aria-pressed="true"], [data-selected]',
+      );
     if (!activeTab) {
       setState(prev => (prev.ready ? { ...prev, ready: false } : prev));
       return;
@@ -41,13 +49,18 @@ export function useSlidingIndicator(activeKey: string) {
     const x = activeTab.offsetLeft;
     const width = activeTab.offsetWidth;
     if (width <= 0) return;
+    lastContainerWidthRef.current = container.offsetWidth;
     const animated = allowAnimate && measuredOnceRef.current;
     measuredOnceRef.current = true;
-    setState(prev =>
-      prev.x === x && prev.width === width && prev.ready && prev.animated === animated
-        ? prev
-        : { x, width, ready: true, animated },
-    );
+    setState(prev => {
+      if (!allowAnimate && prev.ready && prev.x === x && prev.width === width) {
+        return prev;
+      }
+      if (prev.x === x && prev.width === width && prev.ready && prev.animated === animated) {
+        return prev;
+      }
+      return { x, width, ready: true, animated };
+    });
   }, []);
 
   useLayoutEffect(() => {
@@ -57,23 +70,29 @@ export function useSlidingIndicator(activeKey: string) {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const sync = () => measure(false);
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null;
+    const syncOnResize = () => {
+      const currentWidth = container.offsetWidth;
+      if (
+        lastContainerWidthRef.current !== null &&
+        currentWidth === lastContainerWidthRef.current
+      ) {
+        return;
+      }
+      measure(false);
+    };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(syncOnResize) : null;
     observer?.observe(container);
-    for (const tab of container.querySelectorAll<HTMLElement>('[role="tab"]')) {
-      observer?.observe(tab);
-    }
     let cancelled = false;
     document.fonts?.ready
       ?.then(() => {
-        if (!cancelled) sync();
+        if (!cancelled) measure(false);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
       observer?.disconnect();
     };
-  }, [activeKey, measure]);
+  }, [measure]);
 
   const indicatorStyle = {
     '--indicator-x': `${state.x}px`,

@@ -116,10 +116,6 @@ export function MobileApp() {
       const first = readRoute();
       return ['assistant', 'task'].includes(first.view) ? first : { view: 'assistant' };
     });
-  const [workspaceRoutes, setWorkspaceRoutes] = useState<Record<string, Route>>(() => {
-    const initial = readRoute();
-    return ['assistant', 'task'].includes(initial.view) ? {} : { [initial.view]: initial };
-  });
   const [accountOpen, setAccountOpen] = useState(false),
     [guideOpen, setGuideOpen] = useState(false),
     [switchingSpace, setSwitchingSpace] = useState(false),
@@ -145,6 +141,8 @@ export function MobileApp() {
   );
   const fixedWorkspaces = appNavigation.workspaces.filter(item => !isOptionalWorkspace(item.id));
   const cognitionNav = appNavigation.cognition;
+  const isCognitionView = (view: string) =>
+    cognitionNav.some(item => item.id === view) || view === 'sources';
   const isChat = ['assistant', 'task'].includes(route.view);
   useEffect(() => {
     const update = () => {
@@ -154,13 +152,17 @@ export function MobileApp() {
         previous.view + '/' + (previous.id || ''),
         mainRef.current?.scrollTop || 0,
       );
-      if (!goingBack.current) backStack.current.push(previous);
+      if (!goingBack.current) {
+        backStack.current.push(previous);
+        if (backStack.current.length > 50) {
+          backStack.current.splice(0, backStack.current.length - 50);
+        }
+      }
       goingBack.current = false;
       previousRoute.current = next;
       setRoute(next);
       setDrawer(false);
       if (['assistant', 'task'].includes(next.view)) setChatRoute(next);
-      else setWorkspaceRoutes(previous => ({ ...previous, [next.view]: next }));
       requestAnimationFrame(() =>
         mainRef.current?.scrollTo({
           top: scrollPositions.current.get(next.view + '/' + (next.id || '')) || 0,
@@ -261,11 +263,13 @@ export function MobileApp() {
       ? t('设置', 'Settings')
       : route.view === 'finance'
         ? appNavigation.finance.label
-        : cognitionNav.some(item => item.id === route.view)
-          ? appNavigation.digitalTwin.label
-          : route.view === 'history'
-            ? t('对话', 'Chats')
-            : 'SecondU';
+        : route.view === 'sources'
+          ? t('资料来源', 'Sources')
+          : cognitionNav.some(item => item.id === route.view)
+            ? appNavigation.digitalTwin.label
+            : route.view === 'history'
+              ? t('对话', 'Chats')
+              : 'SecondU';
   if (!data)
     return (
       <div className="mobile-start">
@@ -399,7 +403,12 @@ export function MobileApp() {
           </WorkspaceVisibility.Provider>
           <>
             <header
-              hidden={isChat || route.view === 'agents' || route.view === 'finance'}
+              hidden={
+                isChat ||
+                route.view === 'agents' ||
+                route.view === 'finance' ||
+                route.view === 'voice-timeline'
+              }
               className="mobile-header"
             >
               <Button
@@ -427,49 +436,44 @@ export function MobileApp() {
                 </ButtonLink>
               )}
             </header>
-            {Object.values(workspaceRoutes).map(workspaceRoute => (
-              <WorkspaceVisibility.Provider
-                key={workspaceRoute.view}
-                value={!isChat && workspaceRoute.view === route.view}
-              >
+            {!isChat && (
+              <WorkspaceVisibility.Provider key={route.view} value={true}>
                 <main
-                  hidden={isChat || workspaceRoute.view !== route.view}
-                  ref={node => {
-                    if (workspaceRoute.view === route.view) mainRef.current = node;
-                  }}
-                  className={'mobile-main mobile-view-' + workspaceRoute.view}
+                  ref={mainRef}
+                  className={'mobile-main mobile-view-' + route.view}
                   data-mobile-layout={
-                    workspaceRoute.view === 'agents' &&
-                    workspaceRoute.id &&
-                    !['market', 'network', 'dating', 'discover'].includes(workspaceRoute.id)
+                    route.view === 'agents' &&
+                    route.id &&
+                    !['market', 'network', 'dating', 'discover'].includes(route.id)
                       ? 'conversation'
                       : undefined
                   }
                 >
                   <Suspense fallback={null}>
-                    {cognitionNav.some(item => item.id === workspaceRoute.view) && (
+                    {isCognitionView(route.view) && (
                       <CognitionWorkspace
                         presentation="mobile"
-                        view={workspaceRoute.view}
+                        view={route.view}
                         data={data}
                         onRefresh={refresh}
                         onCreateTask={prepareTask}
+                        onMobileBack={back}
                       />
                     )}
-                    {workspaceRoute.view === 'projects' && (
+                    {route.view === 'projects' && (
                       <ProjectWorkspace
                         data={data}
-                        id={workspaceRoute.id}
+                        id={route.id}
                         onRefresh={refresh}
                         onChat={id => prepareTask('', undefined, [], id)}
                       />
                     )}
-                    {workspaceRoute.view === 'artifacts' && (
-                      <ArtifactWorkspace data={data} id={workspaceRoute.id} onRefresh={refresh} />
+                    {route.view === 'artifacts' && (
+                      <ArtifactWorkspace data={data} id={route.id} onRefresh={refresh} />
                     )}
-                    {workspaceRoute.view === 'finance' && (
+                    {route.view === 'finance' && (
                       <FinanceWorkspace
-                        section={workspaceRoute.id}
+                        section={route.id}
                         onNavigate={(section: string) => go('finance', section)}
                         presentation="mobile"
                         onAsk={prepareFinanceQuestion}
@@ -486,51 +490,47 @@ export function MobileApp() {
                         }
                       />
                     )}
-                    {workspaceRoute.view === 'automations' && (
+                    {route.view === 'automations' && (
                       <AutomationWorkspace
-                        initialTemplate={workspaceRoute.id}
+                        initialTemplate={route.id}
                         data={data}
                         onRefresh={refresh}
                         onTask={id => go('task', id)}
                       />
                     )}
-                    {workspaceRoute.view === 'agents' && (
+                    {route.view === 'agents' && (
                       <AgentWorkspace
                         presentation="mobile"
                         navigation={navigation}
                         data={data}
                         onRefresh={refresh}
                         onTask={id => go('task', id)}
-                        initialRoomId={workspaceRoute.id}
+                        initialRoomId={route.id}
                       />
                     )}
-                    {workspaceRoute.view === 'settings' && (
+                    {route.view === 'settings' && (
                       <SettingsWorkspace
                         presentation="mobile"
                         data={data}
                         onRefresh={refresh}
                         theme={appearance.theme}
                         onTheme={theme => updateAppearance({ theme })}
-                        initialCategory={workspaceRoute.id}
+                        initialCategory={route.id}
                         appearance={appearance}
                         appearanceStatus={appearanceStatus}
                         onAppearance={updateAppearance}
                       />
                     )}
-                    {workspaceRoute.view === 'history' && (
-                      <MobileHistory data={data} onRefresh={refresh} />
-                    )}
-                    {workspaceRoute.view === 'development' && (
+                    {route.view === 'history' && <MobileHistory data={data} onRefresh={refresh} />}
+                    {route.view === 'development' && (
                       <DevelopmentWorkspace onExplore={() => setGuideOpen(true)} />
                     )}
-                    {workspaceRoute.view === 'components' && (
-                      <ComponentCatalogue appearance={appearance} />
-                    )}
-                    {workspaceRoute.view === 'devices' && <DeviceSimulator />}
-                    {workspaceRoute.view === 'graph-lab' && <MobileGraphLab />}
+                    {route.view === 'components' && <ComponentCatalogue appearance={appearance} />}
+                    {route.view === 'devices' && <DeviceSimulator />}
+                    {route.view === 'graph-lab' && <MobileGraphLab />}
                   </Suspense>
 
-                  {!cognitionNav.some(item => item.id === workspaceRoute.view) &&
+                  {!isCognitionView(route.view) &&
                     ![
                       'projects',
                       'artifacts',
@@ -543,7 +543,7 @@ export function MobileApp() {
                       'components',
                       'devices',
                       'graph-lab',
-                    ].includes(workspaceRoute.view) && (
+                    ].includes(route.view) && (
                       <div className="mobile-empty">
                         <h2>{t('这条记录暂时不可用', 'This record is unavailable')}</h2>
                         <ButtonLink as="a" href="#assistant" color="secondary">
@@ -553,7 +553,7 @@ export function MobileApp() {
                     )}
                 </main>
               </WorkspaceVisibility.Provider>
-            ))}
+            )}
           </>
         </div>
         {drawer && (
@@ -612,7 +612,7 @@ export function MobileApp() {
                   <NavigationGroup
                     label={appNavigation.digitalTwin.label}
                     Icon={appNavigation.digitalTwin.Icon}
-                    active={cognitionNav.some(item => item.id === route.view)}
+                    active={isCognitionView(route.view)}
                     expanded={twinExpanded}
                     onToggle={() => setTwinExpanded(value => !value)}
                     mobile

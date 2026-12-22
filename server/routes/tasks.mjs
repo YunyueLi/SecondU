@@ -254,8 +254,8 @@ export async function handleTasksRoutes(
         if (runtimeChanged) {
           delete task.threadId;
           delete task.contextUsage;
-          for (const record of store.list('runtime'))
-            if (record.id.startsWith(`${task.id}:`)) store.delete('runtime', record.id);
+          for (const record of store.listByPrefix('runtime', `${task.id}:`))
+            store.delete('runtime', record.id);
         }
         store.put('tasks', task);
       });
@@ -397,7 +397,7 @@ export async function handleTasksRoutes(
         false,
       );
       const content = body.content ?? '';
-      if (store.list('artifacts').some(a => a.taskId === task.id && a.name === name))
+      if ((task.artifactIds ?? []).some(aid => store.get('artifacts', aid)?.name === name))
         throw new HttpError(409, '同名产物已存在');
       respond(res, 201, runner.saveArtifact(task.id, name, content, '用户'));
       return true;

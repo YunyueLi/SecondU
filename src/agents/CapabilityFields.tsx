@@ -129,10 +129,10 @@ export function CapabilityFields({
             {!shown.length && (
               <p className="ag-muted">
                 {skills.length
-                  ? t('没有找到相关技能，试试其他关键词。', 'No skills found. Try another search.')
+                  ? t('无匹配技能，请调整关键词。', 'No matching skills. Adjust your search.')
                   : t(
-                      '还没有添加技能。可从下方“管理技能”导入。',
-                      'No skills added yet. Import them in Manage skills below.',
+                      '暂无技能，可在下方“管理技能”中导入。',
+                      'No skills yet. Import them in Manage skills below.',
                     )}
               </p>
             )}

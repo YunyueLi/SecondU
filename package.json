@@ -1,6 +1,6 @@
 {
   "name": "hither-desktop",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "LicenseRef-MIT-No-Anthropic",
   "private": true,
   "type": "module",

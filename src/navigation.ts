@@ -20,6 +20,7 @@ import {
   Suitcase,
   Group,
   BookOpen,
+  Voice5BarsSoundwave,
 } from '@openai/apps-sdk-ui/components/Icon';
 import { t } from './i18n';
 import { AGENTS_SECTIONS } from './agents-navigation-model.mjs';
@@ -75,6 +76,7 @@ export function getAppNavigation() {
       { id: 'life', label: t('待办与近况', 'Tasks & life'), Icon: Calendar },
       { id: 'conversations', label: t('聊天记录', 'Chat history'), Icon: Chat },
       { id: 'timeline', label: t('时间轴', 'Timeline'), Icon: Clock },
+      { id: 'voice-timeline', label: t('语音时间线', 'Voice timeline'), Icon: Voice5BarsSoundwave },
       { id: 'relationships', label: t('关系图谱', 'Relationship map'), Icon: Nodes },
     ],
     recentChats: t('最近对话', 'Recent chats'),

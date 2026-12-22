@@ -121,8 +121,8 @@ export function PersonForm({
           />
           <p className="portrait-editor-note">
             {t(
-              '人物之间的关系在关系图中单独维护。画像不会自动写入你的已确认认知，也不会发送给模型。',
-              'Relationships between people remain in the relationship graph. This profile does not automatically become your confirmed context and is not sent to a model.',
+              '人物关系在关系图谱中单独维护，个人画像信息保存在本地。',
+              'Relationships are managed in the relationship graph. Profile details are stored locally.',
             )}
           </p>
         </fieldset>

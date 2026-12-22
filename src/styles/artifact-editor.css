@@ -226,15 +226,15 @@
 }
 .app-dialog {
   margin: auto;
-  border: 1px solid var(--color-border);
-  padding: 26px;
-  width: min(580px, 100%);
+  border: 0;
+  padding: 22px 24px;
+  width: min(560px, 100%);
   max-height: 85dvh;
   overflow: auto;
-  background: var(--color-surface);
+  background: var(--hither-canvas-solid, var(--color-surface));
   color: var(--color-text);
-  border-radius: 22px;
-  box-shadow: var(--shadow-xl);
+  border-radius: var(--hither-radius-dialog, 20px);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
 }
 .app-dialog::backdrop {
   background: rgba(0, 0, 0, 0.35);
@@ -243,11 +243,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 22px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 .app-dialog h2 {
-  font-size: var(--hither-font-modal-title);
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   font-weight: 600;
 }
 .app-dialog h3 {
@@ -256,29 +258,47 @@
 }
 .app-dialog > p {
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.65;
 }
 .dialog-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 25px;
+  margin-top: 18px;
 }
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  margin: 20px 0;
+  gap: 6px;
+  margin: 14px 0;
+  min-width: 0;
+  --control-size-md: 36px;
+  --input-size: 36px;
+  --select-control-size: 36px;
+}
+.form-field :is([role='button'], [data-variant])[data-pill]:not(button) {
+  --select-control-radius: var(--hither-radius-control, 10px);
+  --input-radius: var(--hither-radius-control, 10px);
+  border-radius: var(--hither-radius-control, 10px) !important;
+}
+.form-field:first-child {
+  margin-top: 0;
+}
+.form-field:last-child {
+  margin-bottom: 0;
 }
 .field-label {
   font-size: 13px;
+  line-height: 1.4;
   font-weight: 500;
+  color: var(--hither-ink, var(--color-text));
 }
 .field-hint {
   font-size: 12px;
-  line-height: 1.7;
-  color: var(--color-text-secondary);
-  margin-top: 4px;
+  line-height: 1.55;
+  color: var(--hither-ink-2, var(--color-text-secondary));
+  margin: 0;
 }
 .form-field input,
 .form-field textarea {
@@ -356,7 +376,7 @@
 
 .app-dialog {
   border-radius: var(--hither-radius-dialog);
-  padding: 24px;
+  padding: 22px 24px;
 }
 .settings-section h2 {
   font-size: 17px;

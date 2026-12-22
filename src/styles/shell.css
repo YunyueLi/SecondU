@@ -14,11 +14,13 @@
   * {
     box-sizing: border-box;
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--color-text) 18%, transparent) transparent;
+    scrollbar-color: color-mix(in srgb, var(--hither-ink, var(--color-text)) 14%, transparent)
+      transparent;
   }
   *:hover,
   *:focus-within {
-    scrollbar-color: color-mix(in srgb, var(--color-text) 30%, transparent) transparent;
+    scrollbar-color: color-mix(in srgb, var(--hither-ink, var(--color-text)) 22%, transparent)
+      transparent;
   }
   body {
     margin: 0;
@@ -53,12 +55,17 @@
     flex-shrink: 0;
   }
   ::selection {
-    background: var(--color-surface-tertiary);
-    color: var(--color-text);
+    background: rgba(15, 23, 42, 0.14);
+    color: var(--hither-ink, var(--color-text));
+  }
+  [data-theme='dark'] ::selection {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
   }
   :where(button, a, summary):focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--hither-accent, #367bf5) 65%, transparent);
-    outline-offset: 3px;
+    outline: 1.5px solid
+      var(--hither-focus-ring, color-mix(in srgb, var(--hither-ink) 42%, transparent));
+    outline-offset: 2px;
   }
   /* Inputs own their focus at the rounded SDK container, never at the inner text node. */
   input:not([type='checkbox']):not([type='radio']):not([type='color']):not(
@@ -306,7 +313,7 @@
   padding: 8px 28px;
 }
 .page-content,
-.cognition-workspace {
+.cognition-workspace:not(.is-immersive) {
   max-width: 1160px;
   margin: 0 auto;
   padding: 32px 48px 56px;

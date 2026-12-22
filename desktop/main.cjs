@@ -189,11 +189,14 @@ function scheduleUpdateChecks() {
   setTimeout(check, 10000).unref();
   setInterval(check, 6 * 60 * 60 * 1000).unref();
 }
-function startupAppearance() {
-  return readStartupAppearance(
+let cachedStartupAppearance;
+function startupAppearance({ refresh = false } = {}) {
+  if (!refresh && cachedStartupAppearance) return cachedStartupAppearance;
+  cachedStartupAppearance = readStartupAppearance(
     process.env.HITHER_DATA_DIR ||
       (packaged ? path.join(userData, 'data') : path.join(ROOT, '.hither')),
   );
+  return cachedStartupAppearance;
 }
 function setApplicationLanguage(language) {
   nativeLanguage = language === 'en' ? 'en' : 'zh-CN';
@@ -225,14 +228,14 @@ async function ensureBackend() {
     (packaged ? path.join(userData, 'data') : path.join(ROOT, '.hither'));
   fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const spaceId = createHash('sha256').update(fs.realpathSync(dataDir)).digest('hex').slice(0, 24);
-  const { computeRuntimeRevision } = await import(
+  const { runtimeRevision } = await import(
     pathToFileURL(path.join(ROOT, 'server/runtime-revision.mjs')).href
   );
   const expected = {
     application: brand.compatibility.applicationId,
     version: manifest.version,
     spaceId,
-    revision: computeRuntimeRevision(ROOT),
+    revision: runtimeRevision,
   };
   if (await reuseOwnedBackend(expected)) return;
   const selected = await selectBackendPort([58645, 58646, 58647, 58648, 58649], health, expected);
@@ -310,7 +313,7 @@ function openWindow() {
     icon: path.join(__dirname, 'assets', brand.desktop.iconImage),
     backgroundColor:
       initialTheme === 'dark' || (initialTheme !== 'light' && nativeTheme.shouldUseDarkColors)
-        ? '#212121'
+        ? '#07070c'
         : '#ffffff',
     // 14px native buttons centre at y=28, matching the 56px workspace toolbar.
     ...(process.platform === 'darwin'
@@ -390,6 +393,7 @@ function startWindow() {
         getLanguage: () => nativeLanguage,
       });
       await mainWindow.loadURL(`${origin}/?desktop=1`);
+      cachedStartupAppearance = undefined;
       scheduleUpdateChecks();
     } catch (error) {
       await showStartup(error.message || String(error));

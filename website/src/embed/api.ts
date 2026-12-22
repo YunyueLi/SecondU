@@ -124,6 +124,19 @@ export async function api<T>(
     throw error;
   }
 }
+export type ConditionalResult<T> =
+  { notModified: true; etag?: string } | { notModified: false; data: T; etag?: string };
+
+export async function fetchConditional<T>(
+  path: string,
+  _etag?: string,
+  init: RequestInit = {},
+  originalSpace = false,
+): Promise<ConditionalResult<T>> {
+  const data = await api<T>(path, init, originalSpace);
+  return { notModified: false, data };
+}
+
 export const write = <T>(path: string, body?: unknown, method = 'POST') =>
   api<T>(path, { method, body: JSON.stringify(body ?? {}) });
 export const loadProactiveSettings = () => api<TwinProactiveSettings>('/settings/proactive');

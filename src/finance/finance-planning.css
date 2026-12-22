@@ -1,6 +1,7 @@
 .finance-planning-tabs {
   min-width: 0;
   overflow: auto;
+  padding: 2px 0;
 }
 .finance-planning-select {
   display: none;
@@ -16,9 +17,11 @@
 }
 .finance-plan-item {
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--hither-radius-panel);
+  padding: 22px 24px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .finance-plan-item-heading {
   display: flex;
@@ -35,8 +38,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-}
-.finance-plan-actions {
   flex-shrink: 0;
 }
 .finance-plan-value {
@@ -46,35 +47,39 @@
   flex-wrap: wrap;
 }
 .finance-plan-value > strong {
-  font-size: 24px;
+  font-size: 26px;
   line-height: 32px;
-  font-weight: 550;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--hither-ink);
   font-variant-numeric: tabular-nums;
 }
 .finance-plan-value > span {
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .finance-plan-item > progress,
 .finance-credit-scale > progress {
   display: block;
   width: 100%;
   height: 7px;
-  margin: 12px 0;
+  margin: 14px 0 12px;
   appearance: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9999px;
   overflow: hidden;
-  background: var(--color-surface-tertiary);
+  background: var(--hither-seg-track);
 }
 .finance-plan-item > progress::-webkit-progress-bar,
 .finance-credit-scale > progress::-webkit-progress-bar {
-  background: var(--color-surface-tertiary);
+  background: var(--hither-seg-track);
+  border-radius: 9999px;
 }
 .finance-plan-item > progress::-webkit-progress-value,
 .finance-credit-scale > progress::-webkit-progress-value {
-  background: var(--blue-500);
-  border-radius: 8px;
+  background: var(--hither-accent-solid);
+  border-radius: 9999px;
 }
 .finance-memory-text {
   white-space: pre-wrap;
@@ -139,19 +144,36 @@
 .finance-scenario-totals {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 0;
+  padding: 12px 0 20px;
   margin-bottom: 20px !important;
+  border-bottom: 1px solid var(--hither-sep);
+}
+.finance-scenario-totals > div {
+  padding: 4px 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.finance-scenario-totals > div:first-child {
+  padding-left: 0;
+}
+.finance-scenario-totals > div:not(:first-child) {
+  border-left: 1px solid var(--hither-sep);
 }
 .finance-scenario-totals dt {
   font-size: 12px;
   line-height: 18px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .finance-scenario-totals dd {
   margin: 8px 0 0;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 550;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--hither-ink);
   font-variant-numeric: tabular-nums;
 }
 .finance-credit-value {
@@ -161,19 +183,23 @@
   margin: 16px 0 8px;
 }
 .finance-credit-value > strong {
-  font-size: 32px;
+  font-size: 34px;
   line-height: 40px;
-  font-weight: 550;
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  color: var(--hither-ink);
+  font-variant-numeric: tabular-nums;
 }
 .finance-credit-value > span {
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: 12px;
 }
 .finance-credit-scale > div {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  color: var(--hither-ink-3);
 }
 .finance-credit-factors {
   display: grid;
@@ -184,12 +210,13 @@
 .finance-credit-factors dt {
   font-size: 12px;
   line-height: 18px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .finance-credit-factors dd {
   margin: 4px 0 0;
   font-size: 14px;
   line-height: 22px;
+  color: var(--hither-ink);
   overflow-wrap: anywhere;
 }
 @container finance (max-width:600px) {
@@ -204,19 +231,24 @@
   }
   .finance-scenario-totals {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 0;
+    padding: 0;
+    border-bottom: 0;
   }
   .finance-scenario-totals > div {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
+    padding: 12px 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--hither-sep);
   }
   .finance-scenario-totals dd {
     margin: 0;
   }
   .finance-plan-item {
-    padding: 12px;
+    padding: 16px;
   }
 }
 @container finance (max-width:680px) {

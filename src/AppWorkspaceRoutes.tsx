@@ -123,6 +123,7 @@ export function AppWorkspaceRoutes({
   const isImmersive = [
     'agents',
     'conversations',
+    'voice-timeline',
     'relationships',
     'settings',
     'graph-lab',

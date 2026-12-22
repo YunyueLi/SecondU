@@ -288,15 +288,14 @@ export function RelationshipGraphStage({
       ) : totalPeopleCount ? null : (
         <div className="network-empty">
           <Empty
-            title={
-              readOnly
-                ? t('这里还没有人物', 'No people yet')
-                : t('从一位熟悉的人开始', 'Add your first person')
-            }
+            title={t('暂无人物', 'No people yet')}
             description={
               readOnly
                 ? undefined
-                : t('添加人物与关系，让背景在这里连接起来。', 'Add people and their relationships.')
+                : t(
+                    '添加人物与关系，建立个人关系图谱。',
+                    'Add people and relationships to build your graph.',
+                  )
             }
             action={
               !readOnly && (

@@ -65,9 +65,6 @@
 .atmosphere-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.atmosphere-options {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 .atmosphere-tidal {
   background: #efebe0 url('/art/tidal-pencil.png') center/cover;
   color: #243849;
@@ -102,9 +99,10 @@
   flex-shrink: 0;
   overflow: hidden;
   position: relative;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 0;
-  border: 1px solid var(--color-border);
+  border: 0;
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .custom-artwork-preview.selected {
   outline: 2px solid var(--hither-accent);
@@ -233,7 +231,7 @@
   gap: 14px;
   padding: 0 14px;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .graph-lab > header > span {
   font-size: 11px;
@@ -254,38 +252,40 @@
 }
 .dialog-overlay .record-dialog {
   width: min(540px, calc(100vw - 40px));
-  padding: 24px;
+  padding: 22px 24px;
 }
 .record-dialog > header {
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 .record-dialog > header h2 {
-  font-size: var(--hither-font-modal-title);
+  font-size: 17px;
+  line-height: 1.35;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 .record-field-pair {
   display: grid;
   grid-template-columns: 1fr 1.35fr;
-  gap: 16px;
+  gap: 14px;
 }
 .record-form .field-label {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  font-weight: 450;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--hither-ink, var(--color-text-primary));
+  font-weight: 500;
 }
 .record-form textarea {
   min-height: 88px;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 .record-actions {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
-  padding-top: 18px;
-  border-top: 1px solid var(--color-border-subtle);
-  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hither-sep);
+  margin-top: 2px;
 }
 @media (max-width: 520px) {
   .record-field-pair {
@@ -404,8 +404,8 @@
 .rich-text blockquote {
   margin: 1em 0;
   padding: 0.35em 0 0.35em 1em;
-  border-left: 2px solid var(--color-border);
-  color: var(--color-text-secondary);
+  border-left: 2px solid var(--hither-sep-strong);
+  color: var(--hither-ink-2);
 }
 .rich-text blockquote p {
   margin: 0;
@@ -415,7 +415,7 @@
 }
 .rich-text hr {
   border: 0;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
   margin: 1.6em 0;
 }
 .ag-message-bubble .rich-text {
@@ -487,4 +487,28 @@
     min-height: calc(100dvh - 85px);
     padding-block: 34px;
   }
+}
+
+/* Unified Optical Liquid Glass & Quiet Editorial surfaces for Artifact Editor. */
+.artifact-page > .artifact-editor {
+  border: 0;
+  border-radius: 18px;
+  background: var(--hither-canvas-solid);
+  box-shadow: var(--hither-glass-rim-soft);
+}
+.artifact-chrome {
+  background: var(--hither-glass-card);
+  border-bottom: 1px solid var(--hither-sep);
+}
+.history-picker {
+  border-bottom: 1px solid var(--hither-sep);
+}
+.editor-footnote {
+  border-top: 1px solid var(--hither-sep);
+}
+.artifact-list {
+  border-top: 1px solid var(--hither-sep);
+}
+.artifact-list-item {
+  border-bottom: 1px solid var(--hither-sep);
 }

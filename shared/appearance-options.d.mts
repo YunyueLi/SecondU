@@ -2,8 +2,10 @@ export type AppearanceAccent =
   'graphite' | 'blue' | 'violet' | 'green' | 'teal' | 'amber' | 'spectrum' | `#${string}`;
 export type ActivityEffect = 'off' | 'subtle' | 'expressive';
 export type ActivityPalette = 'theme' | 'graphite' | 'violet' | 'teal' | 'amber' | 'spectrum';
+export type SurfaceStyle = 'liquid-glass' | 'classic';
 export type AppearancePreferences = {
   theme: 'light' | 'dark' | 'system';
+  surfaceStyle: SurfaceStyle;
   atmosphere: 'plain' | 'pencil' | 'tidal' | 'night' | 'custom';
   decorativeArtwork: boolean;
   accent: AppearanceAccent;
@@ -20,6 +22,7 @@ export const appearanceAccentOptions: readonly (NamedOption<AppearanceAccent> & 
   swatch?: string;
 })[];
 export const activityEffectOptions: readonly NamedOption<ActivityEffect>[];
+export const surfaceStyleOptions: readonly NamedOption<SurfaceStyle>[];
 export const activityPaletteOptions: readonly (NamedOption<ActivityPalette> & {
   color: string;
   stops?: readonly { offset: string; color: string }[];

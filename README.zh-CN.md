@@ -14,7 +14,7 @@
 <p>
   <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat"><strong>在线体验</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0"><strong>下载 macOS 版</strong></a>
+  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.4.0"><strong>下载 macOS 版</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="QUICKSTART.md">快速开始</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -24,7 +24,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/版本-v0.3.0-18181b?style=flat-square&labelColor=27272a" alt="Release v0.3.0"></a>
+  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/版本-v0.4.0-18181b?style=flat-square&labelColor=27272a" alt="Release v0.4.0"></a>
   <img src="https://img.shields.io/badge/平台-macOS%2013%2B%20(Apple%20Silicon)-18181b?style=flat-square&labelColor=27272a" alt="macOS 13+ Apple Silicon">
   <a href="LICENSE"><img src="https://img.shields.io/badge/协议-MIT%20%2B%20No%20Anthropic-6d5a8c?style=flat-square&labelColor=27272a" alt="MIT + No Anthropic 协议"></a>
   <a href="https://github.com/YunyueLi/SecondU/actions/workflows/ci.yml"><img src="https://github.com/YunyueLi/SecondU/actions/workflows/ci.yml/badge.svg" alt="构建与测试"></a>
@@ -227,7 +227,7 @@
 | 方式 | 说明 |
 | --- | --- |
 | **[在线体验](https://secondu.ungetsu.net/product/embed.html?space=demo-cn-v1&lang=zh#example-chat)** | 在浏览器中体验双语示例、记忆导入与成果编辑，刷新即还原。 |
-| **[下载 macOS 版](https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0)** | 适用于 Apple Silicon（`arm64`）、macOS 13+，内置 Node.js 与 Codex CLI `0.165.0`。[版本说明](docs/releases/v0.3.0.md) |
+| **[下载 macOS 版](https://github.com/YunyueLi/SecondU/releases/tag/v0.4.0)** | 适用于 Apple Silicon（`arm64`）、macOS 13+，内置 Node.js 与 Codex CLI `0.165.0`。[版本说明](docs/releases/v0.4.0.md) |
 | **从源码运行** | 需要 Node.js `22.19+` 与 npm，启动后访问 `http://127.0.0.1:58645`。 |
 
 ```sh

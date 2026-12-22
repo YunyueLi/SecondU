@@ -18,7 +18,7 @@
   font-size: var(--hither-font-caption);
   line-height: 1.7;
 }
-.settings-type-scale :is(input, textarea, button, [role='combobox']) {
+.settings-type-scale :is(input, textarea, button, [role='combobox'], [role='button']) {
   font-size: var(--hither-font-form);
 }
 .settings-type-scale [role='radio'] {

@@ -7,7 +7,8 @@
   height: var(--user-avatar-size, 32px);
   overflow: hidden;
   border-radius: 50%;
-  background: #ede8f6;
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
   vertical-align: middle;
 }
 .user-avatar > img {
@@ -36,7 +37,7 @@
   margin-bottom: 0;
 }
 [data-theme='dark'] .user-avatar {
-  background: #393344;
+  background: var(--hither-fill);
 }
 @media (max-width: 600px) {
   .user-avatar--portrait {
@@ -69,7 +70,7 @@
   margin: 8px 0 0;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--hither-ink-2);
 }
 @media (max-width: 600px) {
   .settings-avatar-editor {

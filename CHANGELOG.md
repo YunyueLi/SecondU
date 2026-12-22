@@ -2,6 +2,17 @@
 
 User-visible changes are recorded here. Product decisions and implementation history are available in [Development](docs/DEVELOPMENT.md) and [Iteration](docs/ITERATION.md).
 
+## 0.4.0 — 2026-12-22
+
+- Add the Voice Timeline workspace under Digital Twin with read-only local Auday database integration, audio streaming (`Range` 206) and `.caf` transcode caching, manual audio/transcript import (text, SRT, VTT, JSON), external annotation linking and JSON import, synced lyric-style transcript follow, and inline participant/speaker/tag/note annotation.
+- Introduce the unified Monochrome Optical Liquid Glass design system with a switchable Classic surface mode in Settings → Appearance, preserving Moonlit Light/Dark themes, Atmosphere presets, and Breathing Glow. Fix popover backdrop-filter blur across Chromium/Electron, dark-mode contrast, form control alignment, toolbar dividers, and segmented track symmetry.
+- Upgrade continuity motion across the app: GPU-composited sliding pill indicators on Timeline, Library, Projects, Voice Timeline, Workbench, and Memory Import; zero-dependency native FLIP layout reflow for Library grid/list switching; desktop semantic sidebar icon hover micro-animations; crisp 160ms menu unfold with 25ms item stagger; tactile press feedback; scoped split-pane entrances; and full Reduce Motion fallback.
+- Streamline navigation and UI copy: add a default-off Developer view toggle in Settings → General, simplify Digital Twin navigation, and standardize headings, empty states, form labels, and action verbs across workspaces.
+- Deliver full-stack performance improvements (lazy-loaded workspaces, trimmed first-load bundle, SQLite WAL tuning and indexes, revision-cached `/api/bootstrap` with `ETag`/`304`/`gzip`, range streaming) and repository hardening under the MIT + No-Anthropic license.
+- Rotate the Sparkle Ed25519 signing key for v0.4.0 onward (users on v0.3.0 or earlier should install v0.4.0 manually from GitHub Releases).
+
+[Release notes / 完整版本说明](docs/releases/v0.4.0.md).
+
 ## 0.3.0 — 2026-11-05
 
 - Bundle pinned Codex CLI 0.165.0 with the desktop app. The execution component updates with SecondU; configure a model connection to run tasks without a separate CLI installation.

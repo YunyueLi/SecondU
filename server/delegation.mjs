@@ -113,7 +113,7 @@ export class DelegationService {
           }),
         ),
     );
-    this.server.requestTimeout = 65000;
+    this.server.requestTimeout = 75000;
     this.server.headersTimeout = 10000;
     this.starting = new Promise((resolve, reject) => {
       const onError = error => {
@@ -151,16 +151,22 @@ export class DelegationService {
     });
   }
   list() {
+    const grantsByShare = new Map();
+    for (const grant of this.store.list('delegationGrants')) {
+      let list = grantsByShare.get(grant.shareId);
+      if (!list) grantsByShare.set(grant.shareId, (list = []));
+      list.push(publicGrant(grant));
+    }
+    const callsByShare = new Map();
+    for (const { snapshot, inputHash, ...call } of this.store.list('delegationCalls')) {
+      let list = callsByShare.get(call.shareId);
+      if (!list) callsByShare.set(call.shareId, (list = []));
+      list.push(call);
+    }
     const shares = this.store.list('delegations').map(share => ({
       ...share,
-      grants: this.store
-        .list('delegationGrants')
-        .filter(g => g.shareId === share.id)
-        .map(publicGrant),
-      calls: this.store
-        .list('delegationCalls')
-        .filter(c => c.shareId === share.id)
-        .map(({ snapshot, inputHash, ...call }) => call),
+      grants: grantsByShare.get(share.id) ?? [],
+      calls: callsByShare.get(share.id) ?? [],
     }));
     return {
       delegations: shares,
@@ -839,6 +845,9 @@ export class DelegationService {
       if (call.task.status.state === 'TASK_STATE_WORKING')
         this.finish(call, 'TASK_STATE_FAILED', '应用已停止，此调用未完成。');
     if (this.starting) await this.starting.catch(() => {});
-    if (this.server?.listening) await new Promise(resolve => this.server.close(resolve));
+    if (this.server?.listening) {
+      this.server.closeIdleConnections?.();
+      await new Promise(resolve => this.server.close(resolve));
+    }
   }
 }

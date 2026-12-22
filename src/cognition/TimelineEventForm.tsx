@@ -99,7 +99,7 @@ export function EventForm({
 
   return (
     <Dialog
-      title={event ? t('编辑记录', 'Edit record') : t('记录这一刻', 'Add a moment')}
+      title={event ? t('编辑记录', 'Edit record') : t('新建记录', 'New record')}
       onClose={() => {
         if (!waiting) onClose();
       }}
@@ -141,27 +141,24 @@ export function EventForm({
       >
         <fieldset disabled={busy || saved} className="timeline-form-fields">
           <div className={!event ? 'spot-field-heading' : undefined}>
-            <Field label={t('一句话记下这一刻', 'A title for this moment')}>
+            <Field label={t('标题', 'Title')}>
               <Input
                 aria-label={t('记录标题', 'Record title')}
                 required
                 maxLength={300}
-                placeholder={t(
-                  '例如：和老朋友一起走了新的路线',
-                  'For example: a new route with an old friend',
-                )}
+                placeholder={t('输入事件标题', 'Enter a title')}
                 value={draft.title || ''}
                 onChange={e => update('title', e.target.value)}
               />
             </Field>
             {!event && <SpotIllustration scene="milestone" />}
           </div>
-          <Field label={t('发生了什么', 'What happened?')}>
+          <Field label={t('内容', 'Details')}>
             <Textarea
               aria-label={t('记录内容', 'Record text')}
               rows={4}
               maxLength={20000}
-              placeholder={t('写下想留下的细节。', 'Keep the details you want to remember.')}
+              placeholder={t('输入详细内容（可选）', 'Add details (optional)')}
               value={draft.description || ''}
               onChange={e => update('description', e.target.value)}
             />
@@ -272,8 +269,8 @@ export function EventForm({
             </div>
             <p className="field-hint">
               {t(
-                '原图保存在当前电脑，每张最多 8 MiB。从记录移除图片会保留本机原件。',
-                'Originals stay on this computer, up to 8 MiB each. Removing a photo from this record keeps its local original.',
+                '支持最多 9 张图片，单张不超过 8 MiB，原图本地保存。',
+                'Up to 9 photos, 8 MiB max each. Originals are stored locally.',
               )}
             </p>
           </div>
@@ -287,7 +284,7 @@ export function EventForm({
                 disabled={busy}
               />
             </Field>
-            <Field label={t('放在哪一类', 'Record type')}>
+            <Field label={t('分类', 'Category')}>
               <Select
                 value={draft.scope || 'note'}
                 options={[
@@ -325,10 +322,7 @@ export function EventForm({
                 </Field>
               </div>
               <p className="field-hint">
-                {t(
-                  '平台用于标记这条记录的出处；选择平台不会连接账号。',
-                  'The platform labels this record’s origin. Choosing it does not connect an account.',
-                )}
+                {t('仅用于标记记录出处。', 'Used to label where this record came from.')}
               </p>
               <SourceSelectField
                 label={t('关联原始来源', 'Link original sources')}
@@ -371,8 +365,8 @@ export function EventForm({
         {saved && (
           <p className="field-hint" role="status">
             {t(
-              '记录已保存。若列表尚未刷新，重试不会重复添加。',
-              'Your record is saved. Retrying refresh will not add a duplicate.',
+              '记录已保存。如列表未更新，可点击重试刷新。',
+              'Record saved. Retry refresh if the list has not updated.',
             )}
           </p>
         )}
@@ -393,7 +387,7 @@ export function EventForm({
             loading={busy}
             disabled={waiting || attachments.hasErrors || !draft.title?.trim()}
           >
-            {saved ? t('重试刷新', 'Retry refresh') : t('保存记录', 'Save record')}
+            {saved ? t('重试刷新', 'Retry refresh') : t('保存', 'Save')}
           </Button>
         </div>
       </form>

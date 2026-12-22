@@ -57,9 +57,45 @@ export async function handleIntegrationsRoutes(
     imSetup,
     twinMcpGrants,
     finance,
+    voiceTimeline,
     delegations,
     remoteComputers,
   } = ctx;
+  if (resource === 'voice-timeline') {
+    if (parts.length === 2 && method === 'GET') {
+      respond(res, 200, voiceTimeline.snapshot());
+      return true;
+    }
+    if (key === 'audio' && parts.length === 3 && (method === 'GET' || method === 'HEAD')) {
+      await voiceTimeline.streamAudio(req, res, url);
+      return true;
+    }
+    if (key === 'episodes' && parts.length === 4 && method === 'GET') {
+      respond(res, 200, voiceTimeline.getEpisode(parts[3]));
+      return true;
+    }
+    if (key === 'episodes' && parts.length === 5 && parts[4] === 'annotation' && method === 'PUT') {
+      respond(res, 200, voiceTimeline.annotate(parts[3], body));
+      return true;
+    }
+    if (key === 'episodes' && parts.length === 4 && method === 'DELETE') {
+      respond(res, 200, voiceTimeline.deleteImported(parts[3]));
+      return true;
+    }
+    if (key === 'import' && parts.length === 3 && method === 'POST') {
+      respond(res, 201, voiceTimeline.importEpisode(body));
+      return true;
+    }
+    if (key === 'import-annotations' && parts.length === 3 && method === 'POST') {
+      respond(res, 200, voiceTimeline.importAnnotations(body));
+      return true;
+    }
+    if (key === 'config' && parts.length === 3 && method === 'PUT') {
+      respond(res, 200, voiceTimeline.updateConfig(body));
+      return true;
+    }
+    throw new HttpError(404, '语音时间线接口不存在。', 'not_found');
+  }
   if (resource === 'finance') {
     const route = parts.slice(2).join('/');
     if (route === 'events' && method === 'GET') {

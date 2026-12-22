@@ -22,21 +22,20 @@
   align-items: center;
   column-gap: 12px;
   min-width: 0;
-  min-height: 36px;
-  padding: 4px 12px;
+  min-height: 38px;
+  padding: 6px 14px;
   border-radius: 12px;
   color: var(--color-text-secondary);
   font-size: var(--home-suggestion-font-size);
   font-weight: 400;
   line-height: 1.65;
   transition:
-    background-color var(--hither-motion-fast),
-    color var(--hither-motion-fast);
+    background-color 180ms var(--ease-continuity),
+    color 180ms var(--ease-continuity);
 }
 .home-suggestion-row:is(:hover, :focus-within, [data-preview]) {
-  background: var(--color-surface-secondary);
+  background: var(--hither-surface-hover, var(--color-surface-secondary));
   color: var(--color-text);
-  font-weight: 500;
 }
 .home-suggestions .home-suggestion-action {
   position: absolute;
@@ -224,8 +223,8 @@
   position: absolute;
   pointer-events: none;
   inset: auto 0 0;
-  height: 34px;
-  background: linear-gradient(to bottom, transparent, var(--color-surface-elevated) 90%);
+  height: 36px;
+  background: var(--hither-fade-bottom);
 }
 .home-suggestion-popover-scroll {
   box-sizing: border-box;

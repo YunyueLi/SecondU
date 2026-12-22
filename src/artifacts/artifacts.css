@@ -3,9 +3,20 @@
   width: min(100%, 390px);
   height: auto;
   min-height: 68px;
-  padding: 11px 13px;
-  border-radius: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   margin-top: 8px;
+  --button-background-color: transparent;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
+}
+.artifact-message-card.artifact-message-card:hover {
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .artifact-message-card.artifact-message-card > span {
   display: flex;
@@ -50,11 +61,12 @@
   justify-content: center;
   width: 40px;
   height: 44px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 7px;
-  background: var(--color-surface-secondary);
+  border: 0;
+  border-radius: 10px;
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
   overflow: hidden;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .artifact-message-card.artifact-message-card .artifact-thumbnail {
   flex: 0 0 40px;
@@ -75,6 +87,8 @@
   height: 100%;
   min-height: 100%;
   border: 0;
+  background: transparent;
+  box-shadow: none;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
@@ -99,13 +113,13 @@
 }
 .artifact-thumbnail[data-kind='code'] .artifact-thumbnail-lines {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 .artifact-thumbnail-format {
   position: absolute;
   right: 12px;
   top: 14px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--color-text-secondary);
 }
@@ -142,10 +156,10 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 44px;
-  padding: 7px 12px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--hither-sep);
   font-size: 12px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .artifact-preview-toolbar > div {
   display: flex;
@@ -154,13 +168,15 @@
 }
 .artifact-stat {
   margin-left: 10px;
-  color: var(--color-text-tertiary);
+  color: var(--hither-ink-3);
   font-variant-numeric: tabular-nums;
 }
 .artifact-code {
   overflow: hidden;
-  background: var(--color-surface-secondary);
-  border-color: var(--color-border-subtle);
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .artifact-code-scroll {
   display: flex;
@@ -195,11 +211,12 @@
   min-width: 43px;
   padding: 14px 10px 20px 12px;
   margin: 0;
-  background: var(--color-surface-secondary);
-  color: var(--color-text-tertiary);
+  background: var(--hither-canvas-solid);
+  color: var(--hither-ink-3);
   text-align: right;
   font: inherit;
-  border-right: 1px solid var(--color-border-subtle);
+  font-variant-numeric: tabular-nums;
+  border-right: 1px solid var(--hither-sep);
 }
 .artifact-code-scroll[data-wrap='true'] .artifact-line-numbers {
   display: none;
@@ -226,9 +243,10 @@
   height: 65vh;
   min-height: 420px;
   margin-top: 12px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 8px;
-  background: white;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: var(--hither-glass-rim-soft);
+  background: var(--hither-canvas-solid);
 }
 .artifact-preview-caption {
   padding: 10px 4px;
@@ -252,8 +270,8 @@
 .artifact-table-preview td,
 .artifact-table-preview th {
   padding: 8px 12px;
-  border-right: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-right: 1px solid var(--hither-sep);
+  border-bottom: 1px solid var(--hither-sep);
   white-space: pre-wrap;
   min-width: 100px;
   max-width: 320px;
@@ -264,9 +282,9 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--color-surface-secondary);
+  background: color-mix(in srgb, var(--hither-canvas-solid) 94%, var(--hither-ink) 6%);
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   text-align: center;
 }
 .artifact-table-preview tr > th:first-child {
@@ -275,9 +293,9 @@
   min-width: 40px;
   width: 40px;
   text-align: center;
-  background: var(--color-surface-secondary);
+  background: color-mix(in srgb, var(--hither-canvas-solid) 94%, var(--hither-ink) 6%);
   font-weight: 400;
-  color: var(--color-text-tertiary);
+  color: var(--hither-ink-3);
 }
 .artifact-table-preview thead th:first-child {
   z-index: 2;
@@ -323,20 +341,22 @@
 }
 .artifact-pdf-viewer {
   overflow: hidden;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .artifact-pdf-toolbar {
   flex-wrap: wrap;
   gap: 4px 12px;
-  background: var(--color-surface);
+  background: var(--hither-glass-card);
 }
 .artifact-pdf-page-count {
   min-width: 70px;
   text-align: center;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .artifact-pdf-scale {
   min-width: 38px;
@@ -350,8 +370,7 @@
   max-height: 65vh;
   overflow: auto;
   padding: 16px;
-  background: var(--color-surface-secondary);
-  scrollbar-gutter: stable;
+  background: var(--hither-fill);
 }
 .artifact-pdf-page {
   position: relative;
@@ -363,7 +382,7 @@
   display: block;
   margin: 0 auto;
   max-width: none;
-  background: #fff;
+  background: var(--hither-canvas-solid);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
 }
 .artifact-pdf-status {
@@ -457,10 +476,10 @@
 .artifact-editor .artifact-markdown blockquote {
   margin: 18px 0;
   padding: 4px 14px;
-  border-left: 2px solid var(--color-border);
+  border-left: 2px solid var(--hither-sep-strong);
   font-size: 13px;
   line-height: 1.7;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .artifact-editor .artifact-markdown table {
   display: table;
@@ -474,20 +493,20 @@
 .artifact-editor .artifact-markdown th {
   font-weight: 600;
   font-size: 12px;
-  background: var(--color-surface-secondary);
+  background: var(--hither-glass-card);
 }
 .artifact-editor .artifact-markdown th,
 .artifact-editor .artifact-markdown td {
   padding: 9px 12px;
   vertical-align: top;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .artifact-editor .artifact-markdown tr:last-child td {
   border-bottom: 0;
 }
 .artifact-editor .artifact-markdown hr {
   margin: 24px 0;
-  border-color: var(--color-border-subtle);
+  border-color: var(--hither-sep);
 }
 @container (max-width:640px) {
   .artifact-editor .artifact-markdown {

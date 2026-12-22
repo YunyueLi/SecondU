@@ -25,6 +25,7 @@ function read(): Appearance {
     const theme = saved.theme || localStorage.getItem('hither.theme');
     return {
       theme: ['light', 'dark'].includes(theme) ? theme : 'system',
+      surfaceStyle: saved.surfaceStyle === 'classic' ? 'classic' : defaultAppearance.surfaceStyle,
       atmosphere: ['plain', 'pencil', 'tidal', 'night', 'custom'].includes(saved.atmosphere)
         ? saved.atmosphere
         : defaultAppearance.atmosphere,
@@ -127,6 +128,8 @@ export function useAppearance() {
       console.warn('Could not cache appearance settings locally:', storageError);
     }
     const root = document.documentElement;
+    root.dataset.surface = appearance.surfaceStyle || defaultAppearance.surfaceStyle;
+    if (!root.dataset.nativeGlass) root.dataset.nativeGlass = 'none';
     root.dataset.atmosphere = appearance.atmosphere;
     root.dataset.accent = appearance.accent;
     root.dataset.motion = appearance.motion;

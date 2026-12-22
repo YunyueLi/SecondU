@@ -480,19 +480,16 @@ export function RecurringPayments({ state, hidden, kind, onSaved }: Props) {
           </EmptyMessage.Icon>
           <EmptyMessage.Title>
             {hasFilters
-              ? t('没有匹配的记录', 'No matching records')
+              ? t('无匹配记录', 'No matching records')
               : status === 'archived'
-                ? t('没有已归档计划', 'No archived plans')
-                : t(`还没有${label}记录`, `No ${label.toLowerCase()} yet`)}
+                ? t('暂无已归档计划', 'No archived plans')
+                : t(`暂无${label}记录`, `No ${label.toLowerCase()} yet`)}
           </EmptyMessage.Title>
           <EmptyMessage.Description>
             {hasFilters
               ? type !== 'all'
-                ? t(
-                    '调整计划种类或搜索条件，查看其他记录。',
-                    'Change the plan type or search to see other records.',
-                  )
-                : t('试试其他名称、类别或账户。', 'Try another name, category, or account.')
+                ? t('请调整计划类型或搜索条件。', 'Adjust the plan type or search criteria.')
+                : t('请调整名称、类别或账户。', 'Adjust the name, category, or account.')
               : status === 'archived'
                 ? t('归档后的计划可以在这里恢复。', 'Archived plans can be restored here.')
                 : t(

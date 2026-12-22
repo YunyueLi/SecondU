@@ -13,10 +13,10 @@
   --color-card: var(--color-surface);
   --color-background: var(--color-surface);
   --color-border: var(--color-border-subtle);
-  --color-border-hover: var(--color-border-default);
+  --color-border-hover: var(--hither-sep-strong);
   --color-destructive: var(--color-text-danger);
   --color-success: var(--color-text-success);
   --color-warning: var(--color-text-warning);
-  --color-ring: var(--color-text);
+  --color-ring: var(--hither-focus-ring);
   --color-surface-hover: var(--color-surface-tertiary);
 }

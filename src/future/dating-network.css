@@ -89,7 +89,7 @@
   height: 195px;
   flex: none;
   overflow: hidden;
-  background: #f5efdf;
+  background: var(--hither-fill);
 }
 .dating-artwork {
   display: block;
@@ -602,7 +602,7 @@ html[data-motion='reduced'] .dating-profile-card {
   height: auto;
   min-height: 360px;
   align-self: stretch;
-  background: #ece5db;
+  background: var(--hither-fill);
 }
 .dating-card-art .dating-artwork {
   position: absolute;

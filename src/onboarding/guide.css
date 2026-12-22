@@ -10,14 +10,14 @@
   overflow: hidden;
   padding: 0;
   margin: auto;
-  border-radius: 18px;
+  border-radius: var(--hither-radius-dialog, 20px);
 }
 .app-dialog.product-guide-dialog > header {
   height: 64px;
   box-sizing: border-box;
   margin: 0;
   padding: 16px 26px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .app-dialog.product-guide-dialog > header h2 {
   font-size: 18px;
@@ -38,7 +38,8 @@
   flex-direction: column;
   min-height: 0;
   padding: 16px 12px;
-  border-right: 1px solid var(--color-border-subtle);
+  border-right: 1px solid var(--hither-sep);
+  background: var(--hither-glass-sidebar);
   overflow: auto;
 }
 .guide-chapters nav {
@@ -51,24 +52,31 @@
   align-items: center;
   gap: 10px;
   min-height: 38px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--hither-radius-pill, 9999px);
   background: transparent;
-  color: var(--color-text);
+  color: var(--hither-ink-2);
   font: inherit;
   font-size: var(--hither-font-label);
   line-height: 22px;
   font-weight: 400;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .guide-chapters nav button:hover {
-  background: var(--color-surface-secondary);
+  background: var(--hither-fill);
+  color: var(--hither-ink);
 }
 .guide-chapters nav button[aria-current='step'] {
-  background: var(--color-surface-secondary);
-  font-weight: 500;
+  background: var(--hither-tx-active-bg);
+  box-shadow: var(--hither-tx-active-rim);
+  color: var(--hither-ink);
+  font-weight: 600;
 }
 .guide-chapters nav button > span {
   flex: 1;
@@ -130,10 +138,10 @@
   flex: none;
   font-size: var(--hither-font-meta);
   line-height: 20px;
-  padding: 0 6px;
-  border-radius: 4px;
-  color: var(--color-text-secondary);
-  background: var(--color-surface-secondary);
+  padding: 1px 8px;
+  border-radius: 9999px;
+  color: var(--hither-ink-2);
+  background: var(--hither-fill);
 }
 .guide-media-space {
   min-height: 0;
@@ -170,8 +178,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 26px;
-  border-top: 1px solid var(--color-border-subtle);
-  background: var(--color-surface);
+  border-top: 1px solid var(--hither-sep);
+  background: var(--hither-canvas-solid);
 }
 .guide-footer > div {
   display: flex;
@@ -187,10 +195,6 @@
 .product-guide button:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 3px;
-}
-.product-guide ::selection {
-  background: var(--color-background-info-soft);
-  color: var(--color-text);
 }
 
 @media (max-width: 1000px) {
@@ -217,7 +221,7 @@
     width: calc(100vw - 16px);
     height: min(620px, calc(100dvh - 20px));
     grid-template-rows: 52px minmax(0, 1fr);
-    border-radius: 14px;
+    border-radius: 16px;
   }
   .app-dialog.product-guide-dialog > header {
     height: 52px;
@@ -232,7 +236,7 @@
   }
   .guide-chapters {
     border-right: 0;
-    border-bottom: 1px solid var(--color-border-subtle);
+    border-bottom: 1px solid var(--hither-sep);
     padding: 8px;
     overflow: auto;
   }

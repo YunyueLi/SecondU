@@ -190,7 +190,7 @@ export function AgentEditor({
               }}
             />
           )}
-          <Field label={t('名字', 'Name')}>
+          <Field label={t('名称', 'Name')}>
             <Input
               value={name}
               onChange={e => setName(e.target.value)}
@@ -198,17 +198,17 @@ export function AgentEditor({
               placeholder={t('例如：产品经理', 'For example: Product manager')}
             />
           </Field>
-          <Field label={t('负责什么', 'Role')}>
+          <Field label={t('职责', 'Role')}>
             <Input
               value={role}
               onChange={e => setRole(e.target.value)}
               maxLength={200}
-              placeholder={t('用一句话说清楚', 'Describe its role in one sentence')}
+              placeholder={t('简要说明职责', 'Briefly describe its role')}
             />
           </Field>
         </div>
         <div className="ag-editor-panel" hidden={section !== 'instructions'}>
-          <Field label={t('怎样与你一起工作', 'How it works with you')}>
+          <Field label={t('协作要求', 'Working instructions')}>
             <Textarea
               value={instructions}
               onChange={e => setInstructions(e.target.value)}
@@ -676,30 +676,24 @@ function AgentImportDialog({
                           'This link is a reference source. The website service is not connected.',
                         )}
                       </p>
-                      <Field label={t('助理名字', 'Agent name')}>
+                      <Field label={t('助理名称', 'Agent name')}>
                         <Input
                           size="md"
                           value={sourceName}
                           maxLength={80}
                           disabled={busy || !!created}
                           onChange={event => setSourceName(event.target.value)}
-                          placeholder={t(
-                            '例如：我的植物养护助理',
-                            'For example: My plant care guide',
-                          )}
+                          placeholder={t('例如：植物养护助理', 'For example: Plant care assistant')}
                         />
                       </Field>
-                      <Field label={t('负责什么', 'Role')}>
+                      <Field label={t('职责', 'Role')}>
                         <Input
                           size="md"
                           value={sourceRole}
                           maxLength={200}
                           disabled={busy || !!created}
                           onChange={event => setSourceRole(event.target.value)}
-                          placeholder={t(
-                            '用一句话说明你想让它帮什么忙',
-                            'Describe the help you want in one sentence',
-                          )}
+                          placeholder={t('简要说明职责范围', 'Briefly describe its role')}
                         />
                       </Field>
                       <Field label={t('工作说明', 'Instructions')}>

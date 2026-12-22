@@ -2,6 +2,7 @@
 @import '@openai/apps-sdk-ui/css';
 @import './design-system/tokens.css';
 @import './design-system/continuity.css';
+@import './design-system/classic-surface.css';
 @import './agents/zcode/theme.css';
 @import './styles/shell.css';
 @import './styles/home.css';

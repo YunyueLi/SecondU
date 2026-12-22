@@ -9,6 +9,7 @@ import {
   existsSync,
   realpathSync,
   lstatSync,
+  statSync,
   unlinkSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -72,7 +73,19 @@ export class Store {
     this.db = new DatabaseSync(path.join(this.directory, 'hither.sqlite'));
     chmodSync(path.join(this.directory, 'hither.sqlite'), 0o600);
     this.db.exec(
-      'PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS entities (collection TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(collection,id));',
+      'PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16000; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS entities (collection TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(collection,id)); CREATE INDEX IF NOT EXISTS idx_entities_collection ON entities(collection);',
+    );
+    this.revision = 1;
+    this.sourcesRevision = 1;
+    this._keysCache = null;
+    this._stmtGet = this.db.prepare('SELECT data FROM entities WHERE collection=? AND id=?');
+    this._stmtList = this.db.prepare('SELECT data FROM entities WHERE collection=? ORDER BY rowid');
+    this._stmtPut = this.db.prepare(
+      'INSERT INTO entities(collection,id,data) VALUES (?,?,?) ON CONFLICT(collection,id) DO UPDATE SET data=excluded.data',
+    );
+    this._stmtDelete = this.db.prepare('DELETE FROM entities WHERE collection=? AND id=?');
+    this._stmtListByPrefix = this.db.prepare(
+      "SELECT data FROM entities WHERE collection=? AND id LIKE ? ESCAPE '\\' ORDER BY rowid",
     );
     if (!this.get('meta', 'initialized')) {
       this.transaction(() => {
@@ -113,9 +126,7 @@ export class Store {
     }
   }
   get(collection, key) {
-    const row = this.db
-      .prepare('SELECT data FROM entities WHERE collection=? AND id=?')
-      .get(collection, key);
+    const row = this._stmtGet.get(collection, key);
     return row ? JSON.parse(row.data) : undefined;
   }
   require(collection, key) {
@@ -124,22 +135,26 @@ export class Store {
     return entity;
   }
   list(collection) {
-    return this.db
-      .prepare('SELECT data FROM entities WHERE collection=? ORDER BY rowid')
-      .all(collection)
-      .map(row => JSON.parse(row.data));
+    return this._stmtList.all(collection).map(row => JSON.parse(row.data));
+  }
+  listByPrefix(collection, prefix) {
+    const escaped = String(prefix)
+      .replaceAll('\\', '\\\\')
+      .replaceAll('%', '\\%')
+      .replaceAll('_', '\\_');
+    return this._stmtListByPrefix.all(collection, `${escaped}%`).map(row => JSON.parse(row.data));
   }
   put(collection, entity) {
-    this.db
-      .prepare(
-        'INSERT INTO entities(collection,id,data) VALUES (?,?,?) ON CONFLICT(collection,id) DO UPDATE SET data=excluded.data',
-      )
-      .run(collection, entity.id, JSON.stringify(entity));
+    this._stmtPut.run(collection, entity.id, JSON.stringify(entity));
+    this.revision++;
+    if (collection === 'sources') this.sourcesRevision++;
     return entity;
   }
   delete(collection, key) {
-    this.require(collection, key);
-    this.db.prepare('DELETE FROM entities WHERE collection=? AND id=?').run(collection, key);
+    const result = this._stmtDelete.run(collection, key);
+    if (!result.changes) throw new HttpError(404, '记录不存在', 'not_found');
+    this.revision++;
+    if (collection === 'sources') this.sourcesRevision++;
   }
   meta(key) {
     return this.require('meta', key).value;
@@ -223,7 +238,21 @@ export class Store {
   }
   getKeys() {
     const file = path.join(this.directory, 'credentials.json');
-    return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+    let sig;
+    try {
+      const st = statSync(file, { bigint: true });
+      sig = `${st.ino}:${st.size}:${st.mtimeNs}:${st.ctimeNs}`;
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        this._keysCache = { sig: 'missing', keys: {} };
+        return {};
+      }
+      throw error;
+    }
+    if (this._keysCache?.sig === sig) return { ...this._keysCache.keys };
+    const keys = JSON.parse(readFileSync(file, 'utf8'));
+    this._keysCache = { sig, keys };
+    return { ...keys };
   }
   getKey(settings) {
     return this.getKeys()[this.keyId(settings ?? this.connection())];
@@ -233,12 +262,16 @@ export class Store {
     if (key) keys[this.keyId(settings)] = key;
     else delete keys[this.keyId(settings)];
     atomicWrite(path.join(this.directory, 'credentials.json'), JSON.stringify(keys));
+    this._keysCache = null;
+    this.revision++;
   }
   deleteConnectionKeys(connectionId) {
     const keys = this.getKeys();
     for (const key of Object.keys(keys))
       if (key.startsWith(`connection:${connectionId}:`)) delete keys[key];
     atomicWrite(path.join(this.directory, 'credentials.json'), JSON.stringify(keys));
+    this._keysCache = null;
+    this.revision++;
   }
   credentialJournalPath() {
     return path.join(this.directory, 'credentials-recovery.json');
@@ -247,6 +280,8 @@ export class Store {
     const file = path.join(this.directory, 'credentials.json');
     if (before.existed) atomicWrite(file, JSON.stringify(before.keys));
     else if (existsSync(file)) unlinkSync(file);
+    this._keysCache = null;
+    this.revision++;
   }
   recoverCredentialChange() {
     const journal = this.credentialJournalPath();

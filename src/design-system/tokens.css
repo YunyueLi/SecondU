@@ -1,10 +1,10 @@
-/* Product composition uses SDK primitives with readable text roles for dense desktop UI. */
+/* SecondU Optical Liquid Glass & Quiet Editorial Design System Tokens. */
 :root {
   --hither-font-body: 14px;
   --hither-font-label: 14px;
   --hither-font-caption: 13px;
   --hither-font-meta: 12px;
-  --hither-font-page-title: calc(var(--hither-font-body) + 10px);
+  --hither-font-page-title: calc(var(--hither-font-body) + 12px);
   --hither-font-page-title-compact: calc(var(--hither-font-body) + 8px);
   --hither-font-section-title: calc(var(--hither-font-body) + 2px);
   --hither-font-modal-title: calc(var(--hither-font-body) + 4px);
@@ -19,21 +19,45 @@
   --hither-space-6: 32px;
   --hither-space-7: 40px;
   --hither-space-8: 48px;
-  --hither-radius-control: 8px;
-  --hither-radius-panel: 12px;
-  --hither-radius-dialog: 16px;
-  --hither-radius-composer: 24px;
-  --hither-sidebar-width: 232px;
+  --hither-radius-control: 10px;
+  --control-radius-sm: 8px;
+  --control-radius-md: 10px;
+  --control-radius-lg: 12px;
+  --hither-radius-panel: 16px;
+  --hither-radius-dialog: 20px;
+  --hither-radius-composer: 28px;
+  --hither-radius-canvas: 22px;
+  --hither-radius-pill: 9999px;
+  --hither-sidebar-width: 236px;
   --hither-reading-width: 740px;
-  --hither-color-canvas: var(--color-surface);
+  --hither-color-canvas: var(--hither-canvas-solid);
   --hither-color-inset: var(--color-surface-secondary);
-  --hither-color-hover: var(--color-surface-tertiary);
-  --hither-color-line: var(--color-border-subtle);
+  --hither-color-hover: var(--hither-fill);
+  --hither-color-line: var(--hither-sep);
   --hither-motion-fast: 150ms;
   --ease-continuity: cubic-bezier(0.32, 0.72, 0, 1);
+  --hither-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --hither-spring-soft: cubic-bezier(0.16, 1.08, 0.3, 1);
+  --hither-blur-chrome: blur(28px) saturate(190%);
+  --hither-blur-pop: blur(48px) saturate(190%);
+  --hither-blur-scrim: blur(6px);
+  --hither-focus-ring: color-mix(in srgb, var(--hither-ink) 42%, transparent);
+  --segmented-control-radius: 9999px;
+  --segmented-control-option-radius: 9999px;
+  --segmented-control-background: var(--hither-seg-track);
+  --segmented-control-thumb-background: var(--hither-seg-lens);
+  --segmented-control-thumb-shadow: var(--hither-seg-thumb-shadow);
+  --segmented-control-gutter: 3px;
+  --input-soft-background-color: var(--hither-fill);
+  --input-outline-border-color: var(--hither-sep-strong);
+  --menu-item-background-color: var(--hither-fill);
+  --switch-track-color: var(--hither-fill-hover);
+  --switch-track-color-checked: var(--hither-accent-solid);
+  --slider-track-color: var(--hither-fill-hover);
+  --slider-range-color: var(--hither-ink);
   --dur-continuity-fast: 180ms;
   --dur-continuity-panel: 220ms;
-  --dur-continuity-dialog: 240ms;
+  --dur-continuity-dialog: 220ms;
   --hither-motion-activity-cycle: 3.6s;
   --hither-motion-edge-width: 1px;
   --hither-motion-edge-quiet: 0.58;
@@ -47,33 +71,326 @@
   --z-toast: 120;
   --z-skip-link: 130;
 }
+
 :root,
 [data-theme='light'] {
-  --color-text-secondary: var(--gray-600);
-  --color-text-tertiary: var(--gray-500);
-  --hither-workspace-border: color-mix(in srgb, var(--color-text) 7%, transparent);
-  --hither-workspace-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.06);
-  --hither-active-pill-bg: var(--color-surface);
-  --hither-active-pill-border: color-mix(in srgb, var(--color-text) 8%, transparent);
-  --hither-active-pill-shadow:
-    0 1px 2px rgb(0 0 0 / 0.05), 0 0 0 0.5px color-mix(in srgb, var(--color-text) 4%, transparent);
-  --hither-surface-specular: inset 0 1px 0 rgb(255 255 255 / 0.72);
-  --hither-overlay-scrim: rgb(10 12 18 / 0.24);
+  /* Unify Apps SDK UI base semantic surfaces so every control speaks one monochrome palette. */
+  --color-text: #111114;
+  --color-text-primary: #111114;
+  --color-text-secondary: #55555d;
+  --color-text-tertiary: #8a8a94;
+  --color-surface: #fcfcfe;
+  --color-surface-secondary: #f3f4f8;
+  --color-surface-tertiary: #ebedf3;
+  --color-surface-elevated: rgba(255, 255, 255, 0.96);
+  --color-surface-elevated-secondary: #f5f6fa;
+  --color-border-subtle: rgba(15, 23, 42, 0.055);
+  --color-border: rgba(15, 23, 42, 0.085);
+  --color-border-strong: rgba(15, 23, 42, 0.13);
+  --color-border-primary-outline: rgba(15, 23, 42, 0.11);
+  --color-border-primary-outline-hover: rgba(15, 23, 42, 0.18);
+  --color-border-secondary-outline: rgba(15, 23, 42, 0.11);
+  --color-border-secondary-outline-hover: rgba(15, 23, 42, 0.18);
+  --color-background-primary-soft: rgba(15, 23, 42, 0.048);
+  --color-background-primary-soft-hover: rgba(15, 23, 42, 0.082);
+  --color-background-primary-soft-active: rgba(15, 23, 42, 0.115);
+  --color-background-primary-soft-alpha: rgba(15, 23, 42, 0.048);
+  --color-background-primary-soft-alpha-hover: rgba(15, 23, 42, 0.082);
+  --color-background-primary-soft-alpha-active: rgba(15, 23, 42, 0.115);
+  --color-background-secondary-soft: rgba(15, 23, 42, 0.048);
+  --color-background-secondary-soft-hover: rgba(15, 23, 42, 0.082);
+  --color-background-secondary-soft-active: rgba(15, 23, 42, 0.115);
+  --color-background-secondary-soft-alpha: rgba(15, 23, 42, 0.048);
+  --color-background-secondary-soft-alpha-hover: rgba(15, 23, 42, 0.082);
+  --color-background-secondary-soft-alpha-active: rgba(15, 23, 42, 0.115);
+  --color-background-primary-ghost-hover: rgba(15, 23, 42, 0.052);
+  --color-background-secondary-ghost-hover: rgba(15, 23, 42, 0.052);
+  --color-ring: rgba(17, 17, 20, 0.38);
+  --input-outline-border-color-hover: rgba(15, 23, 42, 0.17);
+  --input-outline-border-color-focus: rgba(15, 23, 42, 0.28);
+  --input-soft-border-color-focus: rgba(15, 23, 42, 0.16);
+  --switch-thumb-color: #ffffff;
+  --codeblock-background-color: rgba(15, 23, 42, 0.032);
+  --chat-background-color: #fcfcfe;
+  --composer-background-color: #fcfcfe;
+
+  --hither-ink: #111114;
+  --hither-ink-2: #55555d;
+  --hither-ink-3: #8a8a94;
+  --hither-accent-solid: #141418;
+  --hither-accent-solid-hover: #2a2a30;
+  --hither-accent-ink: #ffffff;
+  --hither-accent-tint: rgba(17, 17, 20, 0.058);
+  --hither-accent-tint-strong: rgba(17, 17, 20, 0.105);
+
+  --hither-desktop: #e7e9ef;
+  --hither-desktop-ribbon: linear-gradient(
+    128deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.65) 42%,
+    rgba(216, 222, 238, 0.28) 54%,
+    transparent 74%
+  );
+  --hither-desktop-glow-1: radial-gradient(
+    1100px 720px at 10% -8%,
+    rgba(255, 255, 255, 0.92),
+    transparent 58%
+  );
+  --hither-desktop-glow-2: radial-gradient(
+    900px 680px at 92% 108%,
+    rgba(196, 204, 224, 0.52),
+    transparent 60%
+  );
+  --hither-frame-bg: #e9ebf1;
+  --hither-canvas-bg: #fcfcfe;
+  --hither-canvas-solid: #fcfcfe;
+
+  --hither-glass-sidebar: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.78),
+    rgba(244, 245, 249, 0.66)
+  );
+  --hither-glass-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(246, 247, 251, 0.64));
+  --hither-glass-player: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.76),
+    rgba(242, 244, 249, 0.64)
+  );
+  --hither-glass-pop: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(248, 249, 253, 0.78));
+  --hither-glass-card: rgba(15, 23, 42, 0.026);
+  --hither-fill: rgba(15, 23, 42, 0.048);
+  --hither-fill-hover: rgba(15, 23, 42, 0.084);
+  --hither-surface-card: var(--hither-glass-card);
+  --hither-surface-hover: var(--hither-fill);
+  --hither-sep: rgba(15, 23, 42, 0.058);
+  --hither-sep-strong: rgba(15, 23, 42, 0.1);
+  --hither-hairline: var(--hither-sep);
+
+  /* Luminous white optical rim — zero dark grey outline around floating glass. */
+  --hither-glass-rim:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.96), inset 0 -0.5px 0 rgba(0, 0, 0, 0.045),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.74);
+  --hither-glass-rim-soft:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 0.5px rgba(15, 23, 42, 0.062);
+
+  --hither-shadow-panel: 0 18px 46px rgba(15, 23, 42, 0.058), 0 1px 3px rgba(15, 23, 42, 0.032);
+  --hither-shadow-pill: 0 6px 20px rgba(15, 23, 42, 0.068), 0 1px 2px rgba(15, 23, 42, 0.035);
+  --hither-shadow-player: 0 20px 50px rgba(15, 23, 42, 0.11), 0 2px 10px rgba(15, 23, 42, 0.045);
+  --hither-shadow-pop: 0 22px 56px rgba(15, 23, 42, 0.13), 0 2px 8px rgba(15, 23, 42, 0.045);
+  --hither-shadow-lens:
+    0 3px 12px rgba(15, 23, 42, 0.08), 0 0.5px 1px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.98), inset 0 0 0 0.5px rgba(15, 23, 42, 0.055);
+  --hither-seg-thumb-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.08), 0 0.5px 1px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 0.5px rgba(15, 23, 42, 0.045);
+
+  --hither-seg-track: rgba(15, 23, 42, 0.052);
+  --hither-seg-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(250, 251, 254, 0.84));
+  --hither-tx-active-bg: rgba(255, 255, 255, 0.82);
+  --hither-tx-active-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 0.5px rgba(15, 23, 42, 0.065),
+    0 6px 20px rgba(15, 23, 42, 0.04);
+
+  --hither-fade-top: linear-gradient(
+    180deg,
+    rgba(252, 252, 254, 0.96) 0%,
+    rgba(252, 252, 254, 0.68) 54%,
+    rgba(252, 252, 254, 0) 100%
+  );
+  --hither-fade-bottom: linear-gradient(
+    0deg,
+    rgba(252, 252, 254, 0.96) 0%,
+    rgba(252, 252, 254, 0.74) 56%,
+    rgba(252, 252, 254, 0) 100%
+  );
+  --hither-live-dot: #28cd41;
+  --hither-orange: #ff9500;
+  --hither-mark-bg: rgba(255, 204, 0, 0.28);
+
+  --hither-glass-bg: var(--hither-glass-pill);
+  --hither-overlay-surface: var(--hither-glass-pop);
+  --hither-glass-border: rgba(15, 23, 42, 0.062);
+  --hither-glass-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
+  --hither-workspace-border: rgba(15, 23, 42, 0.055);
+  --hither-workspace-shadow: var(--hither-glass-rim), var(--hither-shadow-panel);
+  --hither-active-pill-bg: var(--hither-seg-lens);
+  --hither-active-pill-border: rgba(15, 23, 42, 0.055);
+  --hither-active-pill-shadow: var(--hither-shadow-lens);
+  --hither-surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hither-overlay-scrim: rgba(15, 23, 42, 0.14);
 }
+
 [data-theme='dark'] {
-  --color-text-secondary: var(--gray-800);
-  --color-text-tertiary: var(--gray-700);
-  --hither-workspace-border: color-mix(in srgb, #ffffff 9%, transparent);
-  --hither-workspace-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 12px 32px -14px rgb(0 0 0 / 0.55);
-  --hither-active-pill-bg: color-mix(in srgb, #ffffff 8%, var(--color-surface-secondary));
-  --hither-active-pill-border: color-mix(in srgb, #ffffff 10%, transparent);
-  --hither-active-pill-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 3px rgb(0 0 0 / 0.32);
-  --hither-surface-specular: inset 0 1px 0 rgb(255 255 255 / 0.07);
-  --hither-overlay-scrim: rgb(0 0 0 / 0.48);
+  /* Complete cool-obsidian ramp replacing Apps SDK UI's warm charcoal (#212121 / #303030 / #414141) and chalky alphas. */
+  --gray-0: #06060a;
+  --gray-25: #0a0a0e;
+  --gray-50: #0d0d11;
+  --gray-75: #101016;
+  --gray-100: #131319;
+  --gray-150: #16161d;
+  --gray-200: #0d0d11;
+  --gray-250: #191921;
+  --gray-300: #1c1c25;
+  --gray-350: #22222c;
+  --gray-400: #282834;
+  --gray-450: #323240;
+  --gray-500: #565664;
+  --gray-600: #6b6b78;
+  --gray-700: #9a9aa6;
+  --gray-800: #c8c8d2;
+  --gray-850: #dcdce4;
+  --gray-900: #e8e8ee;
+  --gray-950: #f5f5f7;
+  --gray-1000: #ffffff;
+  --color-text: #f5f5f7;
+  --color-text-primary: #f5f5f7;
+  --color-text-secondary: #9c9ca6;
+  --color-text-tertiary: #65656f;
+  --color-text-disabled: #54545e;
+  --color-surface: #0d0d11;
+  --color-surface-secondary: #131319;
+  --color-surface-tertiary: #191921;
+  --color-surface-elevated: #16161d;
+  --color-surface-elevated-secondary: #1e1e27;
+  --color-border-subtle: rgba(255, 255, 255, 0.055);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.13);
+  --color-border-primary-outline: rgba(255, 255, 255, 0.11);
+  --color-border-primary-outline-hover: rgba(255, 255, 255, 0.18);
+  --color-border-secondary-outline: rgba(255, 255, 255, 0.11);
+  --color-border-secondary-outline-hover: rgba(255, 255, 255, 0.18);
+  --color-background-primary-soft: rgba(255, 255, 255, 0.052);
+  --color-background-primary-soft-hover: rgba(255, 255, 255, 0.09);
+  --color-background-primary-soft-active: rgba(255, 255, 255, 0.125);
+  --color-background-primary-soft-alpha: rgba(255, 255, 255, 0.052);
+  --color-background-primary-soft-alpha-hover: rgba(255, 255, 255, 0.09);
+  --color-background-primary-soft-alpha-active: rgba(255, 255, 255, 0.125);
+  --color-background-secondary-soft: rgba(255, 255, 255, 0.048);
+  --color-background-secondary-soft-hover: rgba(255, 255, 255, 0.085);
+  --color-background-secondary-soft-active: rgba(255, 255, 255, 0.12);
+  --color-background-secondary-soft-alpha: rgba(255, 255, 255, 0.048);
+  --color-background-secondary-soft-alpha-hover: rgba(255, 255, 255, 0.085);
+  --color-background-secondary-soft-alpha-active: rgba(255, 255, 255, 0.12);
+  --color-background-secondary-solid: #282834;
+  --color-background-secondary-solid-hover: #323240;
+  --color-background-primary-ghost-hover: rgba(255, 255, 255, 0.06);
+  --color-background-primary-ghost-active: rgba(255, 255, 255, 0.095);
+  --color-background-secondary-ghost-hover: rgba(255, 255, 255, 0.06);
+  --color-background-secondary-ghost-active: rgba(255, 255, 255, 0.095);
+  --color-background-primary-solid: #f5f5f7;
+  --color-background-primary-solid-hover: #ffffff;
+  --color-text-primary-solid: #0b0b0e;
+  --color-ring: rgba(255, 255, 255, 0.36);
+  --shadow-hairline-color: rgb(255 255 255 / 7%);
+  --input-outline-border-color-hover: rgba(255, 255, 255, 0.16);
+  --input-outline-border-color-focus: rgba(255, 255, 255, 0.24);
+  --input-soft-border-color-focus: rgba(255, 255, 255, 0.16);
+  --switch-thumb-color: #0b0b0e;
+  --codeblock-background-color: rgba(255, 255, 255, 0.032);
+  --chat-background-color: #0d0d11;
+  --composer-background-color: #14141b;
+
+  --hither-ink: #f5f5f7;
+  --hither-ink-2: #9c9ca6;
+  --hither-ink-3: #65656f;
+  --hither-accent-solid: #f5f5f7;
+  --hither-accent-solid-hover: #ffffff;
+  --hither-accent-ink: #0b0b0e;
+  --hither-accent-tint: rgba(255, 255, 255, 0.075);
+  --hither-accent-tint-strong: rgba(255, 255, 255, 0.125);
+
+  /* Pure obsidian twilight atmosphere matching 181bb66d dark craft. */
+  --hither-desktop: #06060a;
+  --hither-desktop-ribbon: linear-gradient(
+    132deg,
+    transparent 24%,
+    rgba(186, 192, 245, 0.068) 45%,
+    rgba(255, 255, 255, 0.036) 50%,
+    transparent 70%
+  );
+  --hither-desktop-glow-1: radial-gradient(
+    960px 680px at 8% -4%,
+    rgba(148, 154, 218, 0.18),
+    transparent 58%
+  );
+  --hither-desktop-glow-2: radial-gradient(
+    880px 620px at 94% 104%,
+    rgba(124, 132, 198, 0.14),
+    transparent 58%
+  );
+  --hither-frame-bg: #07070c;
+  --hither-canvas-bg: rgba(13, 13, 17, 0.84);
+  --hither-canvas-solid: #0d0d11;
+
+  --hither-glass-sidebar: linear-gradient(168deg, rgba(23, 23, 30, 0.72), rgba(13, 13, 18, 0.66));
+  --hither-glass-pill: linear-gradient(180deg, rgba(40, 40, 48, 0.66), rgba(22, 22, 28, 0.56));
+  --hither-glass-player: linear-gradient(180deg, rgba(34, 34, 42, 0.7), rgba(18, 18, 24, 0.64));
+  --hither-glass-pop: linear-gradient(180deg, rgba(32, 32, 40, 0.84), rgba(20, 20, 26, 0.78));
+  --hither-glass-card: rgba(255, 255, 255, 0.028);
+  --hither-fill: rgba(255, 255, 255, 0.052);
+  --hither-fill-hover: rgba(255, 255, 255, 0.092);
+  --hither-surface-card: var(--hither-glass-card);
+  --hither-surface-hover: var(--hither-fill);
+  --hither-sep: rgba(255, 255, 255, 0.062);
+  --hither-sep-strong: rgba(255, 255, 255, 0.115);
+  --hither-hairline: var(--hither-sep);
+
+  /* Razor-fine specular glass sheen — zero chalky white outline. */
+  --hither-glass-rim:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.18), inset 0 -0.5px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.088);
+  --hither-glass-rim-soft:
+    inset 0 1px 0 rgba(255, 255, 255, 0.095), inset 0 0 0 0.5px rgba(255, 255, 255, 0.058);
+
+  --hither-shadow-panel: 0 22px 58px rgba(0, 0, 0, 0.56), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --hither-shadow-pill: 0 8px 24px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --hither-shadow-player: 0 24px 62px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.4);
+  --hither-shadow-pop: 0 26px 68px rgba(0, 0, 0, 0.7);
+  --hither-shadow-lens:
+    0 3px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0.5px rgba(255, 255, 255, 0.2),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.095);
+  --hither-seg-thumb-shadow:
+    0 1px 2.5px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.085);
+
+  --hither-seg-track: rgba(255, 255, 255, 0.048);
+  --hither-seg-lens: linear-gradient(180deg, rgba(66, 66, 76, 0.68), rgba(44, 44, 52, 0.6));
+  --hither-tx-active-bg: rgba(255, 255, 255, 0.052);
+  --hither-tx-active-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11), inset 0 0 0 0.5px rgba(255, 255, 255, 0.065),
+    0 8px 24px rgba(0, 0, 0, 0.24);
+
+  --hither-fade-top: linear-gradient(
+    180deg,
+    rgba(13, 13, 17, 0.94) 0%,
+    rgba(13, 13, 17, 0.62) 55%,
+    rgba(13, 13, 17, 0) 100%
+  );
+  --hither-fade-bottom: linear-gradient(
+    0deg,
+    rgba(13, 13, 17, 0.96) 0%,
+    rgba(13, 13, 17, 0.7) 56%,
+    rgba(13, 13, 17, 0) 100%
+  );
+  --hither-live-dot: #30d158;
+  --hither-orange: #ff9f0a;
+  --hither-mark-bg: rgba(255, 214, 10, 0.22);
+
+  --hither-glass-bg: var(--hither-glass-pill);
+  --hither-overlay-surface: var(--hither-glass-pop);
+  --hither-glass-border: rgba(255, 255, 255, 0.085);
+  --hither-glass-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
+  --hither-workspace-border: rgba(255, 255, 255, 0.075);
+  --hither-workspace-shadow: var(--hither-glass-rim), var(--hither-shadow-panel);
+  --hither-active-pill-bg: var(--hither-seg-lens);
+  --hither-active-pill-border: rgba(255, 255, 255, 0.09);
+  --hither-active-pill-shadow: var(--hither-shadow-lens);
+  --hither-surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --hither-overlay-scrim: rgba(0, 0, 0, 0.56);
 }
+
 @media (max-width: 1200px) {
   :root {
-    --hither-sidebar-width: 216px;
+    --hither-sidebar-width: 218px;
   }
 }

@@ -46,11 +46,24 @@ export function useFinance() {
   const [loading, setLoading] = useState(true);
   const latest = useRef(0),
     alive = useRef(true);
+  const controllerRef = useRef<AbortController | null>(null);
+  const inFlight = useRef(false);
+  const lastStartedAt = useRef(0);
   const refresh = useCallback(async (throwOnError = false) => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
     const request = ++latest.current;
+    inFlight.current = true;
+    lastStartedAt.current = Date.now();
     if (alive.current) setLoading(true);
     try {
-      const state = await financeRequest<FinanceState>('/state');
+      const state = await financeRequest<FinanceState>(
+        '/state',
+        undefined,
+        'GET',
+        controller.signal,
+      );
       if (!Array.isArray(state.accounts) || !Array.isArray(state.liabilities))
         throw new Error('账户数据尚未完整返回，请重试。');
       if (alive.current && request === latest.current) {
@@ -59,15 +72,26 @@ export function useFinance() {
       }
       return state;
     } catch (failure) {
+      if (controller.signal.aborted) {
+        if (throwOnError && alive.current && request === latest.current) throw failure;
+        return null;
+      }
       if (alive.current && request === latest.current)
         setError(failure instanceof Error ? failure.message : '财务数据读取失败，请重试。');
       if (throwOnError) throw failure;
       return null;
     } finally {
+      if (controllerRef.current === controller) {
+        controllerRef.current = null;
+        inFlight.current = false;
+      }
       if (alive.current && request === latest.current) setLoading(false);
     }
   }, []);
   const applyState = useCallback((state: FinanceState) => {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    inFlight.current = false;
     ++latest.current;
     if (alive.current) {
       setData(state);
@@ -83,7 +107,9 @@ export function useFinance() {
       void refresh();
     };
     const wake = () => {
-      if (!document.hidden) void refresh();
+      if (document.hidden) return;
+      if (inFlight.current || Date.now() - lastStartedAt.current < 300) return;
+      void refresh();
     };
     stream.addEventListener('state', changed);
     window.addEventListener('finance:changed', changed);
@@ -92,6 +118,9 @@ export function useFinance() {
     return () => {
       alive.current = false;
       ++latest.current;
+      controllerRef.current?.abort();
+      controllerRef.current = null;
+      inFlight.current = false;
       stream.close();
       window.removeEventListener('finance:changed', changed);
       window.removeEventListener('focus', wake);

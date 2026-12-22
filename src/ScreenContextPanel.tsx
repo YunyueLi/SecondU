@@ -145,7 +145,7 @@ export function ScreenContextPanel({
           controller.signal,
         );
       if (!mounted.current || generation.current !== request || controller.signal.aborted) return;
-      const content = `${question.trim() || t('请结合当前任务，帮我理解这张画面并建议下一步。', 'Use this frame and our current task to help me understand what to do next.')}\n\n${t('这是我主动分享的单帧画面，采集时间：', 'I explicitly shared this single frame at: ')}${stamp.toISOString()}${t('。仅作为当前对话材料，不据此建立长期个人事实。', '. Use it for this conversation; do not infer lasting personal facts from it.')}`;
+      const content = `${question.trim() || t('请结合当前任务分析这张画面，并给出下一步建议。', 'Analyze this frame in the context of our current task and suggest next steps.')}\n\n${t('共享屏幕截图（采集时间：', 'Shared screen frame (captured at: ')}${stamp.toISOString()}${t('），仅用于当前对话上下文。', '), for this conversation context only.')}`;
       // Once submitted, the task message is the durable record. Do not abort its
       // response and silently resend: an interrupted observation is not failure.
       await api(`/tasks/${task.id}/message`, {
@@ -189,11 +189,11 @@ export function ScreenContextPanel({
         {!sharing && (
           <div className="screen-preview-placeholder">
             <Desktop />
-            <strong>{t('一起看看眼前的事', 'Look at it together')}</strong>
+            <strong>{t('共享屏幕上下文', 'Share screen context')}</strong>
             <p>
               {t(
-                '选择窗口，再把需要帮助的画面交给分身。',
-                'Choose a window, then share the frame you want help with.',
+                '选择窗口或屏幕，将当前画面发送至对话作为上下文。',
+                'Select a window or screen to share a frame in this conversation.',
               )}
             </p>
           </div>
@@ -228,7 +228,7 @@ export function ScreenContextPanel({
             rows={3}
             value={question}
             onChange={event => setQuestion(event.target.value)}
-            placeholder={t('哪里需要一起想一想？', 'What would you like help with?')}
+            placeholder={t('输入关于当前画面的问题', 'Ask a question about this frame')}
           />
           <Button
             color="primary"
@@ -236,7 +236,7 @@ export function ScreenContextPanel({
             loading={sending}
             onClick={() => void sendFrame()}
           >
-            {t('把当前画面发给分身', 'Send this frame to your twin')}
+            {t('发送当前画面', 'Send current frame')}
           </Button>
           {!canSend && (
             <p>

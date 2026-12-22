@@ -124,10 +124,10 @@ export function RelationshipGraphHeader({
       <PageHeading
         title={t('关系图谱', 'Relationships')}
         description={t(
-          '查看人物联系、关系分组与关联记录。',
-          'Explore connections, groups and related records.',
+          '管理人物关系、分组与关联记录。',
+          'Manage people, groups, and linked records.',
         )}
-        compactDescription={t('查看人物联系与关联记录。', 'Explore people and connections.')}
+        compactDescription={t('管理人物关系与分组。', 'Manage people and groups.')}
         illustration="/art/page-connections-v2.png"
         action={
           <div className="network-toolbar">
@@ -376,7 +376,8 @@ export function RelationshipGraphHeader({
           }}
         >
           <Input
-            variant="outline"
+            className="network-search-input"
+            variant="soft"
             size="md"
             startAdornment={<Search />}
             aria-label={t('搜索人物', 'Search people')}
@@ -420,7 +421,7 @@ export function RelationshipGraphHeader({
                 </button>
               ))}
               {matches.length === 0 && (
-                <span>{t('试试其他姓名或调整筛选', 'Try another name or change the filters')}</span>
+                <span>{t('请调整姓名或筛选条件', 'Adjust the name or filter settings')}</span>
               )}
             </div>
           )}
@@ -490,8 +491,10 @@ export function RelationshipGraphHeader({
           </Menu.Content>
         </Menu>
         <Select
+          variant="soft"
           size="md"
           block={false}
+          triggerClassName="network-relation-filter"
           value={category}
           options={[
             { value: 'all', label: t('全部关系', 'All relationships') },

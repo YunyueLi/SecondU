@@ -115,8 +115,7 @@ export function SourceMediaImport({
             maxLength={300}
             disabled={locked}
             placeholder={
-              attachments.readyAttachments[0]?.name ||
-              t('为这些原件起个名字', 'A name for these originals')
+              attachments.readyAttachments[0]?.name || t('输入资料名称', 'Enter a title')
             }
             onChange={event => setTitle(event.target.value)}
           />
@@ -128,16 +127,16 @@ export function SourceMediaImport({
             value={text}
             disabled={locked}
             placeholder={t(
-              '这是什么时候、什么地方的记录？不知道也可以留空。',
-              'When and where was this recorded? Leave blank if unknown.',
+              '补充时间、地点或相关背景（可选）',
+              'Add time, location, or context (optional)',
             )}
             onChange={event => setText(event.target.value)}
           />
         </Field>
         <p className="cog-muted">
           {t(
-            '保存原件不会自动生成个人理解。视频可在资料库回看，目前暂不支持视频理解。',
-            'Saving originals does not create personal insights. Videos can be played in the library; video understanding is not yet supported.',
+            '原件本地保存，支持在资料库回看视频（暂不支持视频内容解析）。',
+            'Originals are saved locally. Videos can be played in the library (video content analysis is not supported yet).',
           )}
         </p>
         <ErrorNotice error={error} />

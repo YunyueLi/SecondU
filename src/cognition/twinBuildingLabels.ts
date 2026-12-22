@@ -12,11 +12,11 @@ export const emptySnapshot: TwinBuildingSnapshot = {
 
 export const captureLabel = (capture: TwinCapture) =>
   ({
-    queued: t('已保存，等待处理', 'Saved, ready to process'),
-    running: t('正在理解这份材料', 'Working through this material'),
-    review: t('有理解想和你确认', 'Ready for your review'),
-    completed: t('已完成审阅', 'Reviewed'),
-    failed: t('处理未完成', 'Processing interrupted'),
+    queued: t('待处理', 'Queued'),
+    running: t('正在分析', 'Analyzing'),
+    review: t('待确认', 'Pending review'),
+    completed: t('已确认', 'Reviewed'),
+    failed: t('处理失败', 'Processing failed'),
   })[capture.status];
 
 export const candidateText = (candidate: TwinCandidate) =>
@@ -28,17 +28,17 @@ export const candidateText = (candidate: TwinCandidate) =>
 
 export const candidateKind = (candidate: TwinCandidate) =>
   ({
-    fact: t('关于你', 'About you'),
-    person: t('与你有关的人', 'A person in your life'),
-    event: t('一段经历', 'An experience'),
+    fact: t('个人画像', 'Profile'),
+    person: t('相关人物', 'Person'),
+    event: t('事件记录', 'Event'),
   })[candidate.kind];
 
 export const reviewLabel = (status: TwinCandidate['status']) =>
   ({
-    pending: t('待你确认', 'Awaiting your review'),
+    pending: t('待确认', 'Pending'),
     accepted: t('已确认', 'Confirmed'),
-    corrected: t('已按你的表述修订', 'Corrected by you'),
-    rejected: t('未采用', 'Not adopted'),
+    corrected: t('已修订', 'Revised'),
+    rejected: t('未采用', 'Dismissed'),
   })[status];
 
 export function buildTwinGalleryItems(data: Bootstrap): MaterialGalleryItem[] {
@@ -55,8 +55,8 @@ export function buildTwinGalleryItems(data: Bootstrap): MaterialGalleryItem[] {
       id: 'sources',
       title: t('已有资料', 'Existing sources'),
       description: t(
-        '从同一资料库继续，保留每份原文。',
-        'Continue from your library, with every original preserved.',
+        '浏览资料库中的已有文件与原文。',
+        'Browse saved files and original records in your library.',
       ),
       kind: 'sources',
       availability: added(data.sources.length > 0),
@@ -64,7 +64,7 @@ export function buildTwinGalleryItems(data: Bootstrap): MaterialGalleryItem[] {
     {
       id: 'text',
       title: t('文字与笔记', 'Text and notes'),
-      description: t('导入文字文件，或粘贴一段笔记。', 'Import a text file or paste a note.'),
+      description: t('导入文本文件或粘贴笔记内容。', 'Import a text file or paste notes.'),
       kind: 'text',
       availability: added(
         data.sources.some(
@@ -78,20 +78,14 @@ export function buildTwinGalleryItems(data: Bootstrap): MaterialGalleryItem[] {
     {
       id: 'media',
       title: t('相册', 'Photos and videos'),
-      description: t(
-        '保存真实照片、截图与视频原件。',
-        'Save original photos, screenshots and videos.',
-      ),
+      description: t('导入照片、截图或视频文件。', 'Import photos, screenshots, and videos.'),
       kind: 'media',
       availability: added(data.sources.some(hasMedia)),
     },
     {
       id: 'chat',
       title: t('聊天记录', 'Conversations'),
-      description: t(
-        '导入已有聊天，先预览，再保存。',
-        'Preview exported conversations before saving.',
-      ),
+      description: t('导入外部聊天记录并预览内容。', 'Import and preview exported chat records.'),
       kind: 'conversation',
       availability: added(
         data.sources.some(source => source.kind === 'conversation') ||
@@ -102,18 +96,18 @@ export function buildTwinGalleryItems(data: Bootstrap): MaterialGalleryItem[] {
       id: 'memory',
       title: t('已有记忆', 'Existing memory'),
       description: t(
-        '带入背景与偏好，由你核对后采用。',
-        'Bring existing context and review what to keep.',
+        '导入已整理的背景与偏好，确认后启用。',
+        'Import existing background and preferences for review.',
       ),
       kind: 'memory',
       availability: added(data.sources.some(source => !!source.memoryImport)),
     },
     {
       id: 'connector',
-      title: t('连接资料', 'Connect sources'),
+      title: t('连接资料', 'Connections'),
       description: t(
-        '管理已连接的资料与通信工具。',
-        'Manage connected sources and messaging tools.',
+        '管理外部数据源与通信连接。',
+        'Manage connected data sources and messaging tools.',
       ),
       kind: 'connector',
       availability: (data.connectors || []).some(item => item.enabled && item.status === 'ready')
@@ -122,10 +116,10 @@ export function buildTwinGalleryItems(data: Bootstrap): MaterialGalleryItem[] {
     },
     {
       id: 'write',
-      title: t('说说自己', 'Tell me about you'),
+      title: t('手动输入', 'Manual entry'),
       description: t(
-        '留下一段经历、想法，或最近的变化。',
-        'Share an experience, a thought or a recent change.',
+        '记录个人经历、偏好或近期变化。',
+        'Add personal background, preferences, or recent updates.',
       ),
       kind: 'write',
     },

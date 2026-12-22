@@ -73,7 +73,6 @@
   overflow: auto;
   min-height: 0;
   flex: 1;
-  scrollbar-gutter: stable;
 }
 .ag-room-candidate {
   display: flex;
@@ -141,7 +140,6 @@
 .ag-room-selection {
   gap: 20px;
   overflow: auto;
-  scrollbar-gutter: stable;
   padding-right: 2px;
 }
 .ag-room-roster {

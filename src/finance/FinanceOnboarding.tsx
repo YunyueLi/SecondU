@@ -86,16 +86,16 @@ export function FinanceOnboarding({
       <header>
         <CreditCard aria-hidden="true" />
         <h2 id="finance-onboarding-title">
-          {step === 'manual' ? '添加第一个账户' : hasAccounts ? '账户已准备好' : '把账户放在一起'}
+          {step === 'manual' ? '添加账户' : hasAccounts ? '账户已就绪' : '添加财务账户'}
         </h2>
         <p>
           {step === 'manual'
-            ? '从一个常用账户开始，其他账户可以稍后补充。'
+            ? '先添加一个常用账户，后续可随时补充其他账户。'
             : hasAccounts
-              ? `已找到 ${state.accounts.length} 个账户。选择展示币种后，即可查看资产全景。`
+              ? `已找到 ${state.accounts.length} 个账户。选择展示币种后即可查看资产全景。`
               : initial?.method === 'connector'
-                ? '完成连接后返回这里，即可查看账户预览。'
-                : '连接已有账户，或先手动记录余额。'}
+                ? '完成连接后返回此页，即可查看账户预览。'
+                : '连接已有账户，或先手动录入余额。'}
         </p>
       </header>
       {step !== 'manual' && (

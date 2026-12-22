@@ -2,7 +2,7 @@
   position: relative;
 }
 .composer-connectors-trigger.has-selection {
-  background: var(--color-surface-secondary);
+  background: var(--hither-fill);
 }
 .connector-count {
   position: absolute;
@@ -25,7 +25,7 @@
   color: var(--color-text-secondary);
 }
 .connector-popover footer {
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
   padding: 7px 0 0;
   margin-top: 6px;
 }
@@ -43,10 +43,11 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
+  transition: background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .connector-choice:hover {
-  background: var(--color-surface-secondary);
+  background: var(--hither-fill);
 }
 .connector-choice > svg {
   width: 22px;
@@ -119,7 +120,7 @@
 .connector-directory-tabs {
   display: flex;
   gap: 24px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
   margin-top: 17px;
 }
 .connector-directory-tabs > button {
@@ -131,16 +132,16 @@
   border-bottom: 2px solid transparent;
   border-radius: 0;
   padding: 11px 0 12px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: var(--hither-font-label, 14px);
   line-height: 20px;
   cursor: pointer;
   white-space: nowrap;
 }
 .connector-directory-tabs > button[aria-selected='true'] {
-  color: var(--color-text);
-  border-bottom-color: var(--color-text);
-  font-weight: 550;
+  color: var(--hither-ink);
+  border-bottom-color: var(--hither-ink);
+  font-weight: 600;
 }
 .connector-directory-tabs:has(.sliding-tab-indicator[data-ready='true'])
   > button[aria-selected='true'] {
@@ -154,22 +155,48 @@
   line-height: 20px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .connector-directory-filters {
-  display: flex;
+  display: inline-flex;
   flex-wrap: nowrap;
-  gap: 3px;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
   margin: 14px 0 16px;
+  border-radius: var(--hither-radius-pill, 9999px);
+  background: var(--hither-seg-track);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
   overflow-x: auto;
-  scrollbar-width: thin;
-  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.connector-directory-filters::-webkit-scrollbar {
+  display: none;
 }
 .connector-directory-filters button {
   font-size: var(--hither-font-meta, 12px);
-  padding-inline: 9px;
+  padding-inline: 12px;
+  border-radius: var(--hither-radius-pill, 9999px);
+  color: var(--hither-ink-2);
   flex: none;
   white-space: nowrap;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
+}
+.connector-directory-filters button:hover {
+  color: var(--hither-ink);
+  --button-background-color: var(--hither-fill);
+}
+.connector-directory-filters button[data-selected],
+.connector-directory-filters button[aria-pressed='true'] {
+  background: var(--hither-seg-lens);
+  box-shadow: var(--hither-seg-thumb-shadow);
+  color: var(--hither-ink);
+  font-weight: 600;
+  --button-background-color: transparent;
+  --button-background-color-hover: transparent;
 }
 .connector-service-grid {
   display: grid;
@@ -182,18 +209,19 @@
   gap: 8px;
   min-width: 0;
   text-align: left;
-  padding: 12px 14px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--hither-glass-card);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--hither-glass-rim-soft);
   cursor: pointer;
   transition:
-    background 0.12s,
-    border-color 0.12s;
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .connector-service-card:hover {
-  background: var(--color-surface-secondary);
-  border-color: var(--color-border);
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
 }
 .connector-service-card:focus-visible,
 .connector-directory-tabs > button:focus-visible,
@@ -219,7 +247,7 @@
 .connector-service-card-top strong {
   font-size: var(--hither-font-label, 14px);
   line-height: 1.5;
-  font-weight: 550;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -250,9 +278,9 @@
   width: 36px;
   height: 36px;
   flex: 0 0 36px;
-  border-radius: 8px;
-  color: var(--color-text);
-  background: var(--color-surface-secondary);
+  border-radius: 10px;
+  color: var(--hither-ink);
+  background: var(--hither-fill);
 }
 .connector-service-icon img,
 .connector-service-icon svg {
@@ -264,7 +292,7 @@
   display: contents;
 }
 .connector-service-icon > span {
-  font-weight: 650;
+  font-weight: 600;
   font-size: 20px;
   letter-spacing: -0.05em;
 }
@@ -284,7 +312,7 @@
 }
 .connector-local-section > h3 {
   font-size: var(--hither-font-label, 14px);
-  font-weight: 550;
+  font-weight: 600;
   margin: 0 0 12px;
 }
 .connector-local-options {
@@ -297,12 +325,20 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  padding: 15px 13px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 10px;
-  background: none;
+  padding: 15px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   cursor: pointer;
   text-align: left;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
+}
+.connector-local-options button:hover {
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
 }
 .connector-local-options button > svg {
   width: 20px;
@@ -323,7 +359,7 @@
 }
 .connector-local-options strong {
   font-size: var(--hither-font-caption, 13px);
-  font-weight: 550;
+  font-weight: 600;
 }
 .connector-local-options small {
   font-size: var(--hither-font-meta, 12px);
@@ -344,7 +380,7 @@
 }
 .connector-my-empty h3 {
   font-size: var(--hither-font-label, 14px);
-  font-weight: 550;
+  font-weight: 600;
   margin: 0;
 }
 .connector-my-empty p {
@@ -379,7 +415,7 @@
 .connector-detail-hero h3 {
   margin: 0 0 5px;
   font-size: 20px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .connector-detail-hero p {
   margin: 0;
@@ -393,7 +429,7 @@
   margin: 0;
   gap: 14px;
   padding: 17px 0;
-  border-block: 1px solid var(--color-border-subtle);
+  border-block: 1px solid var(--hither-sep);
 }
 .connector-detail-facts > div {
   display: flex;
@@ -411,7 +447,7 @@
 .connector-detail-requirement h4,
 .connector-detail-existing h4 {
   font-size: var(--hither-font-caption, 13px);
-  font-weight: 550;
+  font-weight: 600;
   margin: 0 0 9px;
 }
 .connector-detail-requirement p {
@@ -444,7 +480,7 @@
   width: 100%;
   padding: 12px 0;
   border: 0;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
   background: none;
   text-align: left;
   cursor: pointer;
@@ -508,7 +544,7 @@
   line-height: 1.85;
 }
 .connector-oauth-config {
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
   padding-top: 17px;
 }
 .connector-oauth-config > summary,
@@ -569,13 +605,14 @@
   align-items: flex-start;
   gap: 12px;
   padding: 17px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 9px;
-  background: var(--color-surface-secondary);
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .connector-oauth-pending strong {
   font-size: var(--hither-font-caption, 13px);
-  font-weight: 550;
+  font-weight: 600;
 }
 .connector-oauth-pending > a {
   display: inline-flex;
@@ -660,7 +697,7 @@
   height: 23px;
 }
 .connector-service-icon.service-figma {
-  background: #fff;
+  background: var(--hither-fill);
 }
 .connector-service-icon.service-canva,
 .connector-service-icon.service-hugging-face,

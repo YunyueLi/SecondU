@@ -1,5 +1,5 @@
 import type { WorkflowSelection } from './agents/workflowModel';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
 import { LoadingIndicator } from '@openai/apps-sdk-ui/components/Indicator';
 import {
@@ -30,7 +30,10 @@ import { ArtifactCard } from './design-system/ArtifactCard';
 import { ScreenContextPanel } from './ScreenContextPanel';
 import { t, getLocale } from './i18n';
 import './task-workbench.css';
-import { TeamRunGraph } from './agents/TeamRunGraph';
+
+const TeamRunGraph = lazy(() =>
+  import('./agents/TeamRunGraph').then(m => ({ default: m.TeamRunGraph })),
+);
 
 export type WorkbenchTab = 'files' | 'activity' | 'computer' | 'workflow';
 function currentActivityTask(task: Task): Task {
@@ -226,18 +229,20 @@ export function TaskWorkbench({
   const Icon = tab === 'files' ? Document : tab === 'computer' ? Desktop : Code;
   if (tab === 'workflow')
     return (
-      <TeamRunGraph
-        onClose={onClose}
-        initialSelection={workflowSelection}
-        onSelectionChange={onWorkflowSelection}
-        task={task}
-        agents={data.agents}
-        data={data}
-        onRefresh={onRefresh}
-        onArtifact={onArtifact}
-        onActivity={() => onTab('activity')}
-        onEvent={onEvent}
-      />
+      <Suspense fallback={null}>
+        <TeamRunGraph
+          onClose={onClose}
+          initialSelection={workflowSelection}
+          onSelectionChange={onWorkflowSelection}
+          task={task}
+          agents={data.agents}
+          data={data}
+          onRefresh={onRefresh}
+          onArtifact={onArtifact}
+          onActivity={() => onTab('activity')}
+          onEvent={onEvent}
+        />
+      </Suspense>
     );
   return (
     <section className="task-workbench" aria-label={titles[tab]}>

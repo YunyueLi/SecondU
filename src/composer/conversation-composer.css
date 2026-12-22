@@ -75,9 +75,10 @@
   max-width: calc(100vw - 24px);
   padding: 16px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 8px 28px rgb(0 0 0 / 0.12);
+  background: var(--hither-glass-pop);
+  -webkit-backdrop-filter: var(--hither-blur-pop, blur(36px) saturate(200%));
+  backdrop-filter: var(--hither-blur-pop, blur(36px) saturate(200%));
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
 }
 .context-usage-popover[data-state='open'] {
   animation: context-usage-enter 0.16s ease-out;
@@ -124,13 +125,11 @@
 }
 @keyframes context-usage-enter {
   from {
-    opacity: 0.5;
-    filter: blur(2px);
-    transform: translateY(3px) scale(0.98);
+    opacity: 0;
+    transform: translate3d(0, 3px, 0) scale(0.98);
   }
   to {
     opacity: 1;
-    filter: blur(0);
     transform: none;
   }
 }

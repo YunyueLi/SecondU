@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -23,8 +25,12 @@ import {
   type DraftAttachment,
 } from './attachmentState';
 import './attachments.css';
-import { FinanceContextCard, isFinanceContextAttachment } from '../finance/FinanceContextCard';
+import { isFinanceContextAttachment } from './financeAttachmentCheck';
 export type { AttachmentRef, DraftAttachment, AttachmentUploader } from './attachmentState';
+
+const FinanceContextCard = lazy(() =>
+  import('../finance/FinanceContextCard').then(m => ({ default: m.FinanceContextCard })),
+);
 
 function base64File(file: File, signal: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -215,7 +221,9 @@ export function AttachmentDrafts({
                 mime: item.file.type,
                 size: item.file.size,
               }) ? (
-                <FinanceContextCard file={item.file} />
+                <Suspense fallback={null}>
+                  <FinanceContextCard file={item.file} />
+                </Suspense>
               ) : (
                 <>
                   {item.previewUrl ? (
@@ -324,7 +332,9 @@ export function MessageAttachments({ attachments }: { attachments: AttachmentRef
           if (isFinanceContextAttachment(attachment))
             return (
               <div className="finance-context-attachment" key={attachment.id}>
-                <FinanceContextCard url={url} name={attachment.name} />
+                <Suspense fallback={null}>
+                  <FinanceContextCard url={url} name={attachment.name} />
+                </Suspense>
               </div>
             );
           return attachment.kind === 'image' && previewableImage(attachment.mime) ? (

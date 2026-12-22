@@ -38,9 +38,17 @@
 .remote-support,
 .remote-feedback > p {
   font-size: var(--hither-font-caption);
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   line-height: 1.65;
   overflow-wrap: anywhere;
+}
+.remote-computers > .remote-support[role='status'] {
+  margin: 0 0 20px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+  color: var(--hither-ink-2);
 }
 .remote-feedback:empty {
   display: none;
@@ -68,9 +76,10 @@
   height: 36px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
-  background: var(--color-background-secondary);
-  color: var(--color-text-secondary);
+  border-radius: 10px;
+  background: var(--hither-fill);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
+  color: var(--hither-ink-2);
 }
 .remote-device-icon svg {
   width: 22px;
@@ -149,14 +158,16 @@
   max-width: 50ch;
 }
 .settings-workspace .remote-empty h3 {
-  font-size: var(--hither-font-section-title);
-  font-weight: 550;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: 1.5;
+  margin: 0;
 }
 .remote-empty p {
   font-size: var(--hither-font-body);
   line-height: 1.7;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   margin: 8px 0 20px;
 }
 .remote-ssh-note {

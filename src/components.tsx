@@ -9,11 +9,7 @@ import { Badge } from '@openai/apps-sdk-ui/components/Badge';
 import { Alert } from '@openai/apps-sdk-ui/components/Alert';
 import { EmptyMessage } from '@openai/apps-sdk-ui/components/EmptyMessage';
 import { LoadingIndicator } from '@openai/apps-sdk-ui/components/Indicator';
-import { Markdown } from '@openai/apps-sdk-ui/components/Markdown';
-import { TextLink } from '@openai/apps-sdk-ui/components/TextLink';
 import { CloseBold } from '@openai/apps-sdk-ui/components/Icon';
-import { LinkChip } from './composer/LinkChip';
-import { remarkHitherLinks } from './composer/remarkLinks';
 import { StartupScreen } from './StartupScreen';
 import {
   ThemeDecoration,
@@ -190,32 +186,7 @@ export function PageToolbar({
     </div>
   );
 }
-const contentComponents = {
-  a: ({ href, children }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <LinkChip href={href}>{children}</LinkChip>
-  ),
-  img: ({ src, alt }: React.ImgHTMLAttributes<HTMLImageElement>) => (
-    <TextLink
-      as="a"
-      href={typeof src === 'string' ? src : undefined}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {alt || t('查看图片', 'View image')}
-    </TextLink>
-  ),
-};
-export function RichText({ children, className }: { children: string; className?: string }) {
-  return (
-    <Markdown
-      className={`rich-text ${className || ''}`}
-      components={contentComponents}
-      remarkPlugins={[remarkHitherLinks]}
-    >
-      {children}
-    </Markdown>
-  );
-}
+export { RichText } from './RichText';
 export function Dialog({
   title,
   children,

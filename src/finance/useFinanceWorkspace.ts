@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { t } from '../i18n';
+import { t, useLocale } from '../i18n';
 import { accountTypeLabel, accountTypeOf } from '../../shared/asset-taxonomy.mjs';
 import { financeAssetTypeLabel, financeLiabilityTypeLabel } from './labels';
 import { type FinanceDestination } from './FinanceDashboard';
@@ -44,6 +44,7 @@ export function useFinanceWorkspace({
   onNavigate?: (section: string) => void;
   onAsk?: (context: FinanceQuestion) => void;
 }) {
+  const locale = useLocale();
   const sections = financeSectionLabels();
   const { data, error, loading, refresh, applyState } = useFinance();
   const [page, setPage] = useState<FinanceSection>(() => financePageOf(section));
@@ -125,8 +126,14 @@ export function useFinanceWorkspace({
     filter,
   );
   const accountRows = useMemo(() => (data ? displayAccounts(data) : []), [data]);
-  const summary = data ? summaryFor(data, chosenCurrency, nativeCurrency) : null;
-  const allRows = data ? [...accountRows, ...data.liabilities] : [];
+  const summary = useMemo(
+    () => (data ? summaryFor(data, chosenCurrency, nativeCurrency) : null),
+    [data, chosenCurrency, nativeCurrency],
+  );
+  const allRows = useMemo(
+    () => (data ? [...accountRows, ...data.liabilities] : []),
+    [data, accountRows],
+  );
   const activeAccount =
     modal && 'id' in modal ? allRows.find(account => account.id === modal.id) : undefined;
   const reconcilePosition =
@@ -136,34 +143,46 @@ export function useFinanceWorkspace({
   const positionAccounts = accountRows.filter(account => account.canAddPosition === true);
   const needOnboarding = Boolean(data && !data.metadata?.onboarding?.completed);
   const showOnboarding = needOnboarding && page === 'overview';
-  const availableCurrencies = [...new Set(allRows.map(account => account.currency))].sort();
-  const sectionRows = page === 'liabilities' ? data?.liabilities || [] : accountRows;
-  const typeOptions = [
-    {
-      value: 'ALL',
-      label:
-        page === 'liabilities'
-          ? t('全部负债类型', 'All liability types')
-          : t('全部资产类型', 'All asset types'),
-    },
-    ...new Map(
-      sectionRows.map(account => [
-        accountTypeOf(account),
-        { value: accountTypeOf(account), label: financeAccountTypeLabel(account) },
-      ]),
-    ).values(),
-  ];
-  const listRows = sectionRows.filter(
-    account =>
-      (typeFilter === 'ALL' || accountTypeOf(account) === typeFilter) &&
-      (filter === 'ALL' || account.currency === filter) &&
-      (!query.trim() ||
-        [account.name, account.description, account.provider, account.currency]
-          .filter(Boolean)
-          .join(' ')
-          .toLocaleLowerCase()
-          .includes(query.trim().toLocaleLowerCase())),
+  const availableCurrencies = useMemo(
+    () => [...new Set(allRows.map(account => account.currency))].sort(),
+    [allRows],
   );
+  const sectionRows = useMemo(
+    () => (page === 'liabilities' ? data?.liabilities || [] : accountRows),
+    [page, data?.liabilities, accountRows],
+  );
+  const typeOptions = useMemo(
+    () => [
+      {
+        value: 'ALL',
+        label:
+          page === 'liabilities'
+            ? t('全部负债类型', 'All liability types')
+            : t('全部资产类型', 'All asset types'),
+      },
+      ...new Map(
+        sectionRows.map(account => [
+          accountTypeOf(account),
+          { value: accountTypeOf(account), label: financeAccountTypeLabel(account) },
+        ]),
+      ).values(),
+    ],
+    [page, sectionRows, locale],
+  );
+  const listRows = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase();
+    return sectionRows.filter(
+      account =>
+        (typeFilter === 'ALL' || accountTypeOf(account) === typeFilter) &&
+        (filter === 'ALL' || account.currency === filter) &&
+        (!term ||
+          [account.name, account.description, account.provider, account.currency]
+            .filter(Boolean)
+            .join(' ')
+            .toLocaleLowerCase()
+            .includes(term)),
+    );
+  }, [sectionRows, typeFilter, filter, query]);
 
   const openHoldings = (id: string) => {
     setHoldingAccount(id);

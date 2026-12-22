@@ -195,8 +195,8 @@ export function SourceTextImport({
         </Field>
         <p className="cog-muted">
           {t(
-            '资料保存在这台电脑。导入不会自动生成已确认的事实。',
-            'Saved on this computer. Importing does not confirm facts automatically.',
+            '本地保存至资料库，经你确认后才会更新个人画像。',
+            'Saved locally to your library. Confirmed items update your profile.',
           )}
         </p>
         <ErrorNotice error={submission.error || fileImport.error} />

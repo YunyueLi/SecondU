@@ -13,6 +13,7 @@ import { api } from '../api';
 import { t } from '../i18n';
 import { isSelfAgent } from './agentProfiles';
 import type { AgentPanelView } from './AgentWorkPanel';
+import './agent-work-panel.css';
 
 export type OpenAgentDetails = (
   agent: AgentProfile,

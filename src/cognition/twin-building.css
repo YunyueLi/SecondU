@@ -2,25 +2,22 @@
   max-width: 1160px;
 }
 .twin-building {
-  --twin-ink: color-mix(in srgb, var(--color-text-primary) 82%, #796886);
-  --twin-muted: var(--color-text-secondary);
-  --twin-line: var(--color-border-subtle);
-  --twin-wash: color-mix(in srgb, var(--color-background-primary) 94%, #b6a5c6);
+  --twin-ink: var(--hither-ink);
+  --twin-muted: var(--hither-ink-2);
+  --twin-line: var(--hither-sep);
+  --twin-wash: var(--hither-fill);
   min-width: 0;
-  color: var(--color-text-primary);
+  color: var(--hither-ink);
   padding: 3px 4px 48px;
-  caret-color: var(--twin-ink);
+  caret-color: var(--hither-ink);
   font-size: var(--hither-font-body);
   line-height: 1.65;
-}
-.twin-building ::selection {
-  background: color-mix(in srgb, #b6a5c6 32%, transparent);
 }
 .twin-building a {
   text-underline-offset: 4px;
 }
 .twin-building :is(button, a, summary):focus-visible {
-  outline: 2px solid var(--twin-ink);
+  outline: 2px solid var(--hither-ink);
   outline-offset: 4px;
 }
 .twin-building :is(button, a) {
@@ -39,8 +36,8 @@
 .twin-building-heading h1 {
   font-size: clamp(25px, 2.6vw, 32px);
   line-height: 1.35;
-  letter-spacing: -0.025em;
-  font-weight: 560;
+  letter-spacing: -0.028em;
+  font-weight: 600;
   color: var(--twin-ink);
   text-wrap: balance;
 }
@@ -132,8 +129,8 @@
 }
 .twin-capture-intro h2 {
   font-size: 21px;
-  font-weight: 550;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   line-height: 1.4;
   color: var(--twin-ink);
   text-wrap: balance;
@@ -145,15 +142,19 @@
   margin-bottom: 18px;
 }
 .twin-capture-composer {
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: var(--color-background-primary);
-  padding: 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+  padding: 16px;
   min-width: 0;
-  transition: border-color var(--hither-motion-fast);
+  transition:
+    background 180ms var(--ease-continuity),
+    box-shadow 200ms var(--ease-continuity);
 }
 .twin-capture-composer:focus-within {
-  border-color: color-mix(in srgb, var(--twin-ink) 45%, var(--color-border));
+  background: var(--hither-tx-active-bg);
+  box-shadow: var(--hither-tx-active-rim);
 }
 .twin-capture-composer > div:has(> textarea) {
   background: transparent;
@@ -173,7 +174,7 @@
   resize: none;
 }
 .twin-capture-composer textarea::placeholder {
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-3);
   opacity: 0.9;
 }
 .twin-capture-composer .attachment-drafts {
@@ -198,8 +199,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  margin-top: 13px;
+  gap: 6px;
+  margin-top: 14px;
 }
 .twin-capture-purpose > button {
   display: flex;
@@ -207,20 +208,28 @@
   justify-content: center;
   gap: 5px;
   min-height: 32px;
-  padding: 4px 9px;
+  padding: 5px 13px;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--twin-muted);
+  border-radius: 9999px;
+  background: var(--hither-fill);
+  color: var(--hither-ink-2);
   font-size: var(--hither-font-caption);
   cursor: pointer;
+  transition:
+    background 160ms var(--ease-continuity),
+    color 160ms var(--ease-continuity),
+    transform 200ms var(--hither-spring);
 }
 .twin-capture-purpose > button[aria-pressed='true'] {
-  background: var(--twin-wash);
-  color: var(--twin-ink);
+  background: var(--hither-accent-solid);
+  color: var(--hither-accent-ink);
 }
-.twin-capture-purpose > button:hover {
-  background: var(--color-background-secondary);
+.twin-capture-purpose > button:hover:not([aria-pressed='true']) {
+  background: var(--hither-fill-hover);
+  color: var(--hither-ink);
+}
+.twin-capture-purpose > button:active {
+  transform: scale(0.95);
 }
 .twin-capture-purpose > button:disabled {
   opacity: 0.5;
@@ -231,8 +240,8 @@
   height: 14px;
 }
 .twin-capture-footnote {
-  margin: 7px 2px 0;
-  color: var(--twin-muted);
+  margin: 8px 2px 0;
+  color: var(--hither-ink-3);
   font-size: var(--hither-font-meta);
   line-height: 1.7;
 }
@@ -273,7 +282,7 @@
   align-items: center;
   gap: 10px;
   justify-content: space-between;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: var(--hither-font-caption);
 }
 .twin-building-body {
@@ -296,8 +305,8 @@
 }
 .twin-section-heading h2 {
   font-size: var(--hither-font-section-title);
-  font-weight: 550;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--twin-ink);
 }
 .twin-section-heading > a {
@@ -350,6 +359,7 @@
 .twin-capture-list {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 .twin-capture-row {
   display: flex;
@@ -357,19 +367,27 @@
   gap: 12px;
   min-width: 0;
   width: 100%;
-  min-height: 78px;
+  min-height: 76px;
   text-align: left;
   border: 0;
   border-bottom: 1px solid var(--twin-line);
+  border-radius: 12px;
   background: transparent;
-  padding: 15px 6px;
+  padding: 14px 12px;
   cursor: pointer;
-  color: var(--color-text-primary);
-  transition: background var(--hither-motion-fast);
+  color: var(--hither-ink);
+  transition:
+    background 180ms var(--ease-continuity),
+    box-shadow 180ms var(--ease-continuity);
 }
-.twin-capture-row:hover,
+.twin-capture-row:hover {
+  background: var(--hither-fill);
+  border-bottom-color: transparent;
+}
 .twin-capture-row.is-selected {
-  background: var(--twin-wash);
+  background: var(--hither-tx-active-bg);
+  box-shadow: var(--hither-tx-active-rim);
+  border-bottom-color: transparent;
 }
 .twin-capture-row > svg {
   width: 16px;
@@ -433,9 +451,11 @@
 }
 .twin-capture-detail {
   margin-top: 18px;
-  border: 1px solid var(--twin-line);
-  border-radius: 14px;
-  padding: 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+  padding: 22px;
   scroll-margin-top: 30px;
   min-width: 0;
 }
@@ -450,13 +470,16 @@
 }
 .twin-capture-detail > header h3 {
   font-size: 17px;
-  font-weight: 550;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.6;
   margin-top: 9px;
+  color: var(--hither-ink);
   overflow-wrap: anywhere;
 }
 .twin-capture-detail > header > button {
   flex-shrink: 0;
+  border-radius: 9999px !important;
 }
 .twin-original {
   margin-top: 13px;
@@ -483,7 +506,7 @@
 .twin-suggestion-history > summary svg {
   width: 13px;
   height: 13px;
-  transition: transform 0.2s ease;
+  transition: transform 200ms var(--ease-continuity);
 }
 .twin-original[open] > summary svg,
 .twin-processing-history[open] > summary svg,
@@ -498,7 +521,6 @@
   margin-top: 10px;
   max-height: 280px;
   overflow: auto;
-  scrollbar-color: var(--color-border) transparent;
   scrollbar-width: thin;
 }
 .twin-capture-summary {
@@ -539,12 +561,13 @@
 }
 .twin-capture-error {
   margin-top: 16px;
-  padding: 14px;
-  border-radius: 10px;
-  background: var(--color-background-secondary);
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .twin-capture-error > strong {
-  font-weight: 550;
+  font-weight: 500;
   font-size: var(--hither-font-caption);
 }
 .twin-capture-error > p {
@@ -567,7 +590,8 @@
 .twin-review-intro h4 {
   font-size: 17px;
   line-height: 1.5;
-  font-weight: 550;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .twin-review-intro p {
   font-size: var(--hither-font-caption);
@@ -615,7 +639,7 @@
 .twin-candidate-evidence blockquote {
   margin: 0;
   padding: 0 0 0 12px;
-  border-left: 1px solid var(--color-border);
+  border-left: 2px solid var(--hither-sep-strong);
   color: var(--twin-muted);
   font-size: var(--hither-font-caption);
   line-height: 1.8;
@@ -801,7 +825,7 @@
   height: 24px;
   flex-shrink: 0;
   margin-top: 3px;
-  border: 1px solid color-mix(in srgb, var(--color-text-secondary) 40%, transparent);
+  border: 1px solid var(--hither-sep-strong);
   border-radius: 50% 50% 45% 45%;
   transform: rotate(-17deg);
 }
@@ -1045,8 +1069,8 @@
     margin-bottom: 14px;
   }
   .twin-capture-composer {
-    padding: 13px;
-    border-radius: 14px;
+    padding: 14px;
+    border-radius: 18px;
   }
   .twin-capture-composer textarea {
     min-height: 108px;
@@ -1071,11 +1095,10 @@
   }
   .twin-capture-detail {
     padding: 16px;
-    margin-inline: -1px;
   }
   .twin-capture-row {
     min-height: 76px;
-    padding-inline: 2px;
+    padding-inline: 8px;
     gap: 10px;
   }
   .twin-capture-row-copy > span {
@@ -1137,30 +1160,48 @@
 .cognition-workspace:not(.is-immersive):has(.twin-building) {
   max-width: none;
   width: 100%;
-  height: 100%;
-  padding-block: 16px;
-}
-.twin-building {
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  max-width: 1280px;
-  height: 100%;
+  padding: 24px 28px 32px;
+}
+.twin-building {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1120px;
+  min-height: 0;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 12px;
 }
 .twin-building-heading {
   position: relative;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: 64px;
+  gap: 12px;
+  min-height: 56px;
   margin: 0;
   text-align: center;
 }
+.twin-building-heading > div {
+  grid-column: 2;
+  min-width: 0;
+}
 .twin-building-heading h1 {
-  font-size: clamp(24px, 2.5vw, 32px);
-  font-weight: 500;
-  margin: 5px 0 0;
-  letter-spacing: -0.035em;
+  font-size: clamp(24px, 2.3vw, 30px);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.028em;
+}
+.twin-building-heading p {
+  margin: 6px auto 0;
+  max-width: 42em;
+  color: var(--twin-muted);
+  font-size: var(--hither-font-caption);
+  line-height: 1.65;
 }
 .twin-building-kicker {
   font-size: 11px;
@@ -1168,35 +1209,38 @@
   color: var(--twin-muted);
 }
 .twin-building-heading > a {
-  position: absolute;
-  right: 0;
-  top: 4px;
-  font-size: 12px;
+  grid-column: 3;
+  justify-self: end;
+  position: static;
+  margin: 0;
+  font-size: 12.5px;
 }
 .twin-building-stage {
   display: flex;
-  flex: 1 0 440px;
+  flex: 1 0 auto;
   flex-direction: column;
-  gap: 0;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
   border: 0;
-  padding: 0;
-  min-height: 440px;
+  padding: 16px 0 12px;
+  min-height: 0;
 }
 .twin-building-stage > .twin-portrait {
-  width: min(100%, 960px);
-  flex: 1;
-  min-height: 0;
+  width: min(100%, 440px);
+  flex: none;
   align-self: center;
   display: flex;
   flex-direction: column;
+  align-items: center;
   margin: 0 auto;
 }
 .twin-building-stage .twin-portrait-art {
   width: 100%;
-  flex: 1;
-  height: auto;
-  min-height: 0;
-  max-height: none;
+  flex: none;
+  height: clamp(190px, 28vh, 276px);
+  min-height: 180px;
+  max-height: 280px;
   overflow: visible;
 }
 .twin-portrait-art > .hero-particle-canvas {
@@ -1222,9 +1266,9 @@
 .twin-building-stage .twin-portrait figcaption {
   flex: none;
   font-size: 13px;
-  line-height: 1.8;
-  min-height: 32px;
-  margin-top: 0;
+  line-height: 1.6;
+  min-height: 30px;
+  margin-top: 6px;
 }
 .twin-building-stage .twin-portrait figcaption > span {
   max-width: 40em;
@@ -1232,7 +1276,7 @@
 .twin-entry-dock {
   flex: none;
   width: 100%;
-  padding: 8px 0 0;
+  padding: 4px 0 0;
   text-align: center;
 }
 .twin-entry-panel {
@@ -1252,7 +1296,7 @@
 }
 .twin-entry-panel-heading h2 {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--twin-ink);
 }
 .twin-entry-panel .twin-capture-area {
@@ -1260,16 +1304,24 @@
 }
 .twin-records-toggle {
   flex: none;
-  margin: 8px auto 0;
-  display: flex;
+  margin: 10px auto 0;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: transparent;
+  background: var(--hither-fill);
   border: 0;
-  color: var(--twin-muted);
+  border-radius: 9999px;
+  color: var(--hither-ink-2);
   font-size: 12px;
-  padding: 8px;
+  padding: 7px 15px;
   cursor: pointer;
+  transition:
+    background 160ms var(--ease-continuity),
+    color 160ms var(--ease-continuity);
+}
+.twin-records-toggle:hover {
+  background: var(--hither-fill-hover);
+  color: var(--hither-ink);
 }
 .twin-records-toggle > span {
   font-variant-numeric: tabular-nums;
@@ -1278,6 +1330,7 @@
 .twin-records-toggle svg {
   width: 14px;
   height: 14px;
+  transition: transform 180ms var(--ease-continuity);
 }
 .twin-records-toggle[aria-expanded='true'] svg {
   transform: rotate(180deg);
@@ -1351,15 +1404,13 @@
   }
 }
 
-.twin-building {
-  position: relative;
-}
 .twin-profile-link {
   position: absolute;
   right: 16px;
   top: 0;
   z-index: 2;
   font-size: 12px;
+  border-radius: 9999px !important;
 }
 .twin-profile-link > svg {
   width: 14px;
@@ -1385,7 +1436,7 @@
   height: 6px;
   flex: none;
   border-radius: 50%;
-  background: var(--color-text-secondary);
+  background: var(--hither-ink-2);
   animation: twin-processing-pulse 1.6s ease-in-out infinite;
 }
 .twin-portrait-progress > span {

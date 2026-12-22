@@ -283,8 +283,8 @@ export function ConversationReply({
           <Lock aria-hidden="true" />
           <p>
             {t(
-              '这是已导入的外部聊天档案，用于个人记忆沉淀。切换到个人空间并连接通信工具后可开启回复。',
-              'Archived external conversation for personal memory. Switch to your personal space and connect messaging to reply.',
+              '当前为导入的只读聊天档案。切换到个人空间并连接通信工具后可直接回复。',
+              'Read-only imported chat archive. Switch to your personal space and connect messaging to reply.',
             )}
           </p>
           <Button

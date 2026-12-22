@@ -45,7 +45,7 @@
 }
 .im-connection-status {
   padding: 16px 0;
-  border-block: 1px solid var(--color-border-secondary);
+  border-block: 1px solid var(--hither-sep);
 }
 .im-connection-status strong {
   font-size: 14px;
@@ -79,7 +79,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-top: 1px solid var(--color-border-secondary);
+  border-top: 1px solid var(--hither-sep);
   flex-shrink: 0;
   min-width: 0;
   max-height: 48vh;
@@ -99,7 +99,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 12px 20px;
-  border-top: 1px solid var(--color-border-secondary);
+  border-top: 1px solid var(--hither-sep);
   font-size: 12px;
   color: var(--color-text-secondary);
   flex-shrink: 0;
@@ -127,7 +127,7 @@
   align-items: flex-start;
   gap: 8px;
   padding: 14px 0;
-  border-top: 1px solid var(--color-border-secondary);
+  border-top: 1px solid var(--hither-sep);
   font-size: 13px;
 }
 .im-outbox article > div {
@@ -151,7 +151,7 @@
 }
 .im-read-preview article {
   padding: 12px 0;
-  border-top: 1px solid var(--color-border-secondary);
+  border-top: 1px solid var(--hither-sep);
   font-size: 13px;
 }
 .im-read-preview time {
@@ -178,7 +178,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid var(--color-border-secondary);
+  border-bottom: 1px solid var(--hither-sep);
   padding-bottom: 16px;
   margin-bottom: 0;
 }
@@ -225,17 +225,17 @@
   max-height: min(760px, calc(100dvh - 48px));
   padding: 0;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--hither-radius-dialog, 20px);
 }
 .im-connections-dialog > header {
   flex-shrink: 0;
   margin: 0;
   padding: 20px 22px 16px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .im-connections-dialog > header h2 {
   font-size: 18px;
-  font-weight: 550;
+  font-weight: 600;
   line-height: 1.4;
 }
 .im-connections-dialog > .im-connections {
@@ -267,7 +267,7 @@
 .im-connections-dialog .im-connection-status {
   padding: 0 0 16px;
   border-top: 0;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
   align-items: flex-start;
 }
 .im-status-actions {
@@ -291,7 +291,7 @@
 }
 .im-connections-dialog .im-read-action {
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .im-connections-dialog .im-reply {
   border-top: 0;
@@ -374,7 +374,7 @@
   flex-shrink: 0;
   min-width: 0;
   padding: 12px 24px 18px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -407,9 +407,9 @@
 }
 .im-conversation-composer .composer {
   margin: 0;
-  background: var(--color-background-secondary);
-  border-color: var(--color-border-subtle);
-  box-shadow: none;
+  background: var(--hither-glass-card);
+  border: 0;
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .im-conversation-composer .composer .composer-input textarea {
   font-size: 14px;

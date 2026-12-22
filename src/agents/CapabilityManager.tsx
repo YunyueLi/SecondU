@@ -596,8 +596,8 @@ export function PackageImport({
           <>
             <p className="ag-muted">
               {t(
-                '支持标准技能包、专家与专家团包，以及 Codex、Claude、WorkBuddy 和通用插件包。先检查来源、文件与依赖，再安装。',
-                'Supports skill, expert and team packages, including Codex, Claude, WorkBuddy and portable plugin formats. Review sources, files and dependencies before installation.',
+                '支持标准技能包、专家与专家团包，以及 Codex、WorkBuddy 与通用插件包。安装前请核对来源、文件与依赖。',
+                'Supports skill, expert, and team packages, including Codex, WorkBuddy, and portable plugin formats. Review sources, files, and dependencies before installation.',
               )}
             </p>
             <div className="capability-package-actions">

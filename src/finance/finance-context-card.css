@@ -4,19 +4,20 @@
   gap: 10px;
   width: 100%;
   min-width: 0;
-  padding: 8px;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
-  color: var(--color-text);
+  color: var(--hither-ink);
   text-align: left;
   cursor: pointer;
+  transition: background 160ms var(--ease-continuity);
 }
 .finance-context-trigger:hover {
-  background: var(--color-surface-secondary);
+  background: var(--hither-fill);
 }
 .finance-context-trigger:focus-visible {
-  outline: 2px solid var(--color-text);
+  outline: 2px solid var(--hither-ink);
   outline-offset: 2px;
 }
 .finance-context-icon {
@@ -25,9 +26,9 @@
   flex: none;
   width: 36px;
   height: 40px;
-  border-radius: 8px;
-  background: var(--color-surface-secondary);
-  color: var(--color-text-secondary);
+  border-radius: 10px;
+  background: var(--hither-fill);
+  color: var(--hither-ink-2);
 }
 .finance-context-trigger .finance-context-icon svg {
   width: 20px;
@@ -43,21 +44,22 @@
 .finance-context-trigger-copy strong,
 .finance-context-pending strong {
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
   line-height: 20px;
+  color: var(--hither-ink);
 }
 .finance-context-trigger-copy small,
 .finance-context-pending small {
   display: block;
   font-size: 12px;
   line-height: 18px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .finance-context-trigger > svg {
   flex: none;
   width: 16px;
   height: 16px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-3);
 }
 .finance-context-pending {
   display: flex;
@@ -77,10 +79,11 @@
 }
 .message-attachments .finance-context-attachment {
   width: min(100%, 320px);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 11px;
-  padding: 4px;
-  background: var(--color-surface);
+  border: 0;
+  border-radius: 16px;
+  padding: 6px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .dialog-overlay .finance-context-dialog {
   display: flex;
@@ -102,7 +105,7 @@
   margin-bottom: 20px;
   font-size: 12px;
   line-height: 18px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .finance-context-preview-meta a {
   display: inline-flex;
@@ -136,7 +139,7 @@
 }
 .finance-context-body .finance-context-rows > div {
   padding: 12px 0;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .finance-context-account-group + section {
   margin-top: 24px;
@@ -145,7 +148,7 @@
   margin: 8px 0;
   font-size: 14px;
   line-height: 22px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .finance-context-account-group > .finance-context-rows {
   margin-top: 0;
@@ -218,34 +221,55 @@
 .finance-context-tabs {
   min-width: 0;
   overflow-x: auto;
-  padding-bottom: 3px;
+  padding: 2px 0 4px;
+}
+.finance-context-tabs > :is([role='group'][data-size], [role='radiogroup']) {
+  --segmented-control-radius: 9999px;
+  --segmented-control-option-radius: 9999px;
+  border-radius: 9999px;
 }
 .finance-context-period {
   margin: 12px 0;
   font-size: 14px;
   line-height: 22px;
+  color: var(--hither-ink);
 }
 .finance-context-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 16px 0;
+  gap: 0;
+  margin: 14px 0 18px;
+  padding: 8px 0 16px;
+  border-bottom: 1px solid var(--hither-sep);
 }
 .finance-context-metrics > div {
   min-width: 0;
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.finance-context-metrics > div:first-child {
+  padding-left: 0;
+}
+.finance-context-metrics > div:not(:first-child) {
+  border-left: 1px solid var(--hither-sep);
 }
 .finance-context-metrics dt,
 .finance-context-metrics small {
   display: block;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: 12px;
   line-height: 18px;
 }
 .finance-context-metrics dd {
-  margin: 4px 0 8px;
-  font-size: 20px;
+  margin: 6px 0 6px;
+  font-size: 21px;
   line-height: 28px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--hither-ink);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
@@ -300,13 +324,18 @@
 @container (max-width:400px) {
   .finance-context-metrics {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 0;
+    padding: 0;
+    border-bottom: 0;
   }
   .finance-context-metrics > div {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 4px 12px;
     align-items: baseline;
+    padding: 12px 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--hither-sep);
   }
   .finance-context-metrics dd {
     margin: 0;
@@ -324,4 +353,12 @@
   .finance-context-rows strong {
     align-self: flex-end;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finance-context-trigger {
+    transition: none;
+  }
+}
+[data-motion='reduced'] .finance-context-trigger {
+  transition: none;
 }

@@ -14,7 +14,7 @@
 .model-overview-heading h2,
 .model-editor-heading h2 {
   font-size: var(--hither-font-page-title-compact);
-  font-weight: 550;
+  font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.025em;
 }
@@ -32,8 +32,10 @@
 .model-connections {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   overflow: hidden;
 }
 .model-connection {
@@ -42,12 +44,12 @@
   align-items: center;
   column-gap: 12px;
   min-height: 80px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   min-width: 0;
-  background: var(--color-surface);
+  background: transparent;
 }
 .model-connection + .model-connection {
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .model-connection-mark {
   display: flex;
@@ -131,7 +133,7 @@
 }
 .model-openrouter-wordmark {
   letter-spacing: -0.045em;
-  font-weight: 650;
+  font-weight: 600;
 }
 .model-provider-custom {
   color: var(--color-text-secondary);
@@ -140,7 +142,7 @@
 }
 .model-connection h3 {
   font-size: var(--hither-font-body, 14px);
-  font-weight: 550;
+  font-weight: 600;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -184,7 +186,7 @@
 .model-provider-availability {
   margin-top: 30px;
   padding-top: 24px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .model-provider-availability > div {
   display: flex;
@@ -211,7 +213,8 @@
 }
 .model-empty {
   text-align: center;
-  background: var(--color-surface-secondary);
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   border-radius: 16px;
   padding: 32px 20px;
 }
@@ -248,9 +251,10 @@
   height: 86px;
   position: relative;
   padding: 13px 5px;
-  border-radius: 12px;
-  border-color: var(--color-border-subtle);
-  background: var(--color-surface);
+  border: 0;
+  border-radius: 14px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .model-provider-option > span {
   display: flex;
@@ -260,9 +264,10 @@
   width: 100%;
 }
 .model-provider-grid .model-provider-option.is-selected {
-  border-color: var(--color-text-primary);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text-primary) 6%, transparent);
-  background: var(--color-surface-secondary);
+  background: var(--hither-tx-active-bg);
+  box-shadow:
+    var(--hither-tx-active-rim),
+    0 0 0 1.5px var(--hither-ink);
 }
 .model-provider-option .model-provider-logo {
   font-size: 15px;
@@ -341,7 +346,7 @@
   gap: 9px;
   padding-top: 22px;
   margin-top: 21px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .model-editor-actions > span {
   font-size: var(--hither-font-meta);
@@ -400,7 +405,7 @@
 .model-management {
   padding-top: 16px;
   margin-top: 22px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .model-management > div {
   display: flex;
@@ -416,13 +421,14 @@
 .model-confirm {
   padding: 16px;
   margin-top: 16px;
-  background: var(--color-surface-secondary);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 12px;
+  background: var(--hither-glass-card);
+  border: 0;
+  box-shadow: var(--hither-glass-rim-soft);
+  border-radius: 16px;
 }
 .model-confirm > strong {
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .model-confirm > p {
   font-size: 12px;
@@ -439,7 +445,7 @@
 .model-agent-assignments {
   margin-top: 30px;
   padding-top: 24px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .model-assignment-heading p {
   font-size: var(--hither-font-meta);
@@ -452,7 +458,7 @@
   gap: 11px;
   align-items: center;
   min-height: 70px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .model-assignment-row:last-child {
   border-bottom: 0;

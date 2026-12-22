@@ -4,7 +4,7 @@ import { apiUrl } from './space';
 
 export const UserAvatarContext = createContext<string | undefined>(undefined);
 
-export const DEFAULT_USER_AVATAR = '/art/twin-badge-v1.png';
+export const DEFAULT_USER_AVATAR = '/art/avatar-default-v1.webp';
 
 /** A decorative avatar beside an already visible name. Explicit images take precedence. */
 export function UserAvatar({

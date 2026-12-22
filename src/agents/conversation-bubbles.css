@@ -7,13 +7,13 @@
   container-type: inline-size;
   container-name: agent-conversation;
   --ag-message-indent: 32px;
-  background: var(--color-surface);
+  background: var(--hither-canvas-solid, var(--color-surface));
 }
 .ag-chat-only .ag-room-header {
   min-height: 68px;
   padding: 12px 24px;
-  border-bottom: 0;
-  background: var(--color-surface);
+  border-bottom: 1px solid var(--hither-sep);
+  background: var(--hither-canvas-solid, var(--color-surface));
   gap: 10px;
 }
 .ag-chat-only .ag-room-heading {
@@ -22,7 +22,7 @@
 }
 .ag-chat-only .ag-room-heading strong {
   font-size: 15px;
-  font-weight: 550;
+  font-weight: 600;
   line-height: 22px;
 }
 .ag-chat-only .ag-room-heading small {
@@ -48,7 +48,7 @@
   font-size: 11px;
   line-height: 18px;
   margin: 16px 0 24px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-3);
 }
 .ag-chat-only .ag-message {
   gap: 8px;
@@ -78,15 +78,16 @@
   gap: 6px;
 }
 .ag-chat-only .ag-message-author strong {
-  font-weight: 400;
-  color: var(--color-text-secondary);
+  font-weight: 500;
+  color: var(--hither-ink-2);
 }
 .ag-chat-only .ag-message-bubble {
   border-radius: 18px;
-  padding: 11px 15px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-subtle);
-  line-height: 1.7;
+  padding: 12px 16px;
+  background: var(--hither-glass-card);
+  border: 0;
+  box-shadow: var(--hither-glass-rim-soft);
+  line-height: 1.75;
 }
 .ag-chat-only .ag-message-bubble .rich-text {
   font-size: var(--hither-font-body);
@@ -115,9 +116,10 @@
   max-width: 85%;
 }
 .ag-chat-only .ag-message-user .ag-message-bubble {
-  background: var(--color-surface-secondary);
-  color: var(--color-text);
-  border-color: transparent;
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
+  color: var(--hither-ink);
+  border: 0;
   border-radius: 20px 20px 5px 20px;
 }
 /* Message actions may be wider than a short reply; they must not size its bubble. */
@@ -160,7 +162,7 @@
 }
 .ag-chat-only .ag-compose-area {
   padding: 8px var(--ag-reading-gutter) 18px;
-  background: var(--color-surface);
+  background: var(--hither-canvas-solid, var(--color-surface));
 }
 .ag-chat-only .ag-compose-column {
   max-width: 704px;
@@ -171,12 +173,24 @@
   padding: 0;
   border: 0;
   border-radius: 27px;
-  background: var(--color-surface-secondary);
-  box-shadow: none;
-  backdrop-filter: none;
+  background: var(--hither-glass-pill);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
+  transition:
+    box-shadow 180ms var(--ease-continuity),
+    background 180ms var(--ease-continuity);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-chat-only .ag-composer.composer {
+    transition: none;
+  }
+}
+[data-motion='reduced'] .ag-chat-only .ag-composer.composer {
+  transition: none;
 }
 .ag-chat-only .ag-composer.composer:focus-within {
-  box-shadow: 0 0 0 1px var(--color-border-subtle);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
 }
 .ag-chat-only .ag-composer .composer-main-layer {
   display: grid;
@@ -221,7 +235,8 @@
   width: 32px;
   height: 32px;
   min-height: 32px;
-  background: var(--color-surface);
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
   border-radius: 50%;
 }
 .ag-chat-only .ag-composer .composer-trailing > button:last-child {
@@ -252,7 +267,8 @@
   margin-bottom: 12px;
 }
 .ag-chat-only .workbench-surface {
-  border-left-color: var(--color-border-subtle);
+  border-left-color: var(--hither-sep);
+  background: var(--hither-glass-sidebar);
 }
 @container agent-conversation (max-width:560px) {
   .ag-chat-only .ag-room-header {
@@ -340,7 +356,8 @@
 .ag-chat-only .ag-message-bubble:has(> .message-revision-editor) {
   padding: 0;
   background: transparent;
-  color: var(--color-text);
+  box-shadow: none;
+  color: var(--hither-ink);
   border-radius: 0;
 }
 
@@ -367,7 +384,7 @@
   box-shadow: none !important;
 }
 .ag-conversation .ag-message-entry.is-revealed .ag-message-bubble {
-  outline: 2px solid var(--color-border);
+  outline: 2px solid var(--hither-sep-strong);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -449,7 +466,7 @@
   gap: 8px 16px;
   margin: 16px 0 20px;
   padding: 12px 0;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .workflow-reuse > div {
   flex: 1;
@@ -482,10 +499,11 @@
   margin: 8px 0;
 }
 .workflow-review-conversation {
-  background: var(--color-surface-secondary);
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   border: 0;
   margin: 12px 0 20px;
-  border-radius: 16px;
+  border-radius: 18px;
 }
 .workflow-review-conversation .workflow-review-body {
   padding: 16px 18px 4px;
@@ -542,7 +560,7 @@
 .workflow-review-details {
   margin: 8px 0 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .workflow-review-conversation > footer {
   position: static;
@@ -550,7 +568,7 @@
   gap: 8px;
   flex-wrap: wrap;
   padding: 10px 18px 16px;
-  border-radius: 0 0 16px 16px;
+  border-radius: 0 0 18px 18px;
 }
 .workflow-review-conversation > footer > button {
   min-height: 32px;
@@ -660,10 +678,11 @@
   gap: 10px;
 }
 .ag-chat-only .approval-card {
-  padding: 16px 18px;
+  padding: 18px 20px;
   border: 0;
-  background: var(--color-surface-secondary);
-  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+  border-radius: 18px;
 }
 .ag-chat-only .approval-card h3 {
   font-size: 14px;

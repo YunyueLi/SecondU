@@ -160,7 +160,11 @@ export function PersonalOverview({
     );
   }
   const detail = selected ? (
-    <aside ref={detailRef} className="portrait-detail">
+    <aside
+      key={`${selected.kind}:${selected.value.id}`}
+      ref={detailRef}
+      className="portrait-detail pane-stage-enter"
+    >
       {presentation !== 'mobile' && (
         <header>
           <h2>
@@ -298,8 +302,8 @@ export function PersonalOverview({
         }
         decoration="profile"
         description={t(
-          '查看个人背景、做事方式与重要关系。',
-          'Explore personal context, preferences and important relationships.',
+          '管理个人背景、工作偏好与重要关系。',
+          'Manage personal background, preferences, and key relationships.',
         )}
         action={
           !data.profile.demo && (
@@ -311,22 +315,19 @@ export function PersonalOverview({
       {!data.profile.demo && !data.facts.length && (
         <p className="portrait-import-hint">
           {t(
-            '可以从右上角带入已有的背景、偏好与目标，逐条核对后保存。',
-            'Use Import context above to bring in your background, preferences and goals, then review each entry before saving.',
+            '可通过右上角导入已有背景、偏好与目标，确认后保存。',
+            'Use Import context above to add background, preferences, and goals for review.',
           )}
         </p>
       )}
       <div className="portrait-layout">
         <div className="portrait-main">
           <section className="portrait-background">
-            <SectionHeading>{t('个人理解', 'Personal understanding')}</SectionHeading>
+            <SectionHeading>{t('基础画像', 'Profile overview')}</SectionHeading>
             {factRows(
               overviewFacts,
               'overview',
-              t(
-                '确认做事方式或偏好后，会在这里显示。',
-                'Confirmed working preferences will appear here.',
-              ),
+              t('暂无已确认条目。', 'No confirmed entries yet.'),
               2,
             )}
             {capabilities.length > 0 && (
@@ -360,9 +361,7 @@ export function PersonalOverview({
                 ))}
             </ol>
             {!events.some(event => ['education', 'career'].includes(event.category)) && (
-              <p className="portrait-missing">
-                {t('还没有记录关键经历', 'No key experiences recorded yet')}
-              </p>
+              <p className="portrait-missing">{t('暂无关键经历', 'No key experiences yet')}</p>
             )}
           </section>
           {(remainingWays.length > 0 ||
@@ -398,7 +397,7 @@ export function PersonalOverview({
           {unresolved.length > 0 && (
             <details className="portrait-unresolved">
               <summary>
-                <span>{t('待你核对', 'For your review')}</span>
+                <span>{t('待确认', 'Pending review')}</span>
                 <span>{count(unresolved.length)}</span>
                 <ChevronDown />
               </summary>
@@ -447,18 +446,12 @@ export function PersonalOverview({
                   </div>
                 ))}
               {!direct.length && (
-                <p className="portrait-missing">
-                  {t('还没有与你关联的人物记录', 'No people connected to you yet')}
-                </p>
+                <p className="portrait-missing">{t('暂无关联人物', 'No connected people yet')}</p>
               )}
             </section>
             <section className="portrait-circumstances">
-              <SectionHeading>{t('当前处境', 'Current circumstances')}</SectionHeading>
-              {factRows(
-                constraints,
-                'constraints',
-                t('当前条件尚待补充', 'Current circumstances have not been added'),
-              )}
+              <SectionHeading>{t('当前状态', 'Current status')}</SectionHeading>
+              {factRows(constraints, 'constraints', t('暂无记录', 'No entries yet'))}
               {goals.length > 0 && (
                 <div className="portrait-current-goals">
                   <h3>{t('正在推进', 'In progress')}</h3>
@@ -493,7 +486,7 @@ export function PersonalOverview({
       {!facts.length && !events.length && !direct.length && (
         <a className="portrait-add-source" href="#sources">
           <Document />
-          {t('添加让 SecondU 了解你的资料', 'Add context for SecondU')}
+          {t('添加个人资料', 'Add personal sources')}
           <ArrowRight />
         </a>
       )}

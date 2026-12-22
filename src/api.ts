@@ -289,6 +289,46 @@ export class APIError extends Error {
   }
 }
 
+export type ConditionalResult<T> =
+  { notModified: true; etag?: string } | { notModified: false; data: T; etag?: string };
+
+export async function fetchConditional<T>(
+  path: string,
+  etag?: string,
+  init: RequestInit = {},
+  originalSpace = false,
+): Promise<ConditionalResult<T>> {
+  const headers = new Headers(init.headers);
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  if (etag && !headers.has('If-None-Match')) headers.set('If-None-Match', etag);
+  const response = await fetch(originalSpace ? `/api${path}` : apiUrl(path), {
+    cache: 'no-store',
+    ...init,
+    headers,
+  });
+  if (response.status === 304) {
+    return { notModified: true, etag: response.headers.get('etag') ?? etag };
+  }
+  const text = await response.text();
+  let data: unknown;
+  try {
+    data = text ? JSON.parse(text) : undefined;
+  } catch {
+    throw new APIError('本机服务返回了无法读取的结果，请稍后重试。', response.status);
+  }
+  if (!response.ok) {
+    const error = data as { error?: unknown; code?: unknown } | undefined;
+    throw new APIError(
+      typeof error?.error === 'string' && error.error
+        ? error.error
+        : `请求未完成（${response.status}）`,
+      response.status,
+      typeof error?.code === 'string' ? error.code : undefined,
+    );
+  }
+  return { notModified: false, data: data as T, etag: response.headers.get('etag') ?? undefined };
+}
+
 export async function api<T>(
   path: string,
   init: RequestInit = {},

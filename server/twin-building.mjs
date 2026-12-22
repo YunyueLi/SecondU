@@ -33,12 +33,16 @@ export class TwinBuildingService {
     this.runner = runner;
     this.executionPolicy = executionPolicy;
     this.pending = new Map();
+    let initializedSources = false;
     if (!store.get('meta', 'twinSourceTrackingInitialized')) {
       store.transaction(() => {
         for (const source of store.list('sources')) this.rememberSource(source);
         store.setMeta('twinSourceTrackingInitialized', true);
       });
+      initializedSources = true;
     }
+    this._syncedSourcesRevision = initializedSources ? store.sourcesRevision : -1;
+    this._syncedRevision = initializedSources ? store.revision : -1;
     if (!store.get('meta', PROACTIVE))
       store.setMeta(PROACTIVE, { enabled: false, revision: 1, updatedAt: now() });
     this.proactive = new ProactiveService(store, {
@@ -63,14 +67,24 @@ export class TwinBuildingService {
     return rememberSourceSnapshot(this.store, source);
   }
   syncSources() {
-    return syncProactiveSources(this);
+    const result = syncProactiveSources(this);
+    this._syncedSourcesRevision = this.store.sourcesRevision;
+    this._syncedRevision = this.store.revision;
+    return result;
   }
   snapshot() {
-    this.syncSources();
-    for (const capture of this.store.list(CAPTURES))
-      if (capture.status === 'running') this.reconcile(capture.id);
+    if (this._syncedSourcesRevision !== this.store.sourcesRevision) {
+      this.syncSources();
+    } else if (this._syncedRevision !== this.store.revision) {
+      this.proactive.drain();
+      this._syncedRevision = this.store.revision;
+    }
+    const captures = this.store.list(CAPTURES);
+    for (let i = 0; i < captures.length; i++) {
+      if (captures[i].status === 'running') captures[i] = this.reconcile(captures[i].id);
+    }
     return {
-      captures: this.store.list(CAPTURES),
+      captures,
       suggestions: this.store.list(SUGGESTIONS),
       changes: this.store.list(CHANGES),
       proactive: this.proactiveSettings(),

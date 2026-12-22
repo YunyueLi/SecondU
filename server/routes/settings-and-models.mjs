@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import { HttpError, now } from '../store.mjs';
 import { executionSettings, saveExecutionSettings } from '../execution-settings.mjs';
 import { saveProfile } from '../profile.mjs';
@@ -18,11 +19,11 @@ import {
   saveArtwork,
 } from '../local-appearance.mjs';
 import { getNavigationPreferences, saveNavigationPreferences } from '../navigation-preferences.mjs';
-import { respond } from '../http-utils.mjs';
+import { respond, etagMatches } from '../http-utils.mjs';
 
 export async function handleSettingsAndModelsRoutes(
   ctx,
-  { res, parts, resource, key, action, method, body },
+  { req, res, parts, resource, key, action, method, body },
 ) {
   const {
     VERSION,
@@ -33,6 +34,7 @@ export async function handleSettingsAndModelsRoutes(
     computerRuntime,
     computer,
     bootstrap,
+    bootstrapSerialized,
     modelFetch,
   } = ctx;
   if (resource === 'computer') {
@@ -67,7 +69,41 @@ export async function handleSettingsAndModelsRoutes(
     return true;
   }
   if (resource === 'bootstrap' && method === 'GET') {
-    respond(res, 200, bootstrap());
+    const entry = bootstrapSerialized();
+    if (etagMatches(req.headers['if-none-match'], entry.etag)) {
+      res.writeHead(304, {
+        ETag: entry.etag,
+        'Cache-Control': 'no-cache',
+        Vary: 'Accept-Encoding',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end();
+      return true;
+    }
+    const acceptsGzip = /\bgzip\b/i.test(req.headers['accept-encoding'] ?? '');
+    if (acceptsGzip && entry.json.length > 4096) {
+      entry.gzip ??= gzipSync(entry.json);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Encoding': 'gzip',
+        'Content-Length': entry.gzip.length,
+        ETag: entry.etag,
+        'Cache-Control': 'no-cache',
+        Vary: 'Accept-Encoding',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(entry.gzip);
+    } else {
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Length': entry.json.length,
+        ETag: entry.etag,
+        'Cache-Control': 'no-cache',
+        Vary: 'Accept-Encoding',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(entry.json);
+    }
     return true;
   }
   if (resource === 'runtime' && key === 'capabilities' && method === 'GET') {

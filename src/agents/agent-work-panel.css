@@ -1,13 +1,13 @@
 .agent-quick-actions {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
   flex-shrink: 0;
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 4px 6px 8px;
-  background: var(--color-surface);
+  padding: 6px 8px;
+  background: transparent;
   scrollbar-width: thin;
 }
 .agent-quick-actions > button {
@@ -16,18 +16,21 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  flex: 1 0 44px;
-  min-width: 44px;
-  padding: 6px 2px;
+  flex: 1 0 54px;
+  min-width: 54px;
+  padding: 7px 6px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 10px;
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   cursor: pointer;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    color var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .agent-quick-actions > button:hover {
-  background: var(--color-surface-secondary);
-  color: var(--color-text);
+  background: var(--hither-fill);
+  color: var(--hither-ink);
 }
 .agent-quick-actions > button:focus-visible {
   outline: 2px solid var(--color-ring);
@@ -41,8 +44,8 @@
 }
 .agent-quick-actions span {
   display: block;
-  font-size: var(--hither-font-caption, 14px);
-  line-height: 17px;
+  font-size: var(--hither-font-meta, 12px);
+  line-height: 16px;
   white-space: nowrap;
 }
 @media (min-width: 701px) and (max-height: 820px) {
@@ -53,11 +56,11 @@
     padding: 4px 12px 10px;
   }
   .saved-agent-browser .agent-quick-actions {
-    padding: 2px 6px;
+    padding: 4px 8px;
   }
   .saved-agent-browser .agent-quick-actions > button {
-    padding: 3px 2px;
-    gap: 2px;
+    padding: 5px 4px;
+    gap: 3px;
   }
   .saved-agent-browser .saved-agent-actions {
     padding: 4px 8px 10px;
@@ -86,7 +89,7 @@
   flex-direction: column;
   overflow: hidden;
   padding: 22px;
-  border-radius: 14px;
+  border-radius: var(--hither-radius-dialog, 20px);
 }
 .ag-agent-details-dialog > header {
   flex-shrink: 0;
@@ -209,7 +212,7 @@
 .agent-work-resources .agent-resource-policy {
   min-width: 0;
   border-top: 0;
-  border-left: 1px solid var(--color-border-subtle);
+  border-left: 1px solid var(--hither-sep);
   padding: 0 0 0 24px;
   gap: 14px;
 }
@@ -219,7 +222,7 @@
 .agent-work-resources .agent-resource-actions {
   flex-shrink: 0;
   padding: 12px 0 0;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .agent-work-resources .agent-resource-list {
   min-height: 0;
@@ -265,7 +268,7 @@
   gap: 10px;
   align-self: start;
   padding: 14px 0 14px 24px;
-  border-left: 1px solid var(--color-border-subtle);
+  border-left: 1px solid var(--hither-sep);
 }
 .agent-model-current > .model-provider-mark {
   width: 28px;
@@ -296,7 +299,7 @@
   flex-shrink: 0;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .agent-model-actions > span {
   flex: 1;
@@ -313,7 +316,7 @@
   text-align: left;
   padding: 15px 0;
   border: 0;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
   background: none;
   color: var(--color-text);
   cursor: pointer;
@@ -359,7 +362,7 @@
   }
   .agent-work-resources .agent-resource-policy {
     border-left: 0;
-    border-top: 1px solid var(--color-border-subtle);
+    border-top: 1px solid var(--hither-sep);
     padding: 18px 0 0;
   }
   .agent-model-selection {
@@ -369,7 +372,7 @@
   .agent-model-current {
     padding: 14px 0;
     border-left: 0;
-    border-block: 1px solid var(--color-border-subtle);
+    border-block: 1px solid var(--hither-sep);
   }
 }
 @media (max-width: 520px) {

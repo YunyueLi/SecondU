@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
-import { ArrowRight, Pause, Play } from '@openai/apps-sdk-ui/components/Icon';
+import { ArrowRight, Pause, PlayTriangle } from '@openai/apps-sdk-ui/components/Icon';
 import { t } from '../i18n';
 import type { HeroParticleScene } from '../shared/hero-particles';
-import artwork from '../../public/art/twin-badge-v1.png';
+const artwork = '/art/twin-badge-v1.png';
 
 export interface PortraitEvidence {
   sources: number;
@@ -139,7 +139,7 @@ export function TwinPortrait({
             }
             onClick={() => setPaused(value => !value)}
           >
-            {paused ? <Play /> : <Pause />}
+            {paused ? <PlayTriangle /> : <Pause />}
           </Button>
         )}
       </figcaption>

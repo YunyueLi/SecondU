@@ -204,7 +204,7 @@ export function FeedbackAction({
       )}
       {reasonOpen && (
         <Dialog
-          title={t('这条答复哪里需要改进？', 'What could be better?')}
+          title={t('反馈改进建议', 'Share feedback')}
           className="reply-feedback-dialog"
           onClose={() => {
             if (!busy) setReasonOpen(false);

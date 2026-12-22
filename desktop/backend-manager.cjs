@@ -10,9 +10,19 @@ async function probeBackendHealth(candidatePort, { fetchImpl, AbortSignalImpl })
   }
 }
 
+const MAX_LOG_BYTES = 5 * 1024 * 1024;
+
 function spawnBackendChild({ root, dataDir, port, spawn, fs, path, processObj }) {
   fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-  const log = fs.openSync(path.join(dataDir, 'desktop.log'), 'a', 0o600);
+  const logFile = path.join(dataDir, 'desktop.log');
+  try {
+    if (fs.statSync?.(logFile).size > MAX_LOG_BYTES) {
+      fs.renameSync(logFile, `${logFile}.1`);
+    }
+  } catch {
+    /* Log file does not exist yet or cannot be rotated. */
+  }
+  const log = fs.openSync(logFile, 'a', 0o600);
   try {
     return spawn(processObj.execPath, [path.join(root, 'server/index.mjs')], {
       cwd: root,

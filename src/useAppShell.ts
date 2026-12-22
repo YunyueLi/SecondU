@@ -9,12 +9,12 @@ import { useUnsavedChanges } from './useUnsavedChanges';
 import { brand } from './brand';
 import { useAppearance } from './appearance';
 import { enterLocalSpace } from './LocalSpaces';
-import { exampleSpaceForLocale, PERSONAL_SPACE } from './space';
+import { currentSpace, exampleSpaceForLocale, PERSONAL_SPACE } from './space';
 import { useArtwork } from './artwork';
 import { createStartupRequest, StartupTimeoutError } from './startupRequest';
 import { t, useLocale } from './i18n';
-import { api, write, messageOf } from './api';
-import { hasSeenProductGuide } from './onboarding/guideContent';
+import { fetchConditional, write, messageOf, type ConditionalResult } from './api';
+import { hasSeenProductGuide } from './onboarding/guideStorage';
 
 export const getViewTitles = (): Record<string, string> => {
   const navigation = getAppNavigation();
@@ -122,7 +122,11 @@ export function useAppShell() {
   const setTheme = (nextTheme: Theme) => updateAppearance({ theme: nextTheme });
   const sequence = useRef(0);
   const mounted = useRef(true);
-  const pendingRefresh = useRef<ReturnType<typeof createStartupRequest<Bootstrap>> | null>(null);
+  const bootstrapEtag = useRef<string | undefined>(undefined);
+  const bootstrapSpace = useRef(currentSpace());
+  const pendingRefresh = useRef<ReturnType<
+    typeof createStartupRequest<ConditionalResult<Bootstrap>>
+  > | null>(null);
   const mobileSidebarButton = useRef<HTMLButtonElement>(null);
   const fallbackSidebarButton = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -130,12 +134,22 @@ export function useAppShell() {
   const refresh = useCallback(async () => {
     const seq = ++sequence.current;
     pendingRefresh.current?.abort();
-    const request = createStartupRequest(signal => api<Bootstrap>('/bootstrap', { signal }));
+    const space = currentSpace();
+    if (space !== bootstrapSpace.current) {
+      bootstrapSpace.current = space;
+      bootstrapEtag.current = undefined;
+    }
+    const request = createStartupRequest(signal =>
+      fetchConditional<Bootstrap>('/bootstrap', bootstrapEtag.current, { signal }),
+    );
     pendingRefresh.current = request;
     try {
       const result = await request.promise;
       if (mounted.current && seq === sequence.current) {
-        setData(result);
+        bootstrapEtag.current = result.etag;
+        if (!result.notModified) {
+          setData(result.data);
+        }
         setError('');
       }
     } catch (e) {

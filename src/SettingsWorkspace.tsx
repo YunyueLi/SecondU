@@ -1,7 +1,8 @@
 import { displayProfileName } from './profile';
 import { useUnsavedChanges } from './useUnsavedChanges';
 import { UserAvatar } from './UserAvatar';
-import { ConnectorsSettings, ConnectorGlyph } from './connectors/Connectors';
+import { ConnectorGlyph } from './connectors/Connectors';
+import { ConnectorsSettings } from './connectors/ConnectorCatalogue';
 import { t } from './i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -222,7 +223,7 @@ function PersonalSpace({ data, onRefresh }: { data: Bootstrap; onRefresh: () => 
         </div>
       </div>
       <div className="settings-form">
-        <Field label={t('怎么称呼你', 'What should we call you?')}>
+        <Field label={t('称呼', 'Display name')}>
           <Input
             size="md"
             aria-label={t('我的称呼', 'Your name')}
@@ -231,29 +232,23 @@ function PersonalSpace({ data, onRefresh }: { data: Bootstrap; onRefresh: () => 
             onChange={event => {
               setName(event.target.value);
             }}
-            placeholder={t('你的名字或习惯的称呼', 'Your name or preferred name')}
+            placeholder={t('输入姓名或常用称呼', 'Enter your name')}
           />
         </Field>
         <Field
-          label={t('简单介绍自己', 'A little about you')}
-          hint={t(
-            '写下你正在做的事，以及目前对你重要的事。',
-            'Share what you are working on and what matters to you.',
-          )}
+          label={t('个人简介', 'Bio')}
+          hint={t('补充当前工作方向与重点关注事项。', 'Describe your current work and priorities.')}
         >
           <Textarea
             size="md"
-            aria-label={t('个人介绍', 'Personal introduction')}
+            aria-label={t('个人简介', 'Personal bio')}
             value={description}
             disabled={busy}
             onChange={event => {
               setDescription(event.target.value);
             }}
             rows={4}
-            placeholder={t(
-              '你正在做什么，什么对你比较重要',
-              'What are you working on? What matters to you?',
-            )}
+            placeholder={t('输入个人简介（可选）', 'Add a short bio (optional)')}
           />
         </Field>
       </div>
@@ -385,7 +380,7 @@ export function SettingsWorkspace({
               {data.profile.demo ? t('示例空间', 'Demo space') : t('个人空间', 'Personal space')}
             </span>
             <strong>{displayProfileName(data.profile)}</strong>
-            <p>{t('资料保存在当前电脑', 'Data stays on this computer')}</p>
+            <p>{t('本地保存', 'Stored locally')}</p>
           </div>
         </aside>
         <div className="settings-detail" hidden={mobile && !mobileDetail}>
@@ -463,10 +458,10 @@ export function SettingsWorkspace({
           >
             <PanelHeading
               id="settings-data-title"
-              title={t('你的资料', 'Your data')}
+              title={t('数据与资料', 'Data & library')}
               description={t(
-                '保存在这台电脑，随时整理或导出。',
-                'Kept on this computer, ready to organize or export.',
+                '本地保存，支持导入、管理与导出备份。',
+                'Stored locally with support for import, management, and export.',
               )}
             />
             {!data.profile.demo && <MemoryImportEntry onRefresh={onRefresh} />}
@@ -485,7 +480,9 @@ export function SettingsWorkspace({
               </div>
               <div className="settings-data-counts">
                 <span>{t(`${data.sources.length} 份来源`, `${data.sources.length} sources`)}</span>
-                <span>{t(`${data.facts.length} 条认识`, `${data.facts.length} insights`)}</span>
+                <span>
+                  {t(`${data.facts.length} 条画像`, `${data.facts.length} profile items`)}
+                </span>
                 <span>{t(`${data.people.length} 位人物`, `${data.people.length} people`)}</span>
                 <span>
                   {t(
@@ -548,11 +545,11 @@ export function SettingsWorkspace({
                   <Download />
                 </span>
                 <div>
-                  <h3>{t('导出资料副本', 'Export a copy')}</h3>
+                  <h3>{t('导出资料副本', 'Export backup')}</h3>
                   <p>
                     {t(
-                      '包含来源、认识、关系、任务与成果。',
-                      'Includes sources, insights, relationships, tasks, and files.',
+                      '包含资料来源、个人画像、人物关系、任务与成果。',
+                      'Includes sources, profile items, relationships, tasks, and files.',
                     )}
                   </p>
                 </div>
@@ -573,8 +570,8 @@ export function SettingsWorkspace({
             />
             <p className="settings-data-note">
               {t(
-                '模型密钥只保存在本机，不包含在资料导出中。',
-                'Model keys stay on this computer and are excluded from data exports.',
+                '模型密钥仅保存于本机，导出包中自动排除。',
+                'Model keys stay local and are excluded from exports.',
               )}
             </p>
           </section>

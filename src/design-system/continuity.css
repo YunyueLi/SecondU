@@ -1,16 +1,45 @@
-/* Shared continuity motion, tactile micro-interactions, and sliding indicators. */
+/* Shared continuity motion, tactile micro-interactions, semantic nav icon motion, and sliding indicators. */
 
 /* Dialog & modal continuity entrance */
 .dialog-overlay {
-  animation: secondu-scrim-in var(--dur-continuity-panel, 220ms)
-    var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+  animation: secondu-scrim-in 120ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 .dialog-overlay .app-dialog {
-  animation: secondu-dialog-in var(--dur-continuity-dialog, 240ms)
-    var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+  animation: secondu-dialog-in 180ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 
-/* Popover, menu & select unfold from trigger origin */
+/* Optical Liquid Glass specular edge sheen (cursor-tracking Fresnel rim) */
+.lg-surface {
+  position: relative;
+}
+.lg-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    220px circle at var(--gx, 50%) var(--gy, 0%),
+    rgba(255, 255, 255, 0.72),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 320ms var(--ease-continuity);
+  mix-blend-mode: soft-light;
+  z-index: 1;
+}
+[data-theme='dark'] .lg-surface::before {
+  background: radial-gradient(
+    220px circle at var(--gx, 50%) var(--gy, 0%),
+    rgba(255, 255, 255, 0.28),
+    transparent 62%
+  );
+}
+.lg-surface:hover::before {
+  opacity: 0.7;
+}
+
+/* Popover, menu & select unfold from trigger origin with crisp 160ms optical glass settle + 25ms item stagger */
 [data-radix-popper-content-wrapper]
   [data-state='open']:is(
     [role='menu'],
@@ -20,21 +49,52 @@
     [data-radix-select-content]
   ) {
   transform-origin: var(--radix-popper-transform-origin, center top);
-  animation: secondu-popover-in 190ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+  animation: secondu-popover-in 160ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+  background: var(--hither-glass-pop, var(--color-surface));
+  -webkit-backdrop-filter: var(--hither-blur-pop, blur(48px) saturate(190%));
+  backdrop-filter: var(--hither-blur-pop, blur(48px) saturate(190%));
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
+}
+[data-radix-popper-content-wrapper]
+  [data-state='open']:is([role='menu'], [role='listbox'])
+  :is([role='menuitem'], [role='menuitemradio'], [role='option']) {
+  animation: secondu-menu-item-in 140ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+}
+[data-radix-popper-content-wrapper]
+  [data-state='open']:is([role='menu'], [role='listbox'])
+  :is([role='menuitem'], [role='menuitemradio'], [role='option']):nth-child(2) {
+  animation-delay: 25ms;
+}
+[data-radix-popper-content-wrapper]
+  [data-state='open']:is([role='menu'], [role='listbox'])
+  :is([role='menuitem'], [role='menuitemradio'], [role='option']):nth-child(3) {
+  animation-delay: 50ms;
+}
+[data-radix-popper-content-wrapper]
+  [data-state='open']:is([role='menu'], [role='listbox'])
+  :is([role='menuitem'], [role='menuitemradio'], [role='option']):nth-child(4) {
+  animation-delay: 75ms;
+}
+[data-radix-popper-content-wrapper]
+  [data-state='open']:is([role='menu'], [role='listbox'])
+  :is([role='menuitem'], [role='menuitemradio'], [role='option']):nth-child(5) {
+  animation-delay: 100ms;
+}
+[data-radix-popper-content-wrapper]
+  [data-state='open']:is([role='menu'], [role='listbox'])
+  :is([role='menuitem'], [role='menuitemradio'], [role='option']):nth-child(n + 6) {
+  animation-delay: 120ms;
 }
 
-[data-theme='dark']
-  [data-radix-popper-content-wrapper]
-  :is(
-    [role='menu'],
-    [role='listbox'],
-    [data-radix-menu-content],
-    [data-radix-popover-content],
-    [data-radix-select-content]
-  ) {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 12px 32px -8px rgb(0 0 0 / 0.55);
+.dialog-overlay .app-dialog {
+  background: var(--hither-canvas-solid, var(--color-surface));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: var(--hither-radius-dialog, 20px);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
 }
 
 /* Workspace route transition (GPU-composited opacity + subtle vertical glide) */
@@ -54,6 +114,12 @@
   min-height: 0;
 }
 
+/* Scoped split-pane local continuity entrance (animates only the changing inner pane) */
+.pane-stage-enter,
+.settings-panel:not([hidden]) {
+  animation: secondu-pane-in 170ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+}
+
 /* Bluma-inspired tactile press micro-interaction (never shifts layout on hover) */
 :where(
   .app-sidebar .nav-item,
@@ -61,7 +127,11 @@
   .app-sidebar .profile-trigger,
   .connector-directory-tabs > button,
   .workbench-panel-tabs > button,
-  .project-toolbar .project-content-tab
+  .project-toolbar .project-content-tab,
+  .settings-category,
+  .page-heading-actions :is(button, a),
+  .platform-filter-trigger,
+  .timeline-filter-actions > button
 ) {
   transition:
     background-color var(--dur-continuity-fast, 180ms)
@@ -73,17 +143,67 @@
       var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
     transform 120ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1));
 }
-:where(.app-sidebar .nav-item, .app-sidebar .new-task-button, .app-sidebar .profile-trigger):not(
-    :disabled
-  ):active {
+:where(
+    .app-sidebar .nav-item,
+    .app-sidebar .new-task-button,
+    .app-sidebar .profile-trigger,
+    .settings-category,
+    .page-heading-actions :is(button, a),
+    .platform-filter-trigger,
+    .timeline-filter-actions > button,
+    .record-actions button[type='submit'],
+    .settings-save-row button
+  ):not(:disabled):active {
   transform: scale(0.975);
 }
 
-/* GPU-composited sliding tab indicator */
+/* Restrained desktop card hover elevation (pointer devices only, zero layout shift) */
+@media (hover: hover) and (pointer: fine) {
+  :where(.library-card, .connector-service-card, .expert-card) {
+    transition:
+      transform 180ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+      box-shadow 180ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+      background-color 180ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1));
+  }
+  :where(.library-card, .connector-service-card, .expert-card):hover {
+    transform: translate3d(0, -1px, 0);
+  }
+
+  /* Semantic desktop sidebar nav icon micro-animations: one crisp gesture per icon, returns to rest */
+  .app-sidebar :is(.nav-item, .new-task-button) svg {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .app-sidebar .new-task-button[data-nav-id='new-chat']:hover svg:first-of-type {
+    animation: secondu-nav-pen 300ms var(--ease-continuity);
+  }
+  .app-sidebar .nav-item[data-nav-id='timeline']:hover svg:first-of-type,
+  .app-sidebar .nav-item[data-nav-id='automations']:hover svg:first-of-type {
+    animation: secondu-nav-clock 340ms var(--ease-continuity);
+  }
+  .app-sidebar .nav-item[data-nav-id='voice-timeline']:hover svg:first-of-type {
+    animation: secondu-nav-wave 340ms var(--ease-continuity);
+  }
+  .app-sidebar .nav-item[data-nav-id='building']:hover svg:first-of-type,
+  .app-sidebar .nav-item[data-nav-id='self']:hover svg:first-of-type,
+  .app-sidebar .nav-item[data-nav-id='relationships']:hover svg:first-of-type {
+    animation: secondu-nav-bloom 320ms var(--ease-continuity);
+  }
+  .app-sidebar .nav-item[data-nav-id='life']:hover svg:first-of-type {
+    animation: secondu-nav-nod 280ms var(--ease-continuity);
+  }
+  .app-sidebar .nav-item[data-nav-id='conversations']:hover svg:first-of-type,
+  .app-sidebar .nav-item[data-nav-id='artifacts']:hover svg:first-of-type,
+  .app-sidebar .nav-item[data-nav-id='projects']:hover svg:first-of-type {
+    animation: secondu-nav-lift 300ms var(--ease-continuity);
+  }
+}
+
+/* GPU-composited sliding tab & segmented pill indicator */
 .sliding-tabs {
   position: relative;
 }
-.sliding-tabs > [role='tab'] {
+.sliding-tabs > :is([role='tab'], button) {
   position: relative;
   z-index: 1;
 }
@@ -102,8 +222,8 @@
 }
 .sliding-tab-indicator[data-animated='true'] {
   transition:
-    transform 240ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
-    width 240ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+    transform 260ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+    width 260ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
     opacity 150ms ease;
 }
 .sliding-tab-indicator--underline {
@@ -113,18 +233,17 @@
   background: var(--color-text);
 }
 .sliding-tab-indicator--pill {
-  top: 2px;
-  bottom: 2px;
-  border-radius: 8px;
-  background: var(--hither-active-pill-bg, var(--color-surface));
-  border: 1px solid
-    var(--hither-active-pill-border, color-mix(in srgb, var(--color-text) 8%, transparent));
-  box-shadow: var(--hither-active-pill-shadow, 0 1px 2px rgb(0 0 0 / 0.05));
+  top: 3px;
+  bottom: 3px;
+  border-radius: 9999px;
+  background: var(--hither-seg-lens, var(--hither-active-pill-bg));
+  border: 0;
+  box-shadow: var(--hither-seg-thumb-shadow, var(--hither-shadow-lens));
 }
 
 /* Clean flex-gap inline metadata row (replaces middot chains) */
 .meta-inline {
-  display: inline-flex;
+  display: inline-flex !important;
   flex-wrap: wrap;
   align-items: center;
   column-gap: 10px;
@@ -152,11 +271,21 @@
 @keyframes secondu-popover-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: translate3d(0, -3px, 0) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
+  }
+}
+@keyframes secondu-menu-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -2px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes secondu-view-enter {
@@ -167,6 +296,73 @@
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes secondu-pane-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes secondu-nav-pen {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translate3d(1px, -1.5px, 0) rotate(-8deg);
+  }
+}
+@keyframes secondu-nav-clock {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(18deg);
+  }
+}
+@keyframes secondu-nav-wave {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  35% {
+    transform: scaleY(1.16);
+  }
+  70% {
+    transform: scaleY(0.92);
+  }
+}
+@keyframes secondu-nav-bloom {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1);
+  }
+}
+@keyframes secondu-nav-nod {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translate3d(0, -1.5px, 0) scale(1.06);
+  }
+}
+@keyframes secondu-nav-lift {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translate3d(0, -1.5px, 0);
   }
 }
 @keyframes secondu-reduced-fade {
@@ -182,6 +378,8 @@
   .dialog-overlay,
   .dialog-overlay .app-dialog,
   .workspace-view-stage,
+  .pane-stage-enter,
+  .settings-panel:not([hidden]),
   [data-radix-popper-content-wrapper]
     [data-state='open']:is(
       [role='menu'],
@@ -192,6 +390,15 @@
     ) {
     animation: secondu-reduced-fade 150ms ease both !important;
   }
+  [data-radix-popper-content-wrapper]
+    [data-state='open']:is([role='menu'], [role='listbox'])
+    :is([role='menuitem'], [role='menuitemradio'], [role='option']),
+  .app-sidebar :is(.nav-item, .new-task-button):hover svg {
+    animation: none !important;
+  }
+  :where(.library-card, .connector-service-card, .expert-card):hover {
+    transform: none !important;
+  }
   .sliding-tab-indicator {
     transition: none !important;
   }
@@ -199,6 +406,8 @@
 [data-motion='reduced'] .dialog-overlay,
 [data-motion='reduced'] .dialog-overlay .app-dialog,
 [data-motion='reduced'] .workspace-view-stage,
+[data-motion='reduced'] .pane-stage-enter,
+[data-motion='reduced'] .settings-panel:not([hidden]),
 [data-motion='reduced']
   [data-radix-popper-content-wrapper]
   [data-state='open']:is(
@@ -209,6 +418,16 @@
     [data-radix-select-content]
   ) {
   animation: secondu-reduced-fade 150ms ease both !important;
+}
+[data-motion='reduced']
+  [data-radix-popper-content-wrapper]
+  [data-state='open']:is([role='menu'], [role='listbox'])
+  :is([role='menuitem'], [role='menuitemradio'], [role='option']),
+[data-motion='reduced'] .app-sidebar :is(.nav-item, .new-task-button):hover svg {
+  animation: none !important;
+}
+[data-motion='reduced'] :where(.library-card, .connector-service-card, .expert-card):hover {
+  transform: none !important;
 }
 [data-motion='reduced'] .sliding-tab-indicator {
   transition: none !important;

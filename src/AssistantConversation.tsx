@@ -1,5 +1,15 @@
-import { Fragment, type ReactNode } from 'react';
-import type { Artifact, Bootstrap, Project, Task, TaskEvent } from '../shared/contracts';
+import { Fragment, memo, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import type {
+  AgentProfile,
+  Artifact,
+  Bootstrap,
+  Project,
+  Task,
+  Attachment,
+  TaskEvent,
+  TaskMessage,
+  TaskStatus,
+} from '../shared/contracts';
 import type { WorkflowSelection } from './agents/workflowModel';
 import { WorkflowCard } from './agents/WorkflowCard';
 import { CapabilityDraftResult } from './agents/CapabilityAuthoring';
@@ -15,7 +25,7 @@ import { TaskResources, TaskChatActions } from './TaskResourceMenu';
 import { type WorkbenchTab } from './TaskWorkbench';
 import { RichText } from './components';
 import { taskConversationTurns } from './taskConversation';
-import { t } from './i18n';
+import { t, useLocale } from './i18n';
 import { Alert } from '@openai/apps-sdk-ui/components/Alert';
 import { Button, ButtonLink, CopyButton } from '@openai/apps-sdk-ui/components/Button';
 import {
@@ -135,25 +145,147 @@ export function AssistantWelcome({
   );
 }
 
-export function AssistantTaskThread({
-  data,
+type AssistantMessageBubbleProps = {
+  message: TaskMessage;
+  task: Task;
+  attachments?: Attachment[];
+  agents: AgentProfile[];
+  taskArtifacts: Artifact[];
+  turnEvents?: TaskEvent[];
+  turnStatus?: TaskStatus;
+  busy: boolean;
+  example: boolean;
+  financeReport: boolean;
+  onRefresh: () => Promise<void>;
+  onOpenEvent: (event: TaskEvent) => void;
+  onReviseReply: (messageContent: string) => void;
+};
+
+const AssistantMessageBubble = memo(function AssistantMessageBubble({
+  message,
   task,
-  project,
+  attachments,
+  agents,
   taskArtifacts,
-  mobile,
+  turnEvents,
+  turnStatus,
   busy,
   example,
-  exampleRevision,
   financeReport,
-  configurationMissing,
   onRefresh,
   onOpenEvent,
-  onOpenArtifact,
-  onOpenWorkbench,
-  onAction,
   onReviseReply,
-  endSlot,
-}: {
+}: AssistantMessageBubbleProps) {
+  useLocale();
+  const applicationNotice =
+    message.origin?.kind === 'proactive' && message.origin.generator === 'application';
+  const author =
+    message.agentId && message.agentId !== 'hither'
+      ? agents.find(agent => agent.id === message.agentId)
+      : undefined;
+  const messageAttachments = useMemo(
+    () =>
+      message.attachmentIds?.length
+        ? (attachments || []).filter(item => message.attachmentIds?.includes(item.id))
+        : [],
+    [attachments, message.attachmentIds],
+  );
+  const turnTask = useMemo(
+    () =>
+      turnEvents && turnStatus ? { ...task, events: turnEvents, status: turnStatus } : undefined,
+    [task, turnEvents, turnStatus],
+  );
+  return (
+    <div className={`message message-${message.role}`}>
+      {turnTask && !applicationNotice && (
+        <TaskActivity task={turnTask} agents={agents} onEvent={onOpenEvent} />
+      )}
+      {applicationNotice ? (
+        <div className="message-author">{t('SecondU 应用提示', 'SecondU notification')}</div>
+      ) : (
+        author && <div className="message-author">{author.name}</div>
+      )}
+      {message.role === 'user' && !financeReport ? (
+        <MessageRevision
+          key={`${task.id}:${message.id}`}
+          task={task}
+          messageId={message.id}
+          content={message.content}
+          busy={busy}
+          example={example}
+          onRefresh={onRefresh}
+        >
+          {({ editor, editAction }) => (
+            <>
+              {editor || (
+                <div className="message-user-bubble">
+                  <MessageAttachments attachments={messageAttachments} />
+                  <RichText className="message-content">{message.content}</RichText>
+                </div>
+              )}
+              {editAction && (
+                <div
+                  className="message-actions message-user-actions"
+                  aria-label={t('消息操作', 'Message actions')}
+                >
+                  {editAction}
+                </div>
+              )}
+            </>
+          )}
+        </MessageRevision>
+      ) : (
+        <>
+          <MessageAttachments attachments={messageAttachments} />
+          {message.content && <RichText className="message-content">{message.content}</RichText>}
+        </>
+      )}
+      {message.role === 'assistant' && (
+        <div className="message-footer">
+          <div
+            className="message-actions"
+            aria-label={
+              applicationNotice
+                ? t('提示操作', 'Notification actions')
+                : t('答复操作', 'Reply actions')
+            }
+          >
+            {message.content && (
+              <CopyButton
+                copyValue={message.content}
+                color="secondary"
+                variant="ghost"
+                uniform
+                size="sm"
+                aria-label={
+                  applicationNotice
+                    ? t('复制提示', 'Copy notification')
+                    : t('复制答复', 'Copy reply')
+                }
+                title={
+                  applicationNotice
+                    ? t('复制提示', 'Copy notification')
+                    : t('复制答复', 'Copy reply')
+                }
+              />
+            )}
+            {!example && !applicationNotice && !financeReport && (
+              <FeedbackAction
+                task={task}
+                messageId={message.id}
+                artifacts={taskArtifacts}
+                onRefresh={onRefresh}
+                onRevise={() => onReviseReply(message.content)}
+              />
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+});
+
+type AssistantTaskThreadProps = {
   data: Bootstrap;
   task: Task;
   project?: Project;
@@ -171,9 +303,29 @@ export function AssistantTaskThread({
   onAction: (path: string, body?: unknown) => Promise<void>;
   onReviseReply: (messageContent: string) => void;
   endSlot?: ReactNode;
-}) {
+};
+
+const AssistantTaskThreadBody = memo(function AssistantTaskThreadBody({
+  data,
+  task,
+  project,
+  taskArtifacts,
+  mobile,
+  busy,
+  example,
+  exampleRevision,
+  financeReport,
+  configurationMissing,
+  onRefresh,
+  onOpenEvent,
+  onOpenArtifact,
+  onOpenWorkbench,
+  onAction,
+  onReviseReply,
+}: Omit<AssistantTaskThreadProps, 'endSlot'>) {
+  useLocale();
   const statusDescription = getStatusDescription();
-  const turns = taskConversationTurns(task, data.facts);
+  const turns = useMemo(() => taskConversationTurns(task, data.facts), [task, data.facts]);
   const continueTaskAction =
     (task.status === 'queued' || task.status === 'interrupted' || task.status === 'failed') &&
     !configurationMissing &&
@@ -192,7 +344,7 @@ export function AssistantTaskThread({
     ) : null;
 
   return (
-    <div className="task-thread">
+    <>
       <RevisionNavigation task={task} tasks={data.tasks} rooms={data.agentRooms} />
       {project && (
         <nav className="task-project-navigation" aria-label={t('关联项目', 'Linked project')}>
@@ -232,122 +384,34 @@ export function AssistantTaskThread({
         {turns.map(turn => {
           const replies = turn.messages.filter(message => message.role === 'assistant');
           const firstReply = replies[0]?.id;
-          const turnTask = { ...task, events: turn.events, status: turn.status };
           return (
             <Fragment key={turn.id}>
-              {turn.messages.map(message => {
-                const applicationNotice =
-                  message.origin?.kind === 'proactive' &&
-                  message.origin.generator === 'application';
-                const author =
-                  message.agentId && message.agentId !== 'hither'
-                    ? data.agents.find(agent => agent.id === message.agentId)
-                    : undefined;
-                return (
-                  <div className={`message message-${message.role}`} key={message.id}>
-                    {message.id === firstReply && !applicationNotice && (
-                      <TaskActivity task={turnTask} agents={data.agents} onEvent={onOpenEvent} />
-                    )}
-                    {applicationNotice ? (
-                      <div className="message-author">
-                        {t('SecondU 应用提示', 'SecondU notification')}
-                      </div>
-                    ) : (
-                      author && <div className="message-author">{author.name}</div>
-                    )}
-                    {message.role === 'user' && !financeReport ? (
-                      <MessageRevision
-                        key={`${task.id}:${message.id}`}
-                        task={task}
-                        messageId={message.id}
-                        content={message.content}
-                        busy={busy}
-                        example={example}
-                        onRefresh={onRefresh}
-                      >
-                        {({ editor, editAction }) => (
-                          <>
-                            {editor || (
-                              <div className="message-user-bubble">
-                                <MessageAttachments
-                                  attachments={(data.attachments || []).filter(item =>
-                                    message.attachmentIds?.includes(item.id),
-                                  )}
-                                />
-                                <RichText className="message-content">{message.content}</RichText>
-                              </div>
-                            )}
-                            {editAction && (
-                              <div
-                                className="message-actions message-user-actions"
-                                aria-label={t('消息操作', 'Message actions')}
-                              >
-                                {editAction}
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </MessageRevision>
-                    ) : (
-                      <>
-                        <MessageAttachments
-                          attachments={(data.attachments || []).filter(item =>
-                            message.attachmentIds?.includes(item.id),
-                          )}
-                        />
-                        {message.content && (
-                          <RichText className="message-content">{message.content}</RichText>
-                        )}
-                      </>
-                    )}
-                    {message.role === 'assistant' && (
-                      <div className="message-footer">
-                        <div
-                          className="message-actions"
-                          aria-label={
-                            applicationNotice
-                              ? t('提示操作', 'Notification actions')
-                              : t('答复操作', 'Reply actions')
-                          }
-                        >
-                          {message.content && (
-                            <CopyButton
-                              copyValue={message.content}
-                              color="secondary"
-                              variant="ghost"
-                              uniform
-                              size="sm"
-                              aria-label={
-                                applicationNotice
-                                  ? t('复制提示', 'Copy notification')
-                                  : t('复制答复', 'Copy reply')
-                              }
-                              title={
-                                applicationNotice
-                                  ? t('复制提示', 'Copy notification')
-                                  : t('复制答复', 'Copy reply')
-                              }
-                            />
-                          )}
-                          {!example && !applicationNotice && !financeReport && (
-                            <FeedbackAction
-                              task={task}
-                              messageId={message.id}
-                              artifacts={taskArtifacts}
-                              onRefresh={onRefresh}
-                              onRevise={() => onReviseReply(message.content)}
-                            />
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+              {turn.messages.map(message => (
+                <AssistantMessageBubble
+                  key={message.id}
+                  message={message}
+                  task={task}
+                  attachments={data.attachments}
+                  agents={data.agents}
+                  taskArtifacts={taskArtifacts}
+                  turnEvents={message.id === firstReply ? turn.events : undefined}
+                  turnStatus={message.id === firstReply ? turn.status : undefined}
+                  busy={busy}
+                  example={example}
+                  financeReport={financeReport}
+                  onRefresh={onRefresh}
+                  onOpenEvent={onOpenEvent}
+                  onReviseReply={onReviseReply}
+                />
+              ))}
               {!replies.length && (
                 <div className="message message-assistant message-pending">
                   {!exampleRevision && (
-                    <TaskActivity task={turnTask} agents={data.agents} onEvent={onOpenEvent} />
+                    <TaskActivity
+                      task={{ ...task, events: turn.events, status: turn.status }}
+                      agents={data.agents}
+                      onEvent={onOpenEvent}
+                    />
                   )}
                 </div>
               )}
@@ -415,7 +479,25 @@ export function AssistantTaskThread({
           ))}
         </div>
       )}
+    </>
+  );
+});
+
+export const AssistantTaskThread = memo(function AssistantTaskThread({
+  endSlot,
+  onReviseReply,
+  ...rest
+}: AssistantTaskThreadProps) {
+  const reviseReplyRef = useRef(onReviseReply);
+  reviseReplyRef.current = onReviseReply;
+  const handleReviseReply = useCallback((content: string) => {
+    reviseReplyRef.current(content);
+  }, []);
+
+  return (
+    <div className="task-thread">
+      <AssistantTaskThreadBody {...rest} onReviseReply={handleReviseReply} />
       {endSlot}
     </div>
   );
-}
+});

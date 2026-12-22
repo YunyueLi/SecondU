@@ -6,7 +6,7 @@
 .personal-overview .portrait-import-hint {
   font-size: 13px;
   line-height: 21px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   margin: -6px 0 24px;
 }
 .personal-overview .portrait-title {
@@ -17,7 +17,7 @@
 .personal-overview .portrait-title > :last-child:not(:first-child) {
   font-size: 11px;
   letter-spacing: 0;
-  font-weight: 400;
+  font-weight: 500;
   flex-shrink: 0;
 }
 .personal-overview .portrait-layout {
@@ -35,11 +35,13 @@
   margin: 0;
   font-size: 16px;
   line-height: 22px;
-  font-weight: 550;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--hither-ink);
 }
 .personal-overview h3 {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: 13px;
   line-height: 20px;
   font-weight: 500;
@@ -67,34 +69,48 @@
   grid-column: 2;
 }
 .personal-overview .portrait-fact-group + .portrait-fact-group {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--color-border-subtle);
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hither-sep);
 }
 .personal-overview .portrait-capabilities {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .personal-overview .portrait-fact-list {
   min-width: 0;
 }
 .personal-overview .portrait-fact-row {
   display: flex;
-  width: 100%;
+  width: calc(100% + 16px);
   align-items: flex-start;
   gap: 10px;
-  padding: 8px 6px;
-  margin-inline: -6px;
-  border-radius: 6px;
+  padding: 9px 10px;
+  margin-inline: -8px;
+  border-radius: 12px;
   text-align: left;
-  color: var(--color-text-primary);
+  color: var(--hither-ink);
   cursor: pointer;
+  transition:
+    background 180ms var(--ease-continuity),
+    box-shadow 180ms var(--ease-continuity);
 }
 .personal-overview .portrait-fact-row + .portrait-fact-row {
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+}
+.personal-overview .portrait-fact-row:hover {
+  background: var(--hither-fill);
+  border-radius: 12px;
+  border-top-color: transparent;
+}
+.personal-overview .portrait-fact-row.is-selected {
+  background: var(--hither-tx-active-bg);
+  box-shadow: var(--hither-tx-active-rim);
+  border-radius: 12px;
+  border-top-color: transparent;
 }
 .personal-overview .portrait-fact-copy {
   flex: 1;
@@ -113,7 +129,7 @@
   display: block;
   font-size: 12px;
   line-height: 18px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   margin-top: 3px;
 }
 .personal-overview .portrait-fact-row > svg {
@@ -121,12 +137,8 @@
   width: 13px;
   height: 13px;
   margin-top: 5px;
-  color: var(--color-text-secondary);
-  opacity: 0.45;
-}
-.personal-overview .portrait-fact-row:hover,
-.personal-overview .portrait-fact-row.is-selected {
-  background: var(--color-background-secondary);
+  color: var(--hither-ink-3);
+  opacity: 0.65;
 }
 .personal-overview .portrait-more {
   display: inline-flex;
@@ -134,30 +146,36 @@
   min-height: 30px;
   align-items: center;
   gap: 5px;
-  margin: 2px 0 0;
-  padding: 3px 0;
-  color: var(--color-text-secondary);
+  margin: 4px 0 0;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  color: var(--hither-ink-2);
   font-size: 13px;
   line-height: 20px;
   text-align: left;
   cursor: pointer;
+  transition:
+    background 160ms var(--ease-continuity),
+    color 160ms var(--ease-continuity);
 }
 .personal-overview .portrait-more:hover {
-  color: var(--color-text-primary);
+  background: var(--hither-fill);
+  color: var(--hither-ink);
 }
 .personal-overview .portrait-more svg {
   width: 13px;
   height: 13px;
   flex-shrink: 0;
+  transition: transform 160ms var(--ease-continuity);
 }
 .personal-overview .portrait-more[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
 .personal-overview .portrait-biography,
 .personal-overview .portrait-understandings {
-  border-top: 1px solid var(--color-border-subtle);
-  padding-top: 20px;
-  margin-top: 20px;
+  border-top: 1px solid var(--hither-sep);
+  padding-top: 22px;
+  margin-top: 22px;
 }
 .personal-overview .portrait-career {
   list-style: none;
@@ -171,7 +189,7 @@
 }
 .personal-overview .portrait-career time {
   padding-top: 9px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: 13px;
   line-height: 20px;
   font-variant-numeric: tabular-nums;
@@ -183,7 +201,7 @@
   gap: 8px;
   width: 100%;
   padding: 8px 0 10px 18px;
-  border-left: 1px solid var(--color-border);
+  border-left: 1px solid var(--hither-sep);
   text-align: left;
   cursor: pointer;
 }
@@ -195,7 +213,11 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--color-text-secondary);
+  background: var(--hither-ink-3);
+  transition: background 160ms var(--ease-continuity);
+}
+.personal-overview .portrait-career button:hover:before {
+  background: var(--hither-ink);
 }
 .personal-overview .portrait-career strong {
   display: -webkit-box;
@@ -205,15 +227,16 @@
   flex: 1;
   font-size: 14px;
   line-height: 22px;
-  font-weight: 400;
+  font-weight: 500;
+  color: var(--hither-ink);
   overflow-wrap: anywhere;
 }
 .personal-overview .portrait-career svg {
   width: 13px;
   height: 13px;
   flex-shrink: 0;
-  color: var(--color-text-secondary);
-  opacity: 0.45;
+  color: var(--hither-ink-3);
+  opacity: 0.65;
 }
 .personal-overview .portrait-career button:hover strong {
   text-decoration: underline;
@@ -227,9 +250,8 @@
 .personal-overview .portrait-preference-group + .portrait-preference-group {
   margin-top: 12px;
 }
-.personal-overview .portrait-context,
-.personal-overview .portrait-detail {
-  border-left: 1px solid var(--color-border-subtle);
+.personal-overview .portrait-context {
+  border-left: 1px solid var(--hither-sep);
   padding-left: 24px;
 }
 .personal-overview .portrait-relation-group + .portrait-relation-group {
@@ -240,24 +262,26 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 .personal-overview .portrait-relation-group > h3 > span {
   font-size: 12px;
   font-weight: 400;
+  color: var(--hither-ink-3);
   font-variant-numeric: tabular-nums;
 }
 .personal-overview .portrait-person-row {
   display: flex;
   align-items: center;
-  gap: 9px;
-  width: 100%;
+  gap: 10px;
+  width: calc(100% + 12px);
   min-width: 0;
-  padding: 7px 4px;
-  margin-inline: -4px;
-  border-radius: 6px;
+  padding: 7px 8px;
+  margin-inline: -6px;
+  border-radius: 12px;
   text-align: left;
   cursor: pointer;
+  transition: background 160ms var(--ease-continuity);
 }
 .personal-overview .portrait-person-avatar {
   display: grid;
@@ -266,8 +290,8 @@
   height: 30px;
   flex: 0 0 30px;
   border-radius: 50%;
-  background: var(--color-background-secondary);
-  color: var(--color-text-secondary);
+  background: var(--hither-fill);
+  color: var(--hither-ink-2);
   font-size: 13px;
 }
 .personal-overview .portrait-person-row > span:nth-child(2) {
@@ -282,6 +306,7 @@
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
+  color: var(--hither-ink);
 }
 .personal-overview .portrait-person-row small {
   display: block;
@@ -290,22 +315,22 @@
   text-overflow: ellipsis;
   font-size: 12px;
   line-height: 18px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .personal-overview .portrait-person-row > svg {
   width: 13px;
   height: 13px;
   flex-shrink: 0;
-  color: var(--color-text-secondary);
-  opacity: 0.4;
+  color: var(--hither-ink-3);
+  opacity: 0.6;
 }
 .personal-overview .portrait-person-row:hover {
-  background: var(--color-background-secondary);
+  background: var(--hither-fill);
 }
 .personal-overview .portrait-circumstances {
   padding-top: 20px;
   margin-top: 20px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .personal-overview .portrait-circumstances .portrait-fact-text {
   font-size: 13px;
@@ -333,19 +358,19 @@
 .personal-overview .portrait-current-goals time {
   flex-shrink: 0;
   font-size: 12px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-3);
   font-variant-numeric: tabular-nums;
 }
 .personal-overview .portrait-current-goals svg {
   width: 13px;
   height: 13px;
   flex-shrink: 0;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-3);
 }
 .personal-overview .portrait-unresolved {
   margin-top: 20px;
   padding-top: 10px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .personal-overview .portrait-unresolved > summary {
   display: flex;
@@ -355,7 +380,7 @@
   list-style: none;
   cursor: pointer;
   font-size: 13px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .personal-overview .portrait-unresolved > summary::-webkit-details-marker {
   display: none;
@@ -364,13 +389,14 @@
   width: 14px;
   height: 14px;
   margin-left: auto;
+  transition: transform 160ms var(--ease-continuity);
 }
 .personal-overview .portrait-unresolved[open] > summary > svg {
   transform: rotate(180deg);
 }
 .personal-overview .portrait-missing {
   margin: 8px 0;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: 13px;
   line-height: 21px;
 }
@@ -378,6 +404,11 @@
   position: sticky;
   top: 20px;
   scroll-margin-top: 24px;
+  border: 0;
+  border-radius: 18px;
+  padding: 20px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .personal-overview .portrait-detail > header {
   display: flex;
@@ -389,13 +420,16 @@
 .personal-overview .portrait-detail > h3 {
   font-size: 16px;
   line-height: 24px;
-  color: var(--color-text-primary);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--hither-ink);
 }
 .personal-overview .portrait-detail p {
   font-size: 14px;
   line-height: 24px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  color: var(--hither-ink);
   margin: 12px 0;
 }
 .personal-overview .portrait-detail .portrait-detail-statement {
@@ -406,7 +440,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: 12px;
   line-height: 18px;
   margin: 12px 0;
@@ -414,7 +448,7 @@
 .personal-overview .portrait-detail-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   margin-top: 16px;
 }
 .personal-overview .portrait-event-people {
@@ -428,7 +462,14 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  padding: 5px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: var(--hither-fill);
+  color: var(--hither-ink);
+  transition: background 150ms var(--ease-continuity);
+}
+.personal-overview .portrait-event-people button:hover {
+  background: var(--hither-fill-hover);
 }
 .personal-overview .portrait-event-people svg {
   width: 13px;
@@ -440,18 +481,18 @@
   gap: 10px;
 }
 .personal-overview .portrait-person-detail h3 {
-  color: var(--color-text-primary);
+  color: var(--hither-ink);
   font-size: 16px;
   line-height: 22px;
 }
 .personal-overview .portrait-person-detail small {
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: 13px;
   line-height: 20px;
 }
 .personal-overview .portrait-person-entries {
   margin-top: 16px;
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .personal-overview .portrait-detail-link,
 .personal-overview .portrait-add-source {
@@ -467,7 +508,7 @@
   height: 14px;
 }
 .personal-overview :is(button, a, summary):focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--hither-ink);
   outline-offset: 3px;
 }
 @media (max-width: 1100px) {
@@ -475,8 +516,7 @@
     grid-template-columns: minmax(0, 1.7fr) minmax(230px, 1fr);
     gap: 24px;
   }
-  .personal-overview .portrait-context,
-  .personal-overview .portrait-detail {
+  .personal-overview .portrait-context {
     padding-left: 20px;
   }
   .personal-overview .portrait-fact-group {
@@ -493,17 +533,19 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .personal-overview .portrait-context,
-  .personal-overview .portrait-detail {
+  .personal-overview .portrait-context {
     border-left: 0;
     padding-left: 0;
-    border-top: 1px solid var(--color-border-subtle);
+    border-top: 1px solid var(--hither-sep);
     padding-top: 20px;
-  }
-  .personal-overview .portrait-context {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 24px;
+  }
+  .personal-overview .portrait-detail {
+    position: static;
+    border-radius: 16px;
+    padding: 18px;
   }
   .personal-overview .portrait-circumstances {
     margin: 0;
@@ -521,6 +563,11 @@
   .personal-overview .portrait-fact-group > h3 {
     padding-top: 0;
   }
+  .personal-overview .portrait-fact-row,
+  .personal-overview .portrait-person-row {
+    width: 100%;
+    margin-inline: 0;
+  }
   .personal-overview .portrait-understandings,
   .personal-overview .portrait-context {
     grid-template-columns: minmax(0, 1fr);
@@ -528,7 +575,7 @@
   }
   .personal-overview .portrait-circumstances {
     padding-top: 20px;
-    border-top: 1px solid var(--color-border-subtle);
+    border-top: 1px solid var(--hither-sep);
   }
   .personal-overview .portrait-career > li {
     grid-template-columns: 74px minmax(0, 1fr);
@@ -538,12 +585,26 @@
     font-size: 12px;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .personal-overview .portrait-fact-row,
+  .personal-overview .portrait-person-row,
+  .personal-overview .portrait-more,
+  .personal-overview .portrait-more svg,
+  .personal-overview .portrait-career button:before,
+  .personal-overview .portrait-unresolved > summary > svg,
+  .personal-overview .portrait-event-people button {
+    transition: none;
+  }
+}
 
 /* Portalled phone details keep the profile's reading hierarchy without replacing the page beneath them. */
 .mobile-root .portrait-sheet-reading .portrait-detail {
   position: static;
   border: 0;
+  border-radius: 0;
   padding: 0;
+  background: transparent;
+  box-shadow: none;
   scroll-margin: 0;
 }
 .mobile-root .portrait-sheet-reading .portrait-detail p {

@@ -854,13 +854,11 @@ export function Holdings({
             <Document />
           </EmptyMessage.Icon>
           <EmptyMessage.Title>
-            {query
-              ? t('没有匹配的持仓', 'No matching holdings')
-              : t('还没有持仓明细', 'No holdings yet')}
+            {query ? t('无匹配持仓', 'No matching holdings') : t('暂无持仓明细', 'No holdings yet')}
           </EmptyMessage.Title>
           <EmptyMessage.Description>
             {query
-              ? t('试试其他名称或代码。', 'Try another name or symbol.')
+              ? t('请调整名称或代码。', 'Adjust the name or symbol.')
               : account?.readOnly
                 ? t(
                     '更新连接后显示券商提供的持仓。',

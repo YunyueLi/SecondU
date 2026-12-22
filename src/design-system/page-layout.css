@@ -10,6 +10,11 @@
   --compact-header-title-line-height: 24px;
   --compact-header-inset: 16px;
   --compact-header-gap: 8px;
+  --split-header-height: 56px;
+  --split-header-title-size: 16px;
+  --split-header-title-weight: 600;
+  --split-header-title-line-height: 24px;
+  --split-header-title-tracking: -0.018em;
 }
 .page-content,
 .cognition-workspace:not(.is-immersive),
@@ -199,9 +204,8 @@
   min-width: 0;
   width: 100%;
   margin: 0 0 var(--page-section-gap);
-  overflow-x: auto;
-  scrollbar-width: thin;
-  padding-bottom: 2px;
+  overflow: visible;
+  padding: 0;
 }
 .page-toolbar > * {
   flex-shrink: 0;
@@ -263,7 +267,13 @@
 @media (max-width: 760px) {
   .page-toolbar.page-toolbar {
     gap: 8px;
-    margin-bottom: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 2px;
+    margin: -4px -2px 20px;
+  }
+  .page-toolbar.page-toolbar::-webkit-scrollbar {
+    display: none;
   }
   .page-toolbar .library-tools {
     min-width: 0;
@@ -370,16 +380,17 @@
     align-self: center;
   }
   .app-shell .page-heading.has-page-navigation .page-heading-actions :is(button, a)[data-variant] {
-    --button-size: var(--control-size-xl);
+    --button-size: var(--control-size-md);
     height: var(--button-size);
     min-height: var(--button-size);
+    font-size: 13px;
   }
   .page-heading.has-page-navigation .network-toolbar {
-    padding: 0;
-    gap: 4px;
+    padding: 3px;
+    gap: 3px;
   }
   .page-heading.has-page-navigation .network-toolbar button {
-    min-width: 40px;
+    min-width: 30px;
   }
   .page-heading.has-page-navigation > .page-heading-description {
     margin: 8px 0 0;
@@ -453,10 +464,12 @@
     gap: var(--compact-header-gap);
   }
   .app-shell .conversation-header h1,
-  .app-shell .inbox-list-heading h1 {
+  .app-shell .inbox-list-heading h1,
+  .app-shell .vt-list-title h1 {
     font-size: var(--compact-header-title-size);
     line-height: var(--compact-header-title-line-height);
     font-weight: 550;
+    letter-spacing: -0.018em;
     margin: 0;
   }
   .app-shell .inbox-list-pane {
@@ -466,6 +479,12 @@
     min-height: var(--compact-header-height);
     height: var(--compact-header-height);
     padding: 8px 0;
+    gap: var(--compact-header-gap);
+  }
+  .app-shell .vt-list-header {
+    min-height: var(--compact-header-height);
+    height: var(--compact-header-height);
+    padding: 8px var(--compact-header-inset);
     gap: var(--compact-header-gap);
   }
   .inbox-list-heading:has(.page-heading-navigation) {
@@ -519,9 +538,13 @@
     margin: 0;
   }
   .app-shell.desktop-mode
-    :is(.page-heading-topbar, .inbox-list-heading, .project-topline, .workspace-backline):has(
-      .page-heading-navigation
-    ) {
+    :is(
+      .page-heading-topbar,
+      .inbox-list-heading,
+      .vt-list-header,
+      .project-topline,
+      .workspace-backline
+    ):has(.page-heading-navigation) {
     padding-left: max(0px, calc(var(--native-controls-width) + 8px - var(--compact-header-inset)));
   }
   .app-shell.desktop-mode .inbox-thread-heading,

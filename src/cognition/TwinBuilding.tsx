@@ -155,27 +155,30 @@ export function TwinBuilding({
           ? 'connected'
           : 'empty';
   const portraitCaption = runningCapture
-    ? t(`正在理解《${runningCapture.title}》`, `Understanding “${runningCapture.title}”`)
+    ? t(`正在分析《${runningCapture.title}》`, `Analyzing “${runningCapture.title}”`)
     : pendingCount
-      ? t(`${pendingCount} 条新理解待确认`, `${pendingCount} new insights to review`)
+      ? t(`${pendingCount} 条待确认`, `${pendingCount} items to review`)
       : state.evidence.confirmed
         ? t(
-            `已接入 ${state.evidence.sources} 份资料，已确认 ${state.evidence.confirmed} 条理解。`,
-            `Added ${state.evidence.sources} sources and confirmed ${state.evidence.confirmed} insights.`,
+            `已导入 ${state.evidence.sources} 份资料，已确认 ${state.evidence.confirmed} 条画像记录。`,
+            `${state.evidence.sources} sources imported, ${state.evidence.confirmed} profile items confirmed.`,
           )
         : state.evidence.sources
-          ? t(`已接入 ${state.evidence.sources} 份资料`, `${state.evidence.sources} sources added`)
-          : t('从第一份资料开始', 'Begin with your first source');
+          ? t(
+              `已导入 ${state.evidence.sources} 份资料`,
+              `${state.evidence.sources} sources imported`,
+            )
+          : t('添加首份资料', 'Add your first source');
 
   return (
-    <section className="twin-building" aria-label={t('分身建设', 'Grow your twin')}>
+    <section className="twin-building" aria-label={t('分身建设', 'Twin setup')}>
       <header className="twin-building-heading">
         <div>
-          <h1>{t('分身建设', 'Grow your twin')}</h1>
+          <h1>{t('分身建设', 'Twin setup')}</h1>
           <p>
             {t(
-              '导入资料、笔记或聊天记录，经你确认后逐步沉淀为个人理解。',
-              'Import notes, files, or chat history and confirm what enters your personal context.',
+              '导入资料、笔记或聊天记录，经确认后生成个人画像。',
+              'Import notes, files, or chats and confirm items to build your personal profile.',
             )}
           </p>
         </div>

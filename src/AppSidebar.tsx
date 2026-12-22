@@ -130,6 +130,7 @@ export function AppSidebar({
       size="lg"
       pill={false}
       className="nav-item"
+      data-nav-id={id}
       aria-current={workspaceRoute.view === id ? 'page' : undefined}
       data-selected={workspaceRoute.view === id ? '' : undefined}
     >
@@ -193,6 +194,7 @@ export function AppSidebar({
               size="lg"
               pill={false}
               className="new-task-button"
+              data-nav-id="new-chat"
               selected={workspaceRoute.view === 'assistant'}
               aria-current={workspaceRoute.view === 'assistant' ? 'page' : undefined}
               title={rail ? navigation.newChat.label : undefined}
@@ -246,6 +248,7 @@ export function AppSidebar({
                     pill={false}
                     href={`#${item.id}`}
                     className="nav-item"
+                    data-nav-id={item.id}
                     aria-current={workspaceRoute.view === item.id ? 'page' : undefined}
                     data-selected={workspaceRoute.view === item.id ? '' : undefined}
                   >
@@ -399,11 +402,11 @@ export function AppSidebar({
                 >
                   <CloseBold />
                 </Button>
-                <strong>{t('让 SecondU 更懂你', 'Make SecondU your own')}</strong>
+                <strong>{t('完善个人资料', 'Set up your profile')}</strong>
                 <p>
                   {t(
-                    '从认识你，到一起把事情做好。',
-                    'From understanding you to getting things done together.',
+                    '补充背景与偏好，提升协作准确度。',
+                    'Add background and preferences for more accurate assistance.',
                   )}
                 </p>
                 <Button color="secondary" variant="outline" size="sm" onClick={onOpenGuide}>

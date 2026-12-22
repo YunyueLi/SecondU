@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
 import { ArrowRight } from '@openai/apps-sdk-ui/components/Icon';
 import type { Artifact } from '../../shared/contracts';
-import { ArtifactThumbnail } from '../artifacts/ArtifactPreview';
+import { ArtifactThumbnail } from '../artifacts/ArtifactThumbnail';
 import {
   artifactContentSize,
   artifactDisplayName,

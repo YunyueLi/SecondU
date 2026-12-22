@@ -170,8 +170,8 @@ export function VoiceInput({
           {!active && (
             <p>
               {t(
-                '语音可能交由浏览器的语音服务处理。转写只会加入草稿，不会自动发送。',
-                'Your browser may send audio to its speech service. Transcripts are added to the draft and never sent automatically.',
+                '使用浏览器语音识别将语音转为文字，填入输入框待你确认后发送。',
+                'Uses your browser speech service to transcribe into the input box for review before sending.',
               )}
             </p>
           )}

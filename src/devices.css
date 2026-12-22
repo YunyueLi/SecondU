@@ -19,7 +19,7 @@
 }
 .device-story-heading h1 {
   font-size: 22px;
-  font-weight: 550;
+  font-weight: 600;
   letter-spacing: -0.5px;
   margin: 0;
 }
@@ -30,14 +30,15 @@
   margin: 0 0 22px;
 }
 .device-story-steps > button {
-  padding: 8px 12px;
+  padding: 8px 14px;
   height: auto;
-  border-radius: 8px;
-  color: var(--color-text-secondary);
+  border-radius: 9999px;
+  color: var(--hither-ink-2);
 }
 .device-story-steps > button.is-active {
-  color: var(--color-text);
-  background: var(--color-background-secondary);
+  color: var(--hither-ink);
+  background: var(--hither-tx-active-bg);
+  box-shadow: var(--hither-tx-active-rim);
 }
 .device-story-step-content {
   display: flex;
@@ -54,18 +55,18 @@
   width: 19px;
   height: 19px;
   flex: none;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--hither-sep-strong);
   border-radius: 50%;
-  font-size: 10px;
+  font-size: 11px;
 }
 .device-story-step-number svg {
   width: 12px;
   height: 12px;
 }
 .device-story-steps > button.is-active .device-story-step-number {
-  background: var(--color-text);
-  color: var(--color-background-primary);
-  border-color: var(--color-text);
+  background: var(--hither-accent-solid);
+  color: var(--hither-accent-ink);
+  border-color: var(--hither-accent-solid);
 }
 .device-story-scene {
   display: grid;
@@ -92,7 +93,7 @@
 }
 .device-story-copy h2 {
   font-size: 28px;
-  font-weight: 520;
+  font-weight: 500;
   line-height: 1.45;
   letter-spacing: -0.7px;
   margin: 13px 0 15px;
@@ -110,7 +111,7 @@
   line-height: 1.85;
   margin: 0 0 24px;
   padding: 0 0 0 14px;
-  border-left: 1px solid var(--color-border);
+  border-left: 2px solid var(--hither-sep-strong);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -122,7 +123,7 @@
 }
 .device-story-prompt > strong {
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .device-story-prompt > p,
 .device-story-next > p {
@@ -174,10 +175,11 @@
   align-items: center;
   justify-content: center;
   padding: 26px 18px;
-  border-radius: 14px;
+  border-radius: 16px;
   isolation: isolate;
   overflow: hidden;
-  background: #f3f0e9;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .device-story-art {
   position: absolute;
@@ -195,22 +197,28 @@
   align-items: center;
   gap: 25px;
   width: 100%;
-  color: #383931;
+  color: var(--hither-ink);
 }
 .device-field-place {
   font-size: 12px;
   letter-spacing: 1px;
   align-self: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--hither-glass-pill);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .device-field-note {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: #fffdf4;
+  background: var(--hither-glass-pop);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
   padding: 20px;
-  border-radius: 12px;
+  border-radius: 16px;
   width: min(360px, 100%);
-  box-shadow: 0 10px 34px #44401812;
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-panel);
 }
 .device-field-note-icon {
   display: grid;
@@ -218,9 +226,10 @@
   width: 32px;
   height: 32px;
   flex: none;
-  border: 1px solid #dedbcc;
+  border: 0;
   border-radius: 50%;
-  background: #f3efe3;
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .device-field-note-icon svg {
   width: 16px;
@@ -228,7 +237,7 @@
 }
 .device-field-note small {
   font-size: 11px;
-  color: #67675c;
+  color: var(--hither-ink-2);
 }
 .device-field-note p {
   font-size: 14px;
@@ -239,37 +248,38 @@
 }
 .device-field-display {
   font-size: 11px;
-  border-top: 1px solid #e7e3d6;
+  border-top: 1px solid var(--hither-sep);
   margin-top: 13px;
   padding-top: 10px;
   display: block;
-  color: #646758;
+  color: var(--hither-ink-2);
 }
 .device-field-caption {
-  font-size: 10px;
-  color: #525749;
+  font-size: 11px;
+  color: var(--hither-ink-2);
   line-height: 1.6;
   max-width: 280px;
   text-align: center;
-  background: #fffaf0dd;
-  padding: 5px 8px;
-  border-radius: 5px;
+  background: var(--hither-glass-pill);
+  box-shadow: var(--hither-glass-rim-soft);
+  padding: 5px 10px;
+  border-radius: 9999px;
 }
 .device-document-window {
   width: 100%;
-  background: var(--color-background-primary);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
+  background: var(--hither-canvas-solid);
+  border: 0;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 12px 30px #302b2420;
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-panel);
 }
 .device-document-window > header {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 13px 16px;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-background-secondary);
+  border-bottom: 1px solid var(--hither-sep);
+  background: var(--hither-glass-card);
 }
 .device-document-window > header > svg {
   width: 16px;
@@ -283,7 +293,7 @@
   min-width: 0;
 }
 .device-document-window > header > span {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--color-text-secondary);
 }
 .device-document-body {
@@ -302,9 +312,9 @@
   border-color: transparent !important;
 }
 .device-document-body > footer {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--color-text-secondary);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--hither-sep);
   padding-top: 10px;
   margin-top: 12px;
 }
@@ -329,13 +339,13 @@
 }
 .device-story-phone {
   position: relative;
-  background: var(--color-background-primary);
+  background: var(--hither-canvas-solid);
   width: 280px;
   min-height: 482px;
-  border: 4px solid #353631;
-  border-radius: 35px;
+  border: 4px solid var(--hither-sep-strong);
+  border-radius: 36px;
   padding: 16px 15px 23px;
-  box-shadow: 0 16px 32px #37322a24;
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-panel);
 }
 .device-phone-speaker {
   position: absolute;
@@ -344,15 +354,16 @@
   transform: translateX(-50%);
   width: 66px;
   height: 14px;
-  border-radius: 12px;
-  background: #30312d;
+  border-radius: 9999px;
+  background: var(--hither-ink);
+  opacity: 0.22;
 }
 .device-phone-status {
   display: flex;
   justify-content: space-between;
   padding: 0 5px;
   margin: 0 0 25px;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--color-text-secondary);
 }
 .device-phone-app {
@@ -364,17 +375,18 @@
 .device-phone-app > span {
   font-size: 19px;
   letter-spacing: -0.5px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .device-phone-app > small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--color-text-secondary);
 }
 .device-phone-card {
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border: 0;
+  border-radius: 16px;
   padding: 16px 12px;
-  background: var(--color-background-secondary);
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .device-phone-card > svg {
   width: 22px;
@@ -383,7 +395,7 @@
 }
 .device-phone-card h3 {
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 600;
   margin: 0 0 13px;
   line-height: 1.6;
 }
@@ -428,7 +440,9 @@
 .device-phone-done > svg {
   width: 35px;
   height: 35px;
-  border: 1px solid var(--color-border);
+  border: 0;
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
   border-radius: 50%;
   padding: 7px;
   margin: auto;
@@ -466,7 +480,7 @@
   margin-top: 18px;
 }
 .device-story-advanced {
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--hither-sep);
   margin-top: 24px;
   padding-top: 16px;
   font-size: 12px;
@@ -492,7 +506,7 @@
 .device-advanced-grid h3 {
   font-size: 13px;
   line-height: 1.6;
-  font-weight: 550;
+  font-weight: 600;
   margin: 0;
 }
 .device-advanced-grid p {
@@ -507,9 +521,11 @@
   text-align: left;
 }
 .device-observation-offer {
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -517,13 +533,14 @@
 .device-advanced-notice {
   font-size: 12px;
   line-height: 1.8;
-  background: var(--color-background-secondary);
-  padding: 12px;
-  border-radius: 8px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+  padding: 12px 14px;
+  border-radius: 12px;
 }
 .device-story-record {
   margin: 22px 0 0;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--hither-sep);
   padding-top: 12px;
 }
 .device-story-record summary {
@@ -560,33 +577,7 @@
   line-height: 1.65;
 }
 [data-theme='dark'] .device-story-art {
-  filter: brightness(0.78);
-}
-[data-theme='dark'] .device-story-visual {
-  background: var(--color-surface-secondary);
-}
-[data-theme='dark'] .device-field-moment {
-  color: var(--color-text);
-}
-[data-theme='dark'] .device-field-note {
-  background: color-mix(in srgb, var(--color-surface) 92%, #23221d);
-  border: 1px solid var(--color-border-subtle);
-  box-shadow: 0 10px 34px rgb(0 0 0 / 0.36);
-}
-[data-theme='dark'] .device-field-note-icon {
-  border-color: var(--color-border);
-  background: var(--color-surface-secondary);
-}
-[data-theme='dark'] .device-field-note small {
-  color: var(--color-text-secondary);
-}
-[data-theme='dark'] .device-field-display {
-  border-top-color: var(--color-border-subtle);
-  color: var(--color-text-secondary);
-}
-[data-theme='dark'] .device-field-caption {
-  color: var(--color-text-secondary);
-  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  filter: brightness(0.72);
 }
 .device-shared-context {
   display: flex;
@@ -595,8 +586,8 @@
   gap: 16px;
   padding: 13px 0;
   margin-bottom: 14px;
-  border-top: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .device-shared-context > div {
   display: flex;
@@ -606,7 +597,7 @@
 }
 .device-shared-context strong {
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 600;
 }
 .device-shared-context span {
   font-size: 11px;
@@ -623,7 +614,7 @@
   gap: 18px 24px;
   margin: 0 0 20px;
   padding: 10px 0 20px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .device-context-ledger > article {
   display: flex;
@@ -639,7 +630,7 @@
 }
 .device-context-ledger strong {
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 600;
   display: block;
 }
 .device-context-ledger small {

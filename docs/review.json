@@ -3,8 +3,8 @@
   "baselineCommit": "e9a89928abda00a737b148c5c29b48575edba89c",
   "title": "SecondU 的产品判断、实现与验证",
   "titleEn": "SecondU: product decisions, implementation and evidence",
-  "summary": "v0.3.0 整合内置执行组件、专家工作流、聊天成果、财务与界面改进，当前正推进仓库架构与文档全面治理。",
-  "summaryEn": "v0.3.0 integrates the bundled runtime, expert workflows, conversation artifacts, finance and interface refinements, followed by repository hardening and documentation consolidation.",
+  "summary": "v0.4.0 新增语音时间线、单色光学液态玻璃与经典简约双材质、连续性动效、全站文案与性能重构，并完成 MIT + No Anthropic 开源合规交付。",
+  "summaryEn": "v0.4.0 ships the Voice Timeline workspace, Monochrome Optical Liquid Glass and Classic surface modes, continuity motion, UI copy and performance overhauls, and MIT + No-Anthropic open-source compliance.",
   "stages": [
     {
       "id": "research",
@@ -55,21 +55,21 @@
       "id": "current-review",
       "title": "完善当前体验",
       "titleEn": "Refine the current experience",
-      "summary": "v0.3.0 指定路径与本地候选已完成核验并正式发布，持续推进架构与文档治理。",
-      "summaryEn": "The v0.3.0 candidate and scoped flows were verified and published, followed by ongoing architecture and documentation consolidation.",
+      "summary": "v0.4.0 完成语音时间线、双界面材质、连续性动效、全站文案清理与全仓性能优化核验。",
+      "summaryEn": "v0.4.0 verified the Voice Timeline, dual surface modes, continuity motion, UI copy cleanup, and full-stack performance overhaul.",
       "status": "verified",
       "document": "DEVELOPMENT.md",
-      "section": "v0.3.0：内置执行组件与专家工作流"
+      "section": "v0.4.0：语音时间线、光学液态玻璃与体验重构"
     },
     {
       "id": "delivery",
       "title": "验证并交付本机版本",
       "titleEn": "Verify and deliver",
-      "summary": "v0.3.0 源码、桌面包、更新源与官网统一交付，公开结果单独核验。",
-      "summaryEn": "v0.3.0 brings source, desktop archive, update feed and website into one release, with public delivery checked separately.",
+      "summary": "v0.4.0 源码、macOS 桌面包、更新源与官网统一交付，公开结果单独核验。",
+      "summaryEn": "v0.4.0 brings source, macOS desktop archive, update feed, and website into one release, with public delivery checked separately.",
       "status": "verified",
       "document": "DEVELOPMENT.md",
-      "section": "v0.3.0：内置执行组件与专家工作流"
+      "section": "v0.4.0：语音时间线、光学液态玻璃与体验重构"
     }
   ],
   "iterations": [
@@ -1383,9 +1383,9 @@
     }
   ],
   "latestRelease": {
-    "version": "v0.3.0",
-    "publishedAt": "2026-11-05T04:39:16Z",
+    "version": "v0.4.0",
+    "publishedAt": "2026-12-22T09:35:00Z",
     "commit": "79f4ac63117a702a5b0b82e7732adec4fd3d4311",
-    "url": "https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0"
+    "url": "https://github.com/YunyueLi/SecondU/releases/tag/v0.4.0"
   }
 }

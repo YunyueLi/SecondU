@@ -15,23 +15,42 @@
   --hither-accent: #56826b;
 }
 .app-shell {
-  background: var(--color-surface-secondary);
+  background-color: var(--hither-desktop, var(--hither-frame-bg));
+  background-image:
+    var(--hither-desktop-ribbon), var(--hither-desktop-glow-1), var(--hither-desktop-glow-2);
+}
+.app-workspace {
+  background: var(--hither-canvas-solid, var(--color-surface));
 }
 @media (min-width: 861px) {
   .app-shell:not(.desktop-mode) > .app-workspace {
-    margin: 8px 8px 8px 0;
-    border-radius: 16px;
-    border: 1px solid var(--hither-workspace-border);
+    margin: 12px 12px 12px 0;
+    border-radius: var(--hither-radius-canvas, 22px);
+    border: 0;
     box-shadow: var(--hither-workspace-shadow);
     overflow: hidden;
   }
+  /* Tahoe floating two-island split: let Voice Timeline & Inbox panes float directly on the ambient desktop. */
+  .app-shell:not(.desktop-mode)
+    > .app-workspace:has(.vt-workspace:not(.is-mobile), .inbox-workspace:not(.is-compact)) {
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
   .app-shell.desktop-mode > .app-workspace {
-    margin: 0 8px 8px 0;
-    border-radius: 12px 0 14px 14px;
-    border: 1px solid var(--hither-workspace-border);
-    border-top: 0;
+    margin: 0 12px 12px 0;
+    border-radius: 14px 0 22px 22px;
+    border: 0;
     box-shadow: var(--hither-workspace-shadow);
     overflow: hidden;
+  }
+  .app-shell.desktop-mode
+    > .app-workspace:has(.vt-workspace:not(.is-mobile), .inbox-workspace:not(.is-compact)) {
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
   }
   .app-shell.desktop-mode.sidebar-collapsed > .app-workspace {
     margin: 0 8px 8px;
@@ -47,12 +66,8 @@
   }
 }
 .app-sidebar {
-  background: color-mix(
-    in srgb,
-    var(--color-surface-secondary) var(--hither-panel-opacity),
-    transparent
-  );
-  backdrop-filter: blur(24px);
+  background: transparent;
+  backdrop-filter: none;
   border: 0;
   padding: 16px 12px 10px;
   gap: 9px;
@@ -129,12 +144,9 @@
   height: 33px;
   flex-shrink: 0;
   font-weight: 500;
-  color: #755c45;
-  background: #eadfce;
-}
-[data-theme='dark'] .profile-avatar {
-  color: #e4d3be;
-  background: #3b3127;
+  color: var(--hither-ink);
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .profile-copy {
   flex: 1;

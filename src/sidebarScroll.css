@@ -15,6 +15,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
+  scrollbar-width: none;
   margin-bottom: -24px;
   padding-bottom: 48px;
   scroll-padding-bottom: 48px;
@@ -24,6 +25,9 @@
     transparent calc(100% - 24px),
     transparent
   );
+}
+.sidebar-scroll-body::-webkit-scrollbar {
+  display: none;
 }
 .sidebar-scroll-body > .main-navigation,
 .sidebar-scroll-body > .sidebar-projects {
@@ -77,28 +81,17 @@
   flex-shrink: 0;
   position: relative;
   margin-top: 0;
-  padding-top: 0;
+  padding-top: 6px;
   background: transparent;
   z-index: 2;
-}
-.app-sidebar > .sidebar-bottom::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -24px;
-  height: 24px;
-  pointer-events: none;
-  background: transparent;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to bottom, transparent, #000);
 }
 .app-sidebar .sidebar-explore-card {
   padding: 11px 12px 10px;
   margin-bottom: 7px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--color-text) 3%, transparent);
+  border-radius: 14px;
+  border: 0;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .app-sidebar .sidebar-explore-card > strong {
   font-size: var(--hither-font-caption);
@@ -152,19 +145,23 @@
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 36px;
-  height: 36px;
+  min-height: 34px;
+  height: 34px;
   gap: 10px;
-  padding: 7px 10px;
-  border: 1px solid transparent;
-  border-radius: 9px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
   background: transparent;
   font-size: var(--hither-font-label);
   line-height: 22px;
   font-weight: 400;
-  color: var(--color-text);
+  color: var(--hither-ink-2);
   text-decoration: none;
   text-align: left;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .app-sidebar .sidebar-project-link > svg {
   width: 18px;
@@ -178,12 +175,13 @@
   text-overflow: ellipsis;
 }
 .app-sidebar .sidebar-project-link:hover {
-  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+  background: var(--hither-fill);
+  color: var(--hither-ink);
 }
 .app-sidebar .sidebar-project-link[aria-current='page'] {
-  background: var(--hither-active-pill-bg);
-  border-color: var(--hither-active-pill-border);
-  box-shadow: var(--hither-active-pill-shadow);
+  background: var(--hither-fill-hover);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
+  color: var(--hither-ink);
   font-weight: 500;
 }
 .app-sidebar .sidebar-project-more {
@@ -207,13 +205,19 @@
   display: flex;
   align-items: center;
   gap: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   position: relative;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .recent-chat-row:hover,
-.recent-chat-row:focus-within,
+.recent-chat-row:focus-within {
+  background: var(--hither-fill);
+}
 .recent-chat-row[data-current='true'] {
-  background: var(--color-surface-secondary);
+  background: var(--hither-fill-hover);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
 }
 .app-sidebar .recent-chat-row .recent-room-link {
   flex: 1;

@@ -6,8 +6,12 @@
 :root .page-heading.page-heading {
   min-height: 0;
 }
-:root:not([data-decorative-artwork='true']) .page-heading .page-heading-art {
+:root:not([data-decorative-artwork='true']) .page-heading .page-heading-art,
+:root:not([data-decorative-artwork='true']) .spot-illustration {
   display: none;
+}
+:root:not([data-decorative-artwork='true']) .spot-field-heading {
+  grid-template-columns: minmax(0, 1fr);
 }
 :root:not([data-decorative-artwork='true']) .page-heading .page-heading-actions {
   margin-left: 0;

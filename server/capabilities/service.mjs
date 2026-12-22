@@ -83,6 +83,34 @@ function executable(name) {
       }),
     );
 }
+const CHECK_CACHE_TTL_MS = 10_000;
+const binaryCheckCache = new Map();
+const nodePackageCheckCache = new Map();
+function cachedExecutable(name) {
+  const cacheKey = `${name}\0${process.env.PATH ?? ''}`;
+  const nowMs = Date.now();
+  const cached = binaryCheckCache.get(cacheKey);
+  if (cached && nowMs - cached.at < CHECK_CACHE_TTL_MS) return cached.value;
+  const value = executable(name);
+  if (binaryCheckCache.size >= 256) binaryCheckCache.clear();
+  binaryCheckCache.set(cacheKey, { value, at: nowMs });
+  return value;
+}
+function cachedNodePackage(name) {
+  const nowMs = Date.now();
+  const cached = nodePackageCheckCache.get(name);
+  if (cached && nowMs - cached.at < CHECK_CACHE_TTL_MS) return cached.value;
+  let value = false;
+  try {
+    require.resolve(name);
+    value = true;
+  } catch {
+    /* package not installed */
+  }
+  if (nodePackageCheckCache.size >= 256) nodePackageCheckCache.clear();
+  nodePackageCheckCache.set(name, { value, at: nowMs });
+  return value;
+}
 async function limitedResponse(response, max) {
   if (!response.ok) {
     await response.body?.cancel?.().catch(() => {});
@@ -162,7 +190,7 @@ export class CapabilityService {
       detail = '';
     switch (requirement.kind) {
       case 'binary':
-        available = executable(requirement.name);
+        available = cachedExecutable(requirement.name);
         detail = available ? '已找到本机工具。' : '需要安装本机工具。';
         break;
       case 'environment':
@@ -187,12 +215,7 @@ export class CapabilityService {
         break;
       // Package presence does not prove that a separately installed runtime can import it.
       case 'node-package':
-        try {
-          require.resolve(requirement.name);
-          available = true;
-        } catch {
-          /* package not installed */
-        }
+        available = cachedNodePackage(requirement.name);
         detail = available ? '应用依赖已安装。' : '需要安装 Node.js 依赖。';
         break;
       case 'python-package':

@@ -411,7 +411,6 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
   padding: 0 4px 4px;
 }
 /* Share only spare height around the complete view. When content grows taller

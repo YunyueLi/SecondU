@@ -1,7 +1,6 @@
 import { t } from '../i18n';
 import { useEffect, useSyncExternalStore } from 'react';
-import { createAvatar } from '@dicebear/core';
-import * as pixelArt from '@dicebear/pixel-art';
+import type { createAvatar as CreateAvatarFn } from '@dicebear/core';
 
 export const avatarStyles = [
   {
@@ -96,9 +95,13 @@ export const avatarStyles = [
   },
 ] as const;
 export type AvatarStyle = (typeof avatarStyles)[number]['id'];
-type Style = Parameters<typeof createAvatar>[0];
-const ready: Partial<Record<AvatarStyle, Style>> = { pixelArt: pixelArt as Style };
-const loaders: Partial<Record<AvatarStyle, () => Promise<Style>>> = {
+type Style = Parameters<typeof CreateAvatarFn>[0];
+const EMPTY_AVATAR =
+  'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22/%3E';
+let createAvatarFn: typeof CreateAvatarFn | undefined;
+const ready: Partial<Record<AvatarStyle, Style>> = {};
+const loaders: Record<AvatarStyle, () => Promise<Style>> = {
+  pixelArt: () => import('@dicebear/pixel-art').then(style => style as Style),
   notionists: () => import('@dicebear/notionists').then(style => style as Style),
   openPeeps: () => import('@dicebear/open-peeps').then(style => style as Style),
   lorelei: () => import('@dicebear/lorelei').then(style => style as Style),
@@ -124,12 +127,17 @@ export function validAvatarStyle(value?: string): AvatarStyle {
   return avatarStyles.some(style => style.id === value) ? (value as AvatarStyle) : 'pixelArt';
 }
 function load(style: AvatarStyle) {
-  if (ready[style] || loading.has(style) || failed.has(style)) return;
+  if ((ready[style] && createAvatarFn) || loading.has(style) || failed.has(style)) return;
   const loader = loaders[style];
-  if (!loader) return;
   loading.add(style);
-  void loader()
-    .then(result => {
+  void Promise.all([
+    createAvatarFn
+      ? Promise.resolve(createAvatarFn)
+      : import('@dicebear/core').then(module => module.createAvatar),
+    loader(),
+  ])
+    .then(([create, result]) => {
+      createAvatarFn = create;
       ready[style] = result;
     })
     .catch(() => failed.add(style))
@@ -147,17 +155,26 @@ export function useAvatarSource(id: string, requestedStyle?: string) {
     () => 0,
   );
   useEffect(() => load(style), [style]);
-  const actual = ready[style] ? style : 'pixelArt';
-  const key = `${actual}:${id}`;
-  let source = cache.get(key);
-  if (!source) {
-    source = createAvatar(ready[actual]!, {
-      seed: id,
-      size: 80,
-      radius: 0,
-      backgroundColor: [],
-    }).toDataUri();
-    cache.set(key, source);
+  const actual: AvatarStyle | undefined = ready[style]
+    ? style
+    : ready.pixelArt
+      ? 'pixelArt'
+      : undefined;
+  let source = EMPTY_AVATAR;
+  if (actual && createAvatarFn) {
+    const key = `${actual}:${id}`;
+    const cached = cache.get(key);
+    if (cached) {
+      source = cached;
+    } else {
+      source = createAvatarFn(ready[actual]!, {
+        seed: id,
+        size: 80,
+        radius: 0,
+        backgroundColor: [],
+      }).toDataUri();
+      cache.set(key, source);
+    }
   }
   return {
     source,

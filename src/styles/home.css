@@ -24,18 +24,18 @@
 }
 .welcome-intro {
   text-align: center;
-  margin-bottom: 29px;
+  margin-bottom: 34px;
 }
 .welcome-intro h1 {
-  font-size: 30px;
-  line-height: 1.4;
-  font-weight: 550;
-  letter-spacing: -0.025em;
+  font-size: 32px;
+  line-height: 1.32;
+  font-weight: 580;
+  letter-spacing: -0.032em;
 }
 .welcome-intro p {
   font-size: var(--hither-font-body);
   color: var(--color-text-secondary);
-  margin-top: 12px;
+  margin-top: 10px;
 }
 .composer-wrap {
   padding: 12px 30px 18px;
@@ -48,18 +48,26 @@
   margin-bottom: 10px;
 }
 .composer {
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--hither-radius-composer);
   padding: 9px 10px 8px;
-  background: var(--color-surface);
-  transition: border-color 0.15s;
+  background: var(--hither-glass-pill, var(--color-surface));
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(28px) saturate(195%);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
+  transition:
+    box-shadow 220ms var(--ease-continuity),
+    background-color 200ms var(--ease-continuity);
 }
 [data-theme='dark'] .composer {
-  background: var(--composer-background-color);
-  border-color: var(--color-border-subtle);
+  background: var(--hither-glass-pill, var(--composer-background-color));
+  border: 0;
 }
 .composer:focus-within {
-  border-color: var(--color-text-secondary);
+  box-shadow:
+    var(--hither-glass-rim),
+    0 0 0 3px var(--hither-accent-tint),
+    var(--hither-shadow-player);
 }
 .composer > div[data-variant] {
   background: transparent;

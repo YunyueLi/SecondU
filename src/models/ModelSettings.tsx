@@ -462,9 +462,7 @@ function PersonalModelSettings({ data, onRefresh, presentation = 'desktop' }: Mo
           'Agents use the global default unless you choose a connection on their Model page.',
         )}
       </p>
-      <p className="model-local-note">
-        {t('密钥只保存在当前电脑。', 'Keys stay on this computer.')}
-      </p>
+      <p className="model-local-note">{t('密钥仅保存于本机。', 'Keys are stored locally.')}</p>
       {management && (
         <Dialog
           title={

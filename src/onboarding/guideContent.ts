@@ -28,7 +28,7 @@ export {
   hasSeenProductGuide,
   saveGuideProgress,
   completeGuideChapter,
-} from './guideProgress.mjs';
+} from './guideStorage';
 export function getGuideChapters(): GuideChapter[] {
   return [
     {

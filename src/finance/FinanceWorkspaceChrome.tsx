@@ -291,9 +291,7 @@ export function FinanceOverviewSection({
           <EmptyMessage.Icon>
             <CreditCard />
           </EmptyMessage.Icon>
-          <EmptyMessage.Title>
-            {t('从第一个账户开始', 'Start with your first account')}
-          </EmptyMessage.Title>
+          <EmptyMessage.Title>{t('暂无账户', 'No accounts yet')}</EmptyMessage.Title>
           <EmptyMessage.Description>
             {t(
               '添加账户余额，或连接已有账户，查看资产与负债。',

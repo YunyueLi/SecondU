@@ -1,10 +1,11 @@
+import { createReadStream } from 'node:fs';
 import { HttpError } from '../store.mjs';
 import { createEntity, createTask, assertDeletable, text, choice } from '../domain.mjs';
 import { createRoom } from '../rooms.mjs';
 import { previewCapabilityDraft } from '../capabilities/authoring.mjs';
 import { saveAgentAvatar, getAvatar, batchAvatarStyle } from '../avatars.mjs';
-import { saveAttachment, getAttachment, attachmentResponse } from '../attachments.mjs';
-import { respond } from '../http-utils.mjs';
+import { saveAttachment, verifyAttachment, attachmentResponse } from '../attachments.mjs';
+import { respond, etagMatches } from '../http-utils.mjs';
 
 export async function handleCapabilitiesRoutes(
   ctx,
@@ -202,22 +203,63 @@ export async function handleCapabilitiesRoutes(
       return true;
     }
     if (key && parts.length === 3 && ['GET', 'HEAD'].includes(method)) {
-      const response = attachmentResponse(getAttachment(store, key), {
+      const verified = verifyAttachment(store, key);
+      const response = attachmentResponse(verified, {
         range: req.headers.range,
         method,
       });
       res.writeHead(response.status, response.headers);
-      res.end(method === 'HEAD' ? undefined : response.data);
+      if (
+        method === 'HEAD' ||
+        response.status === 416 ||
+        response.headers['Content-Length'] === 0
+      ) {
+        res.end();
+        return true;
+      }
+      await new Promise(resolve => {
+        const stream = createReadStream(
+          verified.file,
+          response.status === 206 ? { start: response.start, end: response.end } : undefined,
+        );
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          resolve();
+        };
+        res.once('close', () => {
+          if (!stream.destroyed) stream.destroy();
+          finish();
+        });
+        res.once('finish', finish);
+        stream.once('error', () => {
+          if (!res.writableEnded) res.end();
+          finish();
+        });
+        stream.pipe(res);
+      });
       return true;
     }
     throw new HttpError(405, '附件仅支持本地添加和读取。', 'attachment_method_not_allowed');
   }
   if (resource === 'avatars' && key && ['GET', 'HEAD'].includes(method)) {
     const image = getAvatar(store, key);
+    const etag = `"avatar-${key}"`;
+    if (etagMatches(req.headers['if-none-match'], etag)) {
+      res.writeHead(304, {
+        ETag: etag,
+        'Cache-Control': 'private, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end();
+      return true;
+    }
     res.writeHead(200, {
       'Content-Type': image.mime,
       'Content-Length': image.bytes,
-      'Cache-Control': 'private, no-store',
+      ETag: etag,
+      'Cache-Control': 'private, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
     });
     res.end(method === 'HEAD' ? undefined : image.data);

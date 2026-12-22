@@ -6,17 +6,26 @@ const fonts = fileURLToPath(new URL('./node_modules/katex/dist/fonts/', import.m
 const localFonts = fileURLToPath(new URL('./public/fonts/', import.meta.url));
 function localPdfAssets(): Plugin {
   const root = fileURLToPath(new URL('./node_modules/pdfjs-dist/', import.meta.url));
-  const assets = new Map<string, Buffer>([['LICENSE', readFileSync(`${root}LICENSE`)]]);
-  for (const folder of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) {
-    for (const name of readdirSync(`${root}${folder}`))
-      assets.set(`${folder}/${name}`, readFileSync(`${root}${folder}/${name}`));
+  let assets: Map<string, Buffer> | null = null;
+  function loadAssets() {
+    if (assets) return assets;
+    assets = new Map<string, Buffer>([['LICENSE', readFileSync(`${root}LICENSE`)]]);
+    for (const folder of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) {
+      for (const name of readdirSync(`${root}${folder}`))
+        assets.set(`${folder}/${name}`, readFileSync(`${root}${folder}/${name}`));
+    }
+    return assets;
   }
   return {
     name: 'local-pdf-assets',
+    buildStart() {
+      loadAssets();
+    },
     configureServer(server) {
+      const loaded = loadAssets();
       server.middlewares.use('/pdfjs/', (request, response, next) => {
         const name = (request.url || '').split('?')[0].replace(/^\//, '');
-        const content = assets.get(name);
+        const content = loaded.get(name);
         if (!content) {
           next();
           return;
@@ -34,8 +43,17 @@ function localPdfAssets(): Plugin {
       });
     },
     generateBundle() {
-      for (const [name, source] of assets)
+      for (const [name, source] of loadAssets())
         this.emitFile({ type: 'asset', fileName: `pdfjs/${name}`, source });
+    },
+  };
+}
+function devCspPlugin(): Plugin {
+  return {
+    name: 'dev-csp-websocket',
+    apply: 'serve',
+    transformIndexHtml(html) {
+      return html.replace("connect-src 'self'", "connect-src 'self' ws://127.0.0.1:58644");
     },
   };
 }
@@ -67,6 +85,7 @@ export default defineConfig({
       },
     },
     tailwindcss(),
+    devCspPlugin(),
     localPdfAssets(),
     {
       name: 'local-math-fonts',

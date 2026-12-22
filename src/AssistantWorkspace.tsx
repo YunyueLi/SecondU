@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ApprovalMode, Bootstrap } from '../shared/contracts';
 import { t } from './i18n';
-import { WorkbenchPanel } from './WorkbenchPanel';
 import { WorkbenchPane } from './workbench/WorkbenchPane';
 import { Empty } from './components';
 import { AssistantComposer } from './AssistantComposer';
@@ -13,6 +12,10 @@ import './composer/home-composer.css';
 import './composer/personal-context.css';
 import './composer/home-context-bar.css';
 import './assistant-conversation.css';
+
+const WorkbenchPanel = lazy(() =>
+  import('./WorkbenchPanel').then(m => ({ default: m.WorkbenchPanel })),
+);
 
 export type TaskComposition = {
   projectId?: string;
@@ -259,23 +262,25 @@ export function AssistantWorkspace({
           title={t('任务工作区', 'Task workspace')}
           onClose={ctrl.closeWorkbench}
         >
-          <WorkbenchPanel
-            data={data}
-            task={ctrl.task}
-            tab={ctrl.workbenchTab || 'files'}
-            artifactId={ctrl.openArtifactId}
-            eventId={ctrl.workbenchEventId}
-            workflowSelection={ctrl.workflowSelection}
-            onEvent={ctrl.openEvent}
-            onTab={tab => {
-              ctrl.setWorkbenchTab(tab);
-              ctrl.setWorkflowSelection(undefined);
-            }}
-            onClose={ctrl.closeWorkbench}
-            onArtifact={ctrl.openArtifact}
-            onDirtyChange={ctrl.setArtifactDirty}
-            onRefresh={onRefresh}
-          />
+          <Suspense fallback={null}>
+            <WorkbenchPanel
+              data={data}
+              task={ctrl.task}
+              tab={ctrl.workbenchTab || 'files'}
+              artifactId={ctrl.openArtifactId}
+              eventId={ctrl.workbenchEventId}
+              workflowSelection={ctrl.workflowSelection}
+              onEvent={ctrl.openEvent}
+              onTab={tab => {
+                ctrl.setWorkbenchTab(tab);
+                ctrl.setWorkflowSelection(undefined);
+              }}
+              onClose={ctrl.closeWorkbench}
+              onArtifact={ctrl.openArtifact}
+              onDirtyChange={ctrl.setArtifactDirty}
+              onRefresh={onRefresh}
+            />
+          </Suspense>
         </WorkbenchPane>
       )}
       {taskId && !ctrl.task && (

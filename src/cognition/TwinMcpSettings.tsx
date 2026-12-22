@@ -178,8 +178,8 @@ export function TwinMcpSettings({ active, showcase }: { active: boolean; showcas
                   value={clientName}
                   onChange={event => setClientName(event.target.value)}
                   placeholder={t(
-                    '例如 Claude Desktop 或 Cursor',
-                    'For example, Claude Desktop or Cursor',
+                    '例如 Cursor 或其他 MCP 客户端',
+                    'For example, Cursor or another MCP client',
                   )}
                   aria-label={t('客户端名称', 'Client name')}
                 />

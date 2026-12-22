@@ -1,4 +1,4 @@
-import { cloneElement, useCallback, useRef, useState } from 'react';
+import { cloneElement, useCallback, useMemo, useRef, useState } from 'react';
 import { Alert } from '@openai/apps-sdk-ui/components/Alert';
 import { Button, ButtonLink } from '@openai/apps-sdk-ui/components/Button';
 import { ArrowRight, ArrowRotateCw } from '@openai/apps-sdk-ui/components/Icon';
@@ -8,13 +8,14 @@ import { useDesktopFrame } from './useDesktopFrame';
 import { UserAvatarContext } from './UserAvatar';
 import { StartupScreen } from './StartupScreen';
 import { useSidebarWidth } from './SidebarResize';
-import { t } from './i18n';
+import { t, useLocale } from './i18n';
 import { PageNavigationContext } from './components';
 import { AppSidebar, SidebarPanelIcon } from './AppSidebar';
 import { AppWorkspaceRoutes } from './AppWorkspaceRoutes';
 import { navigate, useAppShell } from './useAppShell';
 
 export function App() {
+  const locale = useLocale();
   const desktopFrame = useDesktopFrame();
   const navigation = getAppNavigation();
   const navigationPreference = usePinnedOptionalModules();
@@ -28,6 +29,59 @@ export function App() {
   const retainedAssistantRoute = useRef<{ view: string; id?: string }>({ view: 'assistant' });
   const sidebarButton = useRef<HTMLButtonElement>(null);
   const shellSidebarButton = useRef<HTMLButtonElement>(null);
+
+  const desktopMode = desktopFrame.native;
+  const toggleSidebar = useCallback(() => {
+    if (shell.narrowWindow) {
+      shell.setSidebarOpen(!shell.sidebarOpen);
+      requestAnimationFrame(() => {
+        (shell.sidebarOpen
+          ? shell.mobileSidebarButton.current || shell.fallbackSidebarButton.current
+          : sidebarButton.current
+        )?.focus({ preventScroll: true });
+      });
+      return;
+    }
+    shell.setSidebarCollapsed(current => !current);
+    requestAnimationFrame(() => {
+      (desktopMode ? shellSidebarButton : sidebarButton).current?.focus({ preventScroll: true });
+    });
+  }, [
+    desktopMode,
+    shell.narrowWindow,
+    shell.sidebarOpen,
+    shell.setSidebarOpen,
+    shell.setSidebarCollapsed,
+    shell.mobileSidebarButton,
+    shell.fallbackSidebarButton,
+  ]);
+
+  const narrowNavigation = useMemo(
+    () =>
+      shell.narrowWindow ? (
+        <Button
+          ref={shell.mobileSidebarButton}
+          color="secondary"
+          variant="ghost"
+          uniform
+          className="workspace-navigation-button"
+          aria-controls="main-navigation-sidebar"
+          aria-expanded={shell.sidebarOpen}
+          aria-label={t('展开导航', 'Open sidebar')}
+          title={t('展开导航', 'Open sidebar')}
+          onClick={toggleSidebar}
+        >
+          <SidebarPanelIcon />
+        </Button>
+      ) : null,
+    [shell.narrowWindow, shell.sidebarOpen, shell.mobileSidebarButton, toggleSidebar, locale],
+  );
+
+  const pageNavigationValue = useMemo(
+    () =>
+      shell.narrowWindow ? { button: narrowNavigation, register: registerPageNavigation } : null,
+    [shell.narrowWindow, narrowNavigation, registerPageNavigation],
+  );
 
   if (shell.starting && !shell.data)
     return (
@@ -56,44 +110,9 @@ export function App() {
   const isCognition =
     navigation.cognition.some(item => item.id === workspaceRoute.view) ||
     workspaceRoute.view === 'sources';
-  const desktopMode = desktopFrame.native;
   const collapsed = shell.sidebarCollapsed && !shell.narrowWindow;
   const sidebarHidden = desktopMode && collapsed;
   const rail = !desktopMode && collapsed;
-
-  const toggleSidebar = () => {
-    if (shell.narrowWindow) {
-      shell.setSidebarOpen(!shell.sidebarOpen);
-      requestAnimationFrame(() => {
-        (shell.sidebarOpen
-          ? shell.mobileSidebarButton.current || shell.fallbackSidebarButton.current
-          : sidebarButton.current
-        )?.focus({ preventScroll: true });
-      });
-      return;
-    }
-    shell.setSidebarCollapsed(current => !current);
-    requestAnimationFrame(() => {
-      (desktopMode ? shellSidebarButton : sidebarButton).current?.focus({ preventScroll: true });
-    });
-  };
-
-  const narrowNavigation = shell.narrowWindow ? (
-    <Button
-      ref={shell.mobileSidebarButton}
-      color="secondary"
-      variant="ghost"
-      uniform
-      className="workspace-navigation-button"
-      aria-controls="main-navigation-sidebar"
-      aria-expanded={shell.sidebarOpen}
-      aria-label={t('展开导航', 'Open sidebar')}
-      title={t('展开导航', 'Open sidebar')}
-      onClick={toggleSidebar}
-    >
-      <SidebarPanelIcon />
-    </Button>
-  ) : null;
 
   const chatView = workspaceRoute.view === 'assistant' || workspaceRoute.view === 'task';
   const assistantActive = chatView && !currentTask?.remoteExecution;
@@ -236,13 +255,7 @@ export function App() {
               />
             </div>
           )}
-          <PageNavigationContext.Provider
-            value={
-              shell.narrowWindow
-                ? { button: narrowNavigation, register: registerPageNavigation }
-                : null
-            }
-          >
+          <PageNavigationContext.Provider value={pageNavigationValue}>
             <AppWorkspaceRoutes
               data={data}
               route={shell.route}

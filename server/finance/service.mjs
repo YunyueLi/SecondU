@@ -82,6 +82,8 @@ export class FinanceService {
     this.oauthOptions = oauthOptions;
     this.clients = new Set();
     this.closed = false;
+    this.pollTimer = null;
+    this.marketTimer = null;
     this.lastRevision = null;
     this.marketRefreshIntervalMs = marketRefreshIntervalMs;
     this.market = createFinanceMarket({
@@ -519,8 +521,22 @@ export class FinanceService {
     if (route.startsWith('source/') && method === 'GET') return this.adapter.request(route, method);
     fail('财务接口不存在。', 'not_found', 404);
   }
+  removeClient(res) {
+    this.clients.delete(res);
+    if (!this.clients.size) {
+      if (this.pollTimer) {
+        clearInterval(this.pollTimer);
+        this.pollTimer = null;
+      }
+      if (this.marketTimer) {
+        clearInterval(this.marketTimer);
+        this.marketTimer = null;
+      }
+    }
+  }
   async stream(req, res) {
     const state = await this.state();
+    if (this.closed || req.destroyed || res.destroyed || res.writableEnded) return;
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-store',
@@ -531,38 +547,52 @@ export class FinanceService {
       `retry: 2000\nevent: state\ndata: ${JSON.stringify({ revision: state.revision })}\n\n`,
     );
     this.clients.add(res);
-    const remove = () => {
-      this.clients.delete(res);
-      if (!this.clients.size) {
-        clearInterval(this.pollTimer);
-        this.pollTimer = null;
-        clearInterval(this.marketTimer);
-        this.marketTimer = null;
-      }
-    };
+    const remove = () => this.removeClient(res);
     res.once('close', remove);
-    if (!this.pollTimer) {
-      this.pollTimer = setInterval(() => {
-        if (this.polling || this.closed) return;
-        this.polling = true;
-        this.broadcast()
-          .catch(() => {
-            for (const client of this.clients)
-              client.write('event: error\ndata: {"message":"财务数据暂时无法更新。"}\n\n');
-          })
-          .finally(() => {
-            this.polling = false;
-          });
-      }, 2000);
-      this.pollTimer.unref?.();
+    req.once('close', remove);
+    if (req.destroyed || res.destroyed) {
+      remove();
+      return;
     }
-    if (!this.marketTimer) {
-      void this.refreshMarketIfUseful().catch(() => {});
-      this.marketTimer = setInterval(
-        () => void this.refreshMarketIfUseful().catch(() => {}),
-        this.marketRefreshIntervalMs,
-      );
-      this.marketTimer.unref?.();
+    if (!this.isDemo()) {
+      if (!this.pollTimer && Boolean(this.adapterConfig())) {
+        this.pollTimer = setInterval(() => {
+          if (this.polling || this.closed) return;
+          this.polling = true;
+          this.broadcast()
+            .catch(() => {
+              for (const client of [...this.clients]) {
+                if (
+                  client.destroyed ||
+                  client.writableEnded ||
+                  client.writableLength > 128 * 1024
+                ) {
+                  client.destroy();
+                  this.removeClient(client);
+                } else {
+                  try {
+                    client.write('event: error\ndata: {"message":"财务数据暂时无法更新。"}\n\n');
+                  } catch {
+                    client.destroy();
+                    this.removeClient(client);
+                  }
+                }
+              }
+            })
+            .finally(() => {
+              this.polling = false;
+            });
+        }, 2000);
+        this.pollTimer.unref?.();
+      }
+      if (!this.marketTimer) {
+        void this.refreshMarketIfUseful().catch(() => {});
+        this.marketTimer = setInterval(
+          () => void this.refreshMarketIfUseful().catch(() => {}),
+          this.marketRefreshIntervalMs,
+        );
+        this.marketTimer.unref?.();
+      }
     }
   }
   async broadcast(state) {
@@ -570,18 +600,34 @@ export class FinanceService {
     const next = state || (await this.state());
     if (this.lastRevision === next.revision) return;
     this.lastRevision = next.revision;
-    for (const client of this.clients) {
-      if (client.destroyed || client.writableLength > 128 * 1024) {
+    const payload = `event: state\ndata: ${JSON.stringify({ revision: next.revision })}\n\n`;
+    for (const client of [...this.clients]) {
+      if (client.destroyed || client.writableEnded || client.writableLength > 128 * 1024) {
         client.destroy();
-        this.clients.delete(client);
-      } else client.write(`event: state\ndata: ${JSON.stringify({ revision: next.revision })}\n\n`);
+        this.removeClient(client);
+      } else {
+        try {
+          client.write(payload);
+        } catch {
+          client.destroy();
+          this.removeClient(client);
+        }
+      }
     }
   }
   async close() {
     this.closed = true;
-    clearInterval(this.pollTimer);
-    clearInterval(this.marketTimer);
-    for (const client of this.clients) client.end();
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer);
+      this.pollTimer = null;
+    }
+    if (this.marketTimer) {
+      clearInterval(this.marketTimer);
+      this.marketTimer = null;
+    }
+    for (const client of [...this.clients]) {
+      if (!client.destroyed && !client.writableEnded) client.end();
+    }
     this.clients.clear();
     await this.market.close?.();
     await this.marketPending;

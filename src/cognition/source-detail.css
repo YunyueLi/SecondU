@@ -21,7 +21,6 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: 0 24px 24px;
-  scrollbar-gutter: stable;
 }
 .source-detail-meta {
   display: flex;

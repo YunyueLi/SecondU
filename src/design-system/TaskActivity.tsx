@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t, getLocale } from '../i18n';
+import { useWorkspaceVisible } from '../shared/WorkspaceVisibility';
 import type { AgentProfile, Task, TaskEvent, TaskStatus } from '../../shared/contracts';
 import {
   ChevronRight,
@@ -128,15 +129,36 @@ export function TaskActivity({
   agents?: AgentProfile[];
   onEvent?: (event: TaskEvent) => void;
 }) {
+  const visible = useWorkspaceVisible();
   const [now, setNow] = useState(Date.now);
   const [expanded, setExpanded] = useState(false);
   const model = buildTaskActivityModel(task, now);
   useEffect(() => {
-    if (!model.elapsed.running) return;
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [model.elapsed.running]);
+    if (!model.elapsed.running || !visible) return;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const stop = () => {
+      if (timer !== undefined) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    const sync = () => {
+      if (document.hidden) {
+        stop();
+        return;
+      }
+      setNow(Date.now());
+      if (timer === undefined) {
+        timer = setInterval(() => setNow(Date.now()), 1000);
+      }
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [model.elapsed.running, visible]);
   const byId = new Map(task.events.map(event => [event.id, event]));
   // A repeated start receipt must not hide a confirmed result for that call.
   const superseded = new Set(

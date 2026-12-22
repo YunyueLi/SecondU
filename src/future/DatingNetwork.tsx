@@ -274,9 +274,7 @@ export function DatingNetwork({ navigation }: DatingNetworkProps = {}) {
               >
                 <div className="dating-card-art">
                   <DatingArtwork />
-                  <span className="dating-art-caption">
-                    {t('一次可能的相遇', 'A possible beginning')}
-                  </span>
+                  <span className="dating-art-caption">{t('推荐匹配', 'Suggested match')}</span>
                   {Math.abs(drag) > 22 && (
                     <span
                       className={'dating-swipe-cue ' + (drag > 0 ? 'is-like' : 'is-pass')}
@@ -529,12 +527,12 @@ export function DatingNetwork({ navigation }: DatingNetworkProps = {}) {
 
       {editing && (
         <Dialog
-          title={t('你期待怎样的相遇？', 'What kind of connection?')}
+          title={t('匹配偏好', 'Match preferences')}
           className="dating-preferences-dialog"
           onClose={() => setEditing(false)}
         >
           <div className="dating-preferences">
-            <Field label={t('希望认识', 'Interested in meeting')}>
+            <Field label={t('性别偏好', 'Preferred gender')}>
               <Select
                 value={draftPreferences.gender}
                 onChange={option =>
@@ -583,7 +581,7 @@ export function DatingNetwork({ navigation }: DatingNetworkProps = {}) {
               </p>
             )}
             <fieldset className="dating-interest-picker">
-              <legend>{t('想从哪些话题聊起', 'Things you would like to talk about')}</legend>
+              <legend>{t('感兴趣的话题', 'Topics of interest')}</legend>
               <div>
                 {DATING_INTERESTS.map(interest => (
                   <Button
@@ -631,7 +629,7 @@ export function DatingNetwork({ navigation }: DatingNetworkProps = {}) {
       )}
       {draftPerson && (
         <Dialog
-          title={t('先想好怎么开口', 'A thought for your first conversation')}
+          title={t('编辑开场白', 'Draft opening message')}
           className="dating-opening-dialog"
           onClose={() => setDraftPerson(undefined)}
         >
@@ -646,8 +644,8 @@ export function DatingNetwork({ navigation }: DatingNetworkProps = {}) {
                 </div>
                 <RichText className="message-content">
                   {t(
-                    '从共同话题开始就好。先留一份草稿，等双方都愿意认识时再用。',
-                    'A shared interest is a good place to start. Keep a draft for when both of you decide to connect.',
+                    '可围绕共同话题拟定开场白草稿，双方确认后使用。',
+                    'Draft an opening message around shared interests for when both sides connect.',
                   )}
                 </RichText>
               </article>

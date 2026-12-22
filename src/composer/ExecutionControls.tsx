@@ -28,7 +28,7 @@ export function approvalOptions() {
     {
       value: 'full' as const,
       label: t('完全访问', 'Full access'),
-      description: t('访问文件和网络，不再询问。', 'Access files and network without asking.'),
+      description: t('自动允许访问文件与网络。', 'Allow file and network access automatically.'),
     },
   ];
 }

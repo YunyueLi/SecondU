@@ -26,6 +26,7 @@ import {
   timelinePlatformLabel,
 } from './timelinePresentation';
 import { spaceStorageKey } from '../space';
+import { useSlidingIndicator } from '../design-system/useSlidingIndicator';
 import {
   timelineYearGroups,
   readTimelineYearState,
@@ -219,6 +220,8 @@ export function LifeTimeline({
   const [editing, setEditing] = useState<LifeEvent | 'new'>(),
     [importing, setImporting] = useState(false),
     [computer, setComputer] = useState<'demo' | 'saved'>();
+  const { containerRef: scopeTabsRef, indicatorProps: scopeTabIndicator } =
+    useSlidingIndicator<HTMLDivElement>(`${computer ? 'c' : 't'}:${scope}`);
   const [photos, setPhotos] = useState<{ images: Attachment[]; index: number }>();
   const [yearLimits, setYearLimits] = useState<Record<string, number>>({});
   const yearStateKey = spaceStorageKey('hither.timeline.expanded-years');
@@ -255,27 +258,30 @@ export function LifeTimeline({
     <section className="life-timeline-page">
       <PageHeading
         illustration="/art/page-timeline-v2.png"
-        compactDescription={t('查看经历、事件与记录。', 'Browse events and records.')}
+        compactDescription={t(
+          '按时间管理个人事件与日常记录。',
+          'Manage personal milestones and daily records.',
+        )}
         title={t('时间轴', 'Timeline')}
         description={t(
-          '按时间查看个人经历、重要事件与相关记录。',
-          'Review personal milestones, significant events, and related records over time.',
+          '按时间管理个人事件与日常记录。',
+          'Manage personal milestones and daily records chronologically.',
         )}
         compactAction={
           <Button
             color="primary"
             onClick={() => setEditing('new')}
-            aria-label={t('新增记录', 'Add record')}
+            aria-label={t('新建记录', 'New record')}
           >
             <Plus />
-            {t('新增', 'Add')}
+            {t('新建', 'New')}
           </Button>
         }
         action={
           <div className="timeline-heading-actions">
             <Button color="primary" onClick={() => setEditing('new')}>
               <Plus />
-              {t('新增记录', 'Add record')}
+              {t('新建记录', 'New record')}
             </Button>
           </div>
         }
@@ -339,7 +345,15 @@ export function LifeTimeline({
             className="life-timeline-toolbar"
             label={t('时间轴筛选', 'Timeline filters')}
           >
-            <div className="life-timeline-tabs" aria-label={t('记录类型', 'Record types')}>
+            <div
+              ref={scopeTabsRef}
+              className="life-timeline-tabs sliding-tabs"
+              aria-label={t('记录类型', 'Record types')}
+            >
+              <span
+                className="sliding-tab-indicator sliding-tab-indicator--pill"
+                {...scopeTabIndicator}
+              />
               {(
                 [
                   { value: 'all', label: t('全部', 'All') },
@@ -384,15 +398,19 @@ export function LifeTimeline({
               </Button>
             </div>
           </PageToolbar>
-          <p className="timeline-scope-note">
-            {data.profile.demo
-              ? t(
-                  '示例故事为虚构。新增内容单独保存在这个空间。',
-                  'The example stories are fictional. New records stay in this space.',
+          {(data.profile.demo || filtered.length > 0) && (
+            <p className="timeline-scope-note">
+              {data.profile.demo ? (
+                t(
+                  '示例数据为虚构内容，新增记录仅保存在当前空间。',
+                  'Demo records are fictional. New entries stay in this space.',
                 )
-              : t('展示你已保存和导入的记录。', 'Showing records you have saved or imported.')}
-            <span>{t(`${filtered.length} 条`, `${filtered.length} records`)}</span>
-          </p>
+              ) : (
+                <span />
+              )}
+              <span>{t(`${filtered.length} 条`, `${filtered.length} records`)}</span>
+            </p>
+          )}
           <div className="timeline-stream">
             {years.map(group => {
               const expanded = timelineYearIsOpen(group.year, expandedYears, currentYear);
@@ -491,14 +509,14 @@ export function LifeTimeline({
             })}
             {!filtered.length && (
               <Empty
-                title={t('留下一段自己的记录', 'Keep a moment of your own')}
+                title={t('暂无记录', 'No records yet')}
                 description={t(
-                  '一张照片、一段日常，或一次重要改变。可以添加来源、地点与相关人。',
-                  'A photo, an everyday moment, or an important change. Add its source, place, and people.',
+                  '可添加生活事件、照片，或导入外部活动记录。',
+                  'Add events and photos, or import activity records.',
                 )}
                 action={
                   <Button color="secondary" variant="outline" onClick={() => setEditing('new')}>
-                    {t('记录一下', 'Add a moment')}
+                    {t('新建记录', 'New record')}
                   </Button>
                 }
               />

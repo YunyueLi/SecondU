@@ -1,7 +1,7 @@
 .daily-activity-boundary {
   font-size: 12px;
   line-height: 1.7;
-  color: var(--color-text-tertiary);
+  color: var(--hither-ink-3);
   margin: 16px 0 24px;
   max-width: 70ch;
 }
@@ -16,32 +16,42 @@
   align-items: baseline;
   gap: 12px;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  color: var(--hither-ink);
   margin: 0 0 12px;
 }
 .daily-activity-day > h2 small {
   font-size: var(--hither-font-meta);
   font-weight: 400;
-  color: var(--color-text-tertiary);
+  color: var(--hither-ink-3);
+  font-variant-numeric: tabular-nums;
 }
 .daily-activity {
   display: grid;
   grid-template-columns: 66px minmax(0, 1fr);
   gap: 16px;
-  padding: 15px 0;
-  border-top: 1px solid var(--color-border-subtle);
+  padding: 15px 10px;
+  margin-inline: -10px;
+  border-top: 1px solid var(--hither-sep);
+  border-radius: 12px;
+  transition: background 160ms var(--ease-continuity);
+}
+.daily-activity:hover {
+  background: var(--hither-glass-card);
+  border-top-color: transparent;
 }
 .daily-activity-time {
   font-size: 12px;
   line-height: 1.7;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   padding-top: 2px;
   font-variant-numeric: tabular-nums;
 }
 .daily-activity-time small {
   display: block;
   font-size: var(--hither-font-meta);
-  color: var(--color-text-tertiary);
+  color: var(--hither-ink-3);
 }
 .daily-activity-body {
   min-width: 0;
@@ -55,14 +65,15 @@
 .daily-activity-heading h3 {
   font-size: 14px;
   line-height: 1.6;
-  font-weight: 500;
+  font-weight: 550;
+  color: var(--hither-ink);
   margin: 0;
   overflow-wrap: anywhere;
 }
 .daily-activity-body > p {
   font-size: 13px;
   line-height: 1.75;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   margin: 5px 0 9px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -73,18 +84,19 @@
   flex-wrap: wrap;
   gap: 8px 12px;
   font-size: var(--hither-font-meta);
-  color: var(--color-text-tertiary);
+  color: var(--hither-ink-3);
 }
 .daily-activity-meta a,
 .daily-activity-meta button {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font: inherit;
 }
 .daily-activity-meta a:hover,
 .daily-activity-meta button:hover {
+  color: var(--hither-ink);
   text-decoration: underline;
 }
 .daily-activity-meta svg {
@@ -96,13 +108,15 @@
 }
 .daily-activity-body > .daily-activity-reference {
   font-size: var(--hither-font-meta);
-  color: var(--color-text-tertiary);
+  color: var(--hither-ink-3);
   margin-top: 8px;
 }
 .daily-demo-label {
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 4px;
-  padding: 1px 5px;
+  border: 0;
+  border-radius: 9999px;
+  padding: 2px 9px;
+  background: var(--hither-fill);
+  color: var(--hither-ink-2);
 }
 .daily-import-dialog {
   width: min(640px, calc(100vw - 32px));
@@ -115,12 +129,12 @@
 .daily-import > p {
   font-size: 13px;
   line-height: 1.7;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .daily-import > small,
 .daily-import-counts small {
   font-size: var(--hither-font-meta);
-  color: var(--color-text-tertiary);
+  color: var(--hither-ink-3);
   overflow-wrap: anywhere;
 }
 .daily-import-actions {
@@ -148,21 +162,30 @@
   font-size: 13px;
 }
 .daily-import-counts strong {
-  font-weight: 500;
+  font-weight: 550;
+  color: var(--hither-ink);
+  font-variant-numeric: tabular-nums;
 }
 .daily-import-counts span {
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .daily-import-preview {
   max-height: 44vh;
   overflow: auto;
-  border-top: 1px solid var(--color-border-subtle);
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+  padding: 4px 16px;
 }
 .daily-import-preview article {
   padding: 12px 0;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
   font-size: 12px;
   overflow-wrap: anywhere;
+}
+.daily-import-preview article:last-child {
+  border-bottom: 0;
 }
 .daily-import-preview article > div {
   display: flex;
@@ -171,40 +194,30 @@
 }
 .daily-import-preview strong {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 550;
+  color: var(--hither-ink);
 }
 .daily-import-preview span,
 .daily-import-preview time,
 .daily-import-preview small {
   font-size: var(--hither-font-meta);
-  color: var(--color-text-tertiary);
+  color: var(--hither-ink-3);
+  font-variant-numeric: tabular-nums;
 }
 .daily-import-preview p {
   margin: 6px 0;
   line-height: 1.6;
   white-space: pre-wrap;
+  color: var(--hither-ink);
 }
 .daily-import-preview small {
   display: block;
   margin-top: 4px;
 }
-@media (max-width: 700px) {
-  .daily-activity {
-    grid-template-columns: 52px minmax(0, 1fr);
-    gap: 10px;
-  }
-  .daily-activity-heading {
-    align-items: flex-start;
-  }
-  .daily-activity-day > h2 {
-    font-size: 15px;
-  }
-}
-
 .daily-activity-description {
   margin: 6px 0 10px;
   font-size: 12px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .daily-activity-description > summary {
   cursor: pointer;
@@ -217,9 +230,29 @@
   margin: 8px 0 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  color: var(--hither-ink);
 }
 .daily-activity-description > summary:focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 3px;
   border-radius: 3px;
+}
+@media (max-width: 700px) {
+  .daily-activity {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 10px;
+    margin-inline: 0;
+    padding: 14px 4px;
+  }
+  .daily-activity-heading {
+    align-items: flex-start;
+  }
+  .daily-activity-day > h2 {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daily-activity {
+    transition: none;
+  }
 }

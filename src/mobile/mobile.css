@@ -21,8 +21,8 @@ body.mobile-root #root {
   display: flex;
   position: relative;
   overflow: hidden;
-  color: var(--color-text);
-  background: var(--color-surface);
+  color: var(--hither-ink);
+  background: var(--hither-canvas-solid);
   font-family: var(--font-sans);
 }
 .mobile-shell [hidden] {
@@ -51,13 +51,15 @@ body.mobile-root #root {
     var(--hither-space-2);
   flex: none;
   min-height: 60px;
-  background: var(--color-surface);
+  background: var(--hither-canvas-solid);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .mobile-header h1 {
   flex: 1;
   min-width: 0;
   font-size: var(--hither-font-settings-title);
-  font-weight: 550;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.5;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -96,7 +98,8 @@ body.mobile-root #root {
   align-items: center;
   gap: var(--hither-space-2);
   padding: var(--hither-space-2) var(--hither-space-4);
-  background: var(--color-surface-secondary);
+  background: var(--hither-glass-card);
+  border-bottom: 1px solid var(--hither-sep);
   font-size: var(--hither-font-caption);
   line-height: 1.7;
   flex: none;
@@ -143,7 +146,7 @@ body.mobile-root #root {
   width: 100%;
   overflow: hidden;
   position: relative;
-  background: var(--color-surface);
+  background: var(--hither-canvas-solid);
 }
 .mobile-shell .assistant-workspace.is-mobile .assistant-home-drag {
   display: none;
@@ -168,14 +171,15 @@ body.mobile-root #root {
   height: auto;
   padding: calc(var(--hither-space-2) + env(safe-area-inset-top)) var(--hither-space-3)
     var(--hither-space-2);
-  border-bottom: 0;
-  background: var(--color-surface);
+  border-bottom: 1px solid var(--hither-sep);
+  background: var(--hither-canvas-solid);
 }
 .mobile-shell .assistant-workspace.is-mobile .conversation-header h1 {
   flex: 1;
   min-width: 0;
   font-size: var(--hither-font-settings-title);
-  font-weight: 550;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -236,7 +240,8 @@ body.mobile-root #root {
 }
 .mobile-shell .assistant-workspace.is-mobile .welcome-intro h1 {
   font-size: var(--hither-font-page-title-compact);
-  font-weight: 550;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.5;
   margin: 0;
 }
@@ -255,7 +260,8 @@ body.mobile-root #root {
   margin-left: auto;
 }
 .mobile-shell .assistant-workspace.is-mobile .message-user-bubble {
-  background: var(--color-surface-secondary);
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   padding: var(--hither-space-3) var(--hither-space-4);
 }
 .mobile-shell .assistant-workspace.is-mobile .message-actions button {
@@ -277,16 +283,16 @@ body.mobile-root #root {
   padding: var(--hither-space-2) var(--hither-space-3)
     calc(var(--hither-space-3) + env(safe-area-inset-bottom));
   flex: none;
-  background: var(--color-surface);
+  background: var(--hither-canvas-solid);
 }
 .mobile-shell .assistant-workspace.is-mobile .composer {
   display: block;
   width: 100%;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--hither-radius-composer);
   padding: 0;
-  background: var(--color-surface);
-  box-shadow: 0 3px 13px color-mix(in srgb, var(--color-text) 5%, transparent);
+  background: var(--hither-glass-pill);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
 }
 .mobile-shell .assistant-workspace.is-mobile .composer textarea {
   font-family: var(--font-sans);
@@ -322,7 +328,11 @@ body.mobile-root #root {
   transform: translateX(-50%);
   z-index: 4;
   white-space: nowrap;
-  background: var(--color-surface);
+  border-radius: var(--hither-radius-pill, 9999px);
+  background: var(--hither-glass-pill);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
 }
 .mobile-shell .artifact-message-card {
   max-width: 100%;
@@ -453,19 +463,25 @@ body.mobile-root #root {
   position: absolute;
   inset: 0;
   border: 0;
-  background: color-mix(in srgb, var(--color-text) 26%, transparent);
+  background: var(--hither-overlay-scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 .mobile-drawer {
   position: relative;
   display: flex;
   flex-direction: column;
   width: min(88%, 330px);
+  max-width: 100%;
   height: 100%;
   min-height: 0;
-  background: var(--color-surface-secondary);
+  background: var(--hither-canvas-solid);
+  border-radius: 0 22px 22px 0;
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
   padding: calc(var(--hither-space-2) + env(safe-area-inset-top)) var(--hither-space-3) 0;
   outline: 0;
-  animation: mobile-drawer-in var(--hither-motion-fast) ease-out;
+  overflow-x: hidden;
+  animation: mobile-drawer-in var(--dur-continuity-panel, 220ms) var(--ease-continuity);
 }
 .mobile-drawer > header {
   display: flex;
@@ -473,6 +489,8 @@ body.mobile-root #root {
   gap: var(--hither-space-2);
   min-height: 48px;
   padding: 0 var(--hither-space-2) var(--hither-space-2);
+  margin-bottom: var(--hither-space-2);
+  border-bottom: 1px solid var(--hither-sep);
   flex: none;
 }
 .mobile-drawer > header > svg {
@@ -491,7 +509,9 @@ body.mobile-root #root {
 .mobile-drawer-scroll {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   padding-bottom: var(--hither-space-4);
 }
@@ -501,14 +521,35 @@ body.mobile-root #root {
   align-items: center;
   justify-content: flex-start;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   gap: var(--hither-space-3);
   min-height: 44px;
   height: auto;
-  padding: var(--hither-space-3);
+  padding: var(--hither-space-2) var(--hither-space-4);
   font-size: var(--mobile-reading-font);
   font-weight: 400;
   line-height: 1.5;
-  border-radius: var(--hither-radius-control);
+  border-radius: var(--hither-radius-pill, 9999px);
+  color: var(--hither-ink-2);
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
+}
+.mobile-shell .mobile-drawer-action:hover,
+.mobile-shell .mobile-drawer .optional-modules-trigger.is-mobile:hover {
+  color: var(--hither-ink);
+  --button-background-color: var(--hither-fill);
+}
+.mobile-shell .mobile-drawer-action[aria-current='page'],
+.mobile-shell .mobile-drawer-action[data-selected] {
+  background: var(--hither-tx-active-bg);
+  box-shadow: var(--hither-tx-active-rim);
+  color: var(--hither-ink);
+  font-weight: 500;
+  --button-background-color: transparent;
+  --button-background-color-hover: transparent;
 }
 .mobile-drawer-action > svg,
 .mobile-drawer .optional-modules-trigger.is-mobile svg {
@@ -531,23 +572,26 @@ body.mobile-root #root {
 .mobile-recent-chats {
   padding-top: var(--hither-space-4);
   margin-top: var(--hither-space-3);
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
 }
 .mobile-recent-chats > a {
   display: flex;
   align-items: center;
-  padding: var(--hither-space-3);
+  padding: var(--hither-space-3) var(--hither-space-4);
   min-height: 44px;
   text-decoration: none;
   font-size: var(--hither-font-label);
   line-height: 1.5;
-  border-radius: var(--hither-radius-control);
+  border-radius: var(--hither-radius-pill, 9999px);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .mobile-recent-chats > a:first-child {
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   font-size: var(--hither-font-caption);
   justify-content: space-between;
 }
@@ -556,10 +600,13 @@ body.mobile-root #root {
   height: 14px;
 }
 .mobile-recent-chats > a[aria-current='page'] {
-  background: var(--color-surface-tertiary);
+  background: var(--hither-tx-active-bg);
+  box-shadow: var(--hither-tx-active-rim);
+  color: var(--hither-ink);
+  font-weight: 500;
 }
 .mobile-drawer > footer {
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: 1px solid var(--hither-sep);
   padding: var(--hither-space-3) var(--hither-space-2)
     calc(var(--hither-space-3) + env(safe-area-inset-bottom));
   flex: none;
@@ -578,13 +625,13 @@ body.mobile-root #root {
 .mobile-drawer > footer small {
   display: block;
   font-size: var(--hither-font-meta);
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   margin-top: var(--hither-space-1);
 }
 .mobile-drawer > footer svg {
   width: 16px;
   height: 16px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 
 /* All personal-understanding sections remain present, with existing source and revision actions. */
@@ -622,6 +669,23 @@ body.mobile-root #root {
 .mobile-root .portrait-detail-sheet .portrait-detail-actions button {
   min-height: 44px;
 }
+.mobile-root .bottom-sheet {
+  background: var(--hither-canvas-solid);
+  border-top: 0;
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
+  overflow-x: hidden;
+}
+.mobile-root .bottom-sheet-handle {
+  background: var(--hither-sep-strong);
+}
+.mobile-root .bottom-sheet > header {
+  border-bottom: 1px solid var(--hither-sep);
+  margin-bottom: var(--hither-space-3);
+}
+.mobile-root .bottom-sheet .composer-menu-tools {
+  border-top-color: var(--hither-sep);
+}
 .mobile-root .bottom-sheet .source-text {
   font-size: var(--mobile-reading-font);
   line-height: 1.8;
@@ -655,10 +719,43 @@ body.mobile-root #root {
   flex: none;
 }
 
+/* Mobile header already renders the "资料来源" title on #sources; keep description & action clean. */
+.mobile-shell .mobile-view-sources .page-heading.page-heading {
+  min-height: 0;
+  margin-bottom: 16px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+}
+.mobile-shell .mobile-view-sources .page-heading .page-heading-intro {
+  flex-basis: auto;
+  min-width: 0;
+}
+.mobile-shell .mobile-view-sources .page-heading.page-heading h1,
+.mobile-shell .mobile-view-sources .page-heading .page-heading-art {
+  display: none;
+}
+.mobile-shell .mobile-view-sources .page-heading.page-heading p {
+  margin-top: 0;
+}
+.mobile-shell .mobile-view-sources .page-heading-actions {
+  margin-left: 0;
+}
+
 /* Existing settings become a category list followed by its real detail page. */
-.mobile-shell .mobile-view-settings {
+.mobile-shell .mobile-view-settings,
+.mobile-shell .mobile-view-voice-timeline {
   padding: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.mobile-shell .mobile-view-voice-timeline > .cognition-workspace.is-immersive {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 .mobile-shell .settings-workspace {
   height: 100%;
@@ -694,7 +791,8 @@ body.mobile-root #root {
   width: 100%;
   min-height: 52px;
   justify-content: flex-start;
-  padding-inline: var(--hither-space-3);
+  padding-inline: var(--hither-space-4);
+  border-radius: var(--hither-radius-pill, 9999px);
   font-size: var(--hither-font-label);
 }
 .mobile-shell .settings-detail {
@@ -761,11 +859,18 @@ body.mobile-root #root {
 }
 @media (min-width: 761px) {
   .mobile-shell {
-    border-inline: 1px solid var(--color-border-subtle);
+    border-inline: 1px solid var(--hither-sep);
   }
 }
 @media (max-width: 360px) {
   .mobile-shell .assistant-workspace.is-mobile .task-thread {
+    padding-inline: var(--hither-space-4);
+  }
+  .mobile-drawer {
+    width: min(92%, 300px);
+    padding-inline: var(--hither-space-2);
+  }
+  .mobile-root .bottom-sheet {
     padding-inline: var(--hither-space-4);
   }
 }
@@ -783,6 +888,8 @@ body.mobile-root #root {
 .mobile-shell .mobile-drawer .optional-modules-trigger.is-mobile > span,
 .mobile-shell .settings-category > span {
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
   justify-content: flex-start;
   gap: var(--hither-space-3);
 }
@@ -800,6 +907,7 @@ body.mobile-root #root {
 .mobile-root .mobile-sheet-actions > button {
   min-height: 48px;
   justify-content: flex-start;
+  border-radius: 14px;
 }
 .mobile-root .mobile-sheet-actions > button > span {
   width: 100%;
@@ -807,17 +915,17 @@ body.mobile-root #root {
 }
 .mobile-root .task-resources-sheet section {
   padding: var(--hither-space-3) 0;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .mobile-root .task-resources-sheet h3 {
   display: flex;
   justify-content: space-between;
   font-size: var(--mobile-reading-font);
-  font-weight: 550;
+  font-weight: 600;
 }
 .mobile-root .task-resources-sheet p {
   font-size: var(--mobile-reading-font);
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
   line-height: 1.8;
 }
 .mobile-root .task-resources-sheet .task-resource-row {

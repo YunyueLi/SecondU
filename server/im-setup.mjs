@@ -222,13 +222,18 @@ export class ImSetupService {
     if (body.confirmed !== true) fail(400, '请明确确认本次操作。', 'im_setup_confirmation');
   }
   status() {
+    const lock = jsonFile(path.join(this.runtimePath, 'package-lock.json'));
+    const pkgCache = new Map();
+    const openclawInstalled = this.managedInstalled(undefined, lock, pkgCache);
     return {
       release: OPENCLAW_RELEASE,
       selected: this.selected,
       showcase: this.policy === 'showcase',
       managed: {
-        installed: this.managedInstalled(),
-        channels: supported.filter(channel => this.managedInstalled(channel)),
+        installed: openclawInstalled,
+        channels: openclawInstalled
+          ? supported.filter(channel => this.managedInstalled(channel, lock, pkgCache))
+          : [],
         nodeRequirement: OPENCLAW_RELEASE.node,
         gateway: this.gatewayStatus,
       },
@@ -240,15 +245,24 @@ export class ImSetupService {
       unavailable: IM_CHANNEL_LIMITATIONS,
     };
   }
-  managedInstalled(channel) {
-    const names = ['openclaw', ...(channel && pluginFor(channel) ? [pluginFor(channel)] : [])],
-      lock = jsonFile(path.join(this.runtimePath, 'package-lock.json'));
-    return names.every(
-      name =>
-        jsonFile(path.join(this.runtimePath, 'node_modules', name, 'package.json'))?.version ===
-          versionFor(name) &&
-        lock?.packages?.[`node_modules/${name}`]?.integrity === packages[name],
-    );
+  managedInstalled(
+    channel,
+    lock = jsonFile(path.join(this.runtimePath, 'package-lock.json')),
+    pkgCache,
+  ) {
+    const names = ['openclaw', ...(channel && pluginFor(channel) ? [pluginFor(channel)] : [])];
+    return names.every(name => {
+      let pkg;
+      if (pkgCache?.has(name)) pkg = pkgCache.get(name);
+      else {
+        pkg = jsonFile(path.join(this.runtimePath, 'node_modules', name, 'package.json'));
+        pkgCache?.set(name, pkg);
+      }
+      return (
+        pkg?.version === versionFor(name) &&
+        lock?.packages?.[`node_modules/${name}`]?.integrity === packages[name]
+      );
+    });
   }
   async resolveRuntime(runtimeId = this.selected) {
     this.assertReal();

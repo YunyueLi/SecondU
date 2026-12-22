@@ -673,9 +673,9 @@ export function Market({
           <EmptyMessage.Icon>
             <Search aria-hidden="true" />
           </EmptyMessage.Icon>
-          <EmptyMessage.Title>{t('没有匹配的行情', 'No matching quotes')}</EmptyMessage.Title>
+          <EmptyMessage.Title>{t('无匹配行情', 'No matching quotes')}</EmptyMessage.Title>
           <EmptyMessage.Description>
-            {t('试试其他名称、代码或品种。', 'Try another name, symbol or category.')}
+            {t('请调整名称、代码或品种。', 'Adjust the name, symbol, or category.')}
           </EmptyMessage.Description>
           <EmptyMessage.ActionRow>
             <Button

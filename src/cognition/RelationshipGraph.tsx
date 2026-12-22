@@ -73,7 +73,10 @@ export function RelationshipGraph({ data, refs, onRefresh, readOnly = false }: P
     () => new Map(data.people.map(person => [person.id, person])),
     [data.people],
   );
-  const relationLabels = [...new Set(data.relationships.map(relation => relation.label))].sort();
+  const relationLabels = useMemo(
+    () => [...new Set(data.relationships.map(relation => relation.label))].sort(),
+    [data.relationships],
+  );
   const { visibleIds, visibleRelations, matches } = useMemo(
     () =>
       filterGraph(graphIndex, {
@@ -87,7 +90,7 @@ export function RelationshipGraph({ data, refs, onRefresh, readOnly = false }: P
       }),
     [graphIndex, query, category, source, circle, filter, showOrphans, focused],
   );
-  const visibleKey = [...visibleIds].sort().join('|');
+  const visibleKey = useMemo(() => [...visibleIds].sort().join('|'), [visibleIds]);
   const visibleRef = useRef(visibleIds);
   visibleRef.current = visibleIds;
 
@@ -100,11 +103,10 @@ export function RelationshipGraph({ data, refs, onRefresh, readOnly = false }: P
   }, [selected, visibleKey]);
 
   const person = selected ? people.get(selected) : undefined;
-  const nodeColors = computeNodeColors(
-    data.people,
-    groups,
-    graphIndex.categories,
-    graphIndex.personCategories,
+  const nodeColors = useMemo(
+    () =>
+      computeNodeColors(data.people, groups, graphIndex.categories, graphIndex.personCategories),
+    [data.people, groups, graphIndex.categories, graphIndex.personCategories],
   );
   const isSelf = (id: string) =>
     data.profile.selfPersonId
@@ -276,7 +278,10 @@ export function RelationshipGraph({ data, refs, onRefresh, readOnly = false }: P
             onMoveGesture={sim.moveGesture}
             onEndGesture={sim.endGesture}
             onKeyDown={sim.canvasKey}
-            onHover={setHovered}
+            onHover={id => {
+              if (id === undefined) sim.cancelPendingHover();
+              setHovered(id);
+            }}
             onFocus={setFocused}
             onSelect={select}
             onAddPerson={() => setPersonForm({})}

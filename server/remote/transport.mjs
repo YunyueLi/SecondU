@@ -32,7 +32,9 @@ export const RUNTIME_FILES = Object.freeze([
   'shared/brand.json',
   'shared/provider-presets.mjs',
 ]);
+let cachedRuntimePackage = null;
 export function runtimePackage() {
+  if (cachedRuntimePackage) return cachedRuntimePackage;
   const files = RUNTIME_FILES.map(name => {
     const data = readFileSync(fileURLToPath(new URL('../../' + name, import.meta.url)));
     return {
@@ -45,7 +47,8 @@ export function runtimePackage() {
   const version = createHash('sha256')
     .update(JSON.stringify(files.map(({ data, ...file }) => file)))
     .digest('hex');
-  return { version, protocol: PROTOCOL, files };
+  cachedRuntimePackage = { version, protocol: PROTOCOL, files };
+  return cachedRuntimePackage;
 }
 export const INSTALLER = `
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');

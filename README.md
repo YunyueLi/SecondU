@@ -14,7 +14,7 @@
 <p>
   <a href="https://secondu.ungetsu.net/product/embed.html?space=demo-us-v1&lang=en#example-chat"><strong>Try Live</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0"><strong>Download for macOS</strong></a>
+  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.4.0"><strong>Download for macOS</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="QUICKSTART.md">Quick Start</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -24,7 +24,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/release-v0.3.0-18181b?style=flat-square&labelColor=27272a" alt="Release v0.3.0"></a>
+  <a href="https://github.com/YunyueLi/SecondU/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/release-v0.4.0-18181b?style=flat-square&labelColor=27272a" alt="Release v0.4.0"></a>
   <img src="https://img.shields.io/badge/platform-macOS%2013%2B%20(Apple%20Silicon)-18181b?style=flat-square&labelColor=27272a" alt="macOS 13+ Apple Silicon">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20%2B%20No%20Anthropic-6d5a8c?style=flat-square&labelColor=27272a" alt="MIT + No Anthropic License"></a>
   <a href="https://github.com/YunyueLi/SecondU/actions/workflows/ci.yml"><img src="https://github.com/YunyueLi/SecondU/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -227,7 +227,7 @@ We publish the full evaluation—including every prompt, raw model reply, citati
 | Option | Details |
 | --- | --- |
 | **[Try in Browser](https://secondu.ungetsu.net/product/embed.html?space=demo-us-v1&lang=en#example-chat)** | Explore bilingual fictional workspaces, test memory import, and edit deliverables in memory. |
-| **[Download macOS App](https://github.com/YunyueLi/SecondU/releases/tag/v0.3.0)** | Apple Silicon (`arm64`), macOS 13+. Bundles Node.js and pinned Codex CLI `0.165.0`. [Release notes](docs/releases/v0.3.0.md) |
+| **[Download macOS App](https://github.com/YunyueLi/SecondU/releases/tag/v0.4.0)** | Apple Silicon (`arm64`), macOS 13+. Bundles Node.js and pinned Codex CLI `0.165.0`. [Release notes](docs/releases/v0.4.0.md) |
 | **Run from Source** | Node.js `22.19+` and npm. Launches locally at `http://127.0.0.1:58645`. |
 
 ```sh

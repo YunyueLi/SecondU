@@ -371,12 +371,12 @@ export function ModelOnboarding({
               hint={
                 stored?.hasKey && sameEndpoint
                   ? t(
-                      '密钥已保存在本机。留空继续使用，填写新密钥可替换。',
-                      'Your key is saved on this computer. Leave empty to keep it, or enter a replacement.',
+                      '密钥已本地保存，留空沿用当前密钥，输入新值可替换。',
+                      'Key is saved locally. Leave blank to keep it or enter a new key to replace it.',
                     )
                   : t(
-                      '密钥保存在当前电脑，用于连接你选择的模型服务。',
-                      'The key stays on this computer and is used with your chosen provider.',
+                      '密钥仅本地保存，用于连接所选模型服务。',
+                      'Stored locally to connect to your selected model provider.',
                     )
               }
             >

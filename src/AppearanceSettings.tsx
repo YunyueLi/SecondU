@@ -26,6 +26,7 @@ import {
   appearanceAccentOptions,
   appearanceAccentColor,
   isAppearanceAccent,
+  surfaceStyleOptions,
 } from '../shared/appearance-options.mjs';
 import type { Theme } from './SettingsWorkspace';
 
@@ -132,8 +133,8 @@ export function AppearanceSettings({
         <h2 id="settings-appearance-title">{t('外观', 'Appearance')}</h2>
         <p>
           {t(
-            '让这个空间更像你。更改会自动保存在这台电脑。',
-            'Make this space feel like you. Changes save automatically on this computer.',
+            '自定义界面外观，修改自动保存。',
+            'Customize the interface appearance. Changes save automatically.',
           )}
         </p>
       </header>
@@ -221,8 +222,8 @@ export function AppearanceSettings({
             <h3>{t('自己的图片', 'Your own image')}</h3>
             <p>
               {t(
-                '仅保存在当前电脑，支持 PNG、JPEG、WebP、AVIF，最大 8 MB。',
-                'Stored only on this computer. PNG, JPEG, WebP, or AVIF, up to 8 MB.',
+                '支持 PNG、JPEG、WebP、AVIF，最大 8 MB，本地保存。',
+                'PNG, JPEG, WebP, or AVIF up to 8 MB, stored locally.',
               )}
             </p>
           </div>
@@ -262,6 +263,28 @@ export function AppearanceSettings({
         </p>
       </div>
       <div className="preferences-group">
+        <div className="preference-line appearance-choice-preference">
+          <div>
+            <h3 id="appearance-surface-style-label">{t('界面材质', 'Surface style')}</h3>
+            <p>
+              {t(
+                '液态玻璃提供通透浮层与独立浮岛；经典简约保持平实留白与清晰细线，便于在 macOS 15 等旧系统或偏好极简时自由切换',
+                'Liquid Glass adds translucent floating controls and split islands; Classic preserves the flat quiet-studio layout for macOS 15 or minimal setups.',
+              )}
+            </p>
+          </div>
+          <SegmentedControl<Appearance['surfaceStyle']>
+            value={value.surfaceStyle || defaultAppearance.surfaceStyle}
+            onChange={surfaceStyle => onChange({ surfaceStyle })}
+            aria-label={t('界面材质', 'Surface style')}
+          >
+            {surfaceStyleOptions.map(item => (
+              <SegmentedControl.Option key={item.id} value={item.id}>
+                {t(item.labelZh, item.labelEn)}
+              </SegmentedControl.Option>
+            ))}
+          </SegmentedControl>
+        </div>
         <div className="preference-line settings-toggle-preference">
           <div>
             <h3>{t('装饰素材', 'Decorative artwork')}</h3>

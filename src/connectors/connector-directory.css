@@ -18,7 +18,7 @@
 .connector-directory-rows {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 20px;
+  gap: 10px 14px;
   min-width: 0;
 }
 
@@ -26,11 +26,21 @@
   width: 100%;
   height: auto;
   min-width: 0;
-  padding: 10px 8px;
-  border-radius: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   text-align: start;
   white-space: normal;
   align-self: stretch;
+  --button-background-color: transparent;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
+}
+.connector-directory-row:hover {
+  background: var(--hither-fill);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 /* The SDK owns the button and focus behavior; this named child owns row layout. */
 .connector-directory-row-layout {
@@ -118,7 +128,7 @@
 .connector-catalog {
   container: connector-connections / inline-size;
   display: grid;
-  gap: 4px;
+  gap: 8px;
   min-width: 0;
 }
 .connector-directory-row--manage .connector-directory-row-layout {
@@ -145,7 +155,10 @@
   align-items: center;
   gap: 6px 12px;
   min-width: 0;
-  padding: 10px 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .connector-connected-row .connector-tool-count {
   font-size: var(--hither-font-meta, 12px);
@@ -184,7 +197,7 @@
 @container connector-connections (max-width: 440px) {
   .connector-directory-row--manage,
   .connector-connected-row {
-    padding-inline: 4px;
+    padding-inline: 10px;
   }
   .connector-directory-row--manage .connector-directory-row-layout {
     column-gap: 8px;
@@ -207,9 +220,9 @@
 @container connector-directory (max-width: 560px) {
   .connector-directory-rows {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+    gap: 8px;
   }
   .connector-directory-row {
-    padding-inline: 4px;
+    padding-inline: 12px;
   }
 }

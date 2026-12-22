@@ -14,6 +14,9 @@ import { PERSONAL_SPACE } from './space';
 import { StartupScreen } from './StartupScreen';
 import { t } from './i18n';
 import { createStartupRequest, StartupTimeoutError } from './startupRequest';
+import { installLiquidGlassSheen } from './design-system/liquidGlassSheen';
+
+installLiquidGlassSheen();
 
 function InitialWorkspace() {
   const [error, setError] = useState(''),

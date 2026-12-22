@@ -12,6 +12,7 @@ export const DEVELOPMENT_DOCUMENTS = Object.freeze([
   'ITERATION.md',
   'PRODUCT.md',
   'DESIGN.md',
+  'DESIGN-SYSTEM.md',
   'RESEARCH.md',
   'OPENJARVIS.md',
   'HARNESS.md',
@@ -51,6 +52,7 @@ export const DEVELOPMENT_DOCUMENTS = Object.freeze([
   'releases/v0.2.0.md',
   'releases/v0.2.1.md',
   'releases/v0.3.0.md',
+  'releases/v0.4.0.md',
   'research/2026-10-24-motion-design.md',
 ]);
 const paths = new Set(DEVELOPMENT_DOCUMENTS),

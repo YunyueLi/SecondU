@@ -1,7 +1,5 @@
-import { apiUrl } from '../api';
 import { t } from '../i18n';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { useAvatarSource } from './avatars';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
 import { Edit, Share } from '@openai/apps-sdk-ui/components/Icon';
 import type { AgentResourceKind } from '../../shared/agent-resources';
@@ -10,68 +8,21 @@ import { TaskBadge, Dialog } from '../components';
 import { HitherMark } from '../HitherMark';
 import { HitherWordmark } from '../HitherWordmark';
 import { isSelfAgent } from './agentProfiles';
+import { AgentAvatar, AgentGroupAvatar } from './AgentAvatar';
 import './identity.css';
-import {
-  AgentWorkPanel,
-  canLeaveAgentPanel,
-  type AgentPanelState,
-  type AgentPanelView,
-} from './AgentWorkPanel';
+import type { AgentPanelState, AgentPanelView } from './AgentWorkPanel';
 
-export function AgentAvatar({
-  agent,
-  size = 36,
-  className = '',
-}: {
-  agent: Pick<AgentProfile, 'id' | 'name'> & { avatarStyle?: string; avatarImage?: string };
-  size?: number;
-  className?: string;
-}) {
-  const generated = useAvatarSource(agent.id, agent.avatarStyle);
-  const [imageFailed, setImageFailed] = useState(false);
-  const localImage =
-    agent.avatarImage && /^\/api\/avatars\/[a-f0-9-]+\.(png|jpg|webp)$/.test(agent.avatarImage)
-      ? agent.avatarImage
-      : undefined;
-  useEffect(() => setImageFailed(false), [localImage]);
-  const uploaded = !!localImage && !imageFailed;
-  if (isSelfAgent(agent))
-    return (
-      <span
-        className={`ag-avatar ag-twin-avatar ${className}`}
-        style={{ width: size, height: size }}
-        aria-hidden="true"
-      >
-        <HitherMark />
-      </span>
-    );
+export { AgentAvatar, AgentGroupAvatar };
+
+const AgentWorkPanel = lazy(() =>
+  import('./AgentWorkPanel').then(m => ({ default: m.AgentWorkPanel })),
+);
+
+function canLeaveAgentPanel(state: AgentPanelState) {
   return (
-    <span
-      className={`ag-avatar ${!uploaded && generated.pixel ? 'is-pixel' : ''} ${className}`}
-      style={{ width: size, height: size } as CSSProperties}
-      aria-hidden="true"
-    >
-      <img
-        src={uploaded && localImage ? apiUrl(localImage) : generated.source}
-        alt=""
-        draggable={false}
-        onError={() => setImageFailed(true)}
-      />
-    </span>
-  );
-}
-export function AgentGroupAvatar({ agents, size = 38 }: { agents: AgentProfile[]; size?: number }) {
-  return (
-    <span className="ag-group-avatar" style={{ width: size, height: size }} aria-hidden="true">
-      {agents.slice(0, 3).map((agent, index) => (
-        <AgentAvatar
-          key={agent.id}
-          agent={agent}
-          size={Math.round(size * 0.7)}
-          className={`ag-group-face ag-group-face-${index}`}
-        />
-      ))}
-    </span>
+    !state.busy &&
+    (!state.dirty ||
+      window.confirm(t('还有未保存的修改，仍然切换？', 'You have unsaved changes. Switch anyway?')))
   );
 }
 
@@ -133,19 +84,21 @@ export function AgentIdentityDrawer({
         </Button>
       </div>
       <div className="agent-details-body">
-        <AgentWorkPanel
-          agent={agent}
-          data={data}
-          initialView={initialView}
-          resourceKind={resourceKind}
-          onTask={onTask}
-          onSettings={() => {
-            onClose();
-            location.hash = 'settings/model';
-          }}
-          onRefresh={onRefresh}
-          onStateChange={setPanelState}
-        />
+        <Suspense fallback={null}>
+          <AgentWorkPanel
+            agent={agent}
+            data={data}
+            initialView={initialView}
+            resourceKind={resourceKind}
+            onTask={onTask}
+            onSettings={() => {
+              onClose();
+              location.hash = 'settings/model';
+            }}
+            onRefresh={onRefresh}
+            onStateChange={setPanelState}
+          />
+        </Suspense>
       </div>
     </Dialog>
   );

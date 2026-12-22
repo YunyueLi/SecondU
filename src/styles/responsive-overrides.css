@@ -5,7 +5,7 @@
 }
 @media (max-width: 1200px) {
   .page-content,
-  .cognition-workspace {
+  .cognition-workspace:not(.is-immersive) {
     padding: 28px 32px 48px;
   }
   .assistant-welcome {
@@ -44,6 +44,9 @@
     left: 0;
     width: 246px;
     z-index: var(--z-sidebar, 30);
+    background: var(--hither-canvas-solid);
+    border-radius: 0 20px 20px 0;
+    box-shadow: var(--hither-glass-rim), var(--hither-shadow-pop);
     transform: translateX(-100%);
     display: flex;
     visibility: hidden;
@@ -70,7 +73,7 @@
     display: none;
   }
   .page-content,
-  .cognition-workspace {
+  .cognition-workspace:not(.is-immersive) {
     padding: 22px 16px 44px;
   }
   .page-heading h1 {

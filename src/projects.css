@@ -40,25 +40,44 @@
   white-space: pre-wrap;
 }
 .project-tabs {
-  display: flex;
-  gap: 22px;
+  display: inline-flex;
   align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: var(--hither-seg-track);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
 }
 .project-tabs button {
-  display: flex;
+  display: inline-flex;
   gap: 7px;
   align-items: center;
-  background: none;
+  height: 32px;
+  padding: 0 16px;
+  background: transparent;
   border: 0;
+  border-bottom: 0;
+  border-radius: 9999px;
   font-size: 13px;
-  padding: 10px 0;
-  color: var(--color-text-secondary);
-  border-bottom: 2px solid transparent;
+  color: var(--hither-ink-2);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
+}
+.project-tabs button:hover {
+  color: var(--hither-ink);
 }
 .project-tabs button[aria-pressed='true'] {
-  color: var(--color-text);
-  border-color: var(--color-text);
-  font-weight: 500;
+  background: var(--hither-seg-lens);
+  box-shadow: var(--hither-seg-thumb-shadow);
+  color: var(--hither-ink);
+  font-weight: 600;
+}
+.project-tabs:has(.sliding-tab-indicator[data-ready='true']) button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
 }
 .project-tabs button span {
   font-size: var(--hither-font-meta);
@@ -68,7 +87,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
   margin-top: 18px;
 }
 .project-list {
@@ -80,21 +99,23 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 19px 8px;
-  border-bottom: 1px solid var(--color-border-subtle);
-  border-radius: 8px;
+  padding: 19px 10px;
+  border-bottom: 1px solid var(--hither-sep);
+  border-radius: 12px;
+  transition: background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .project-list > a:hover,
 .project-content-list > a:hover {
-  background: var(--color-surface-secondary);
+  background: var(--hither-fill);
 }
 .project-folder {
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
-  background: var(--color-surface-secondary);
-  border-radius: 10px;
+  background: var(--hither-fill);
+  border-radius: 12px;
+  box-shadow: var(--hither-glass-rim-soft);
 }
 .project-folder svg {
   width: 21px;
@@ -136,15 +157,17 @@
   width: 14px;
 }
 .project-runtime-note {
-  background: var(--color-surface-secondary);
-  padding: 12px 15px;
-  border-radius: 9px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+  padding: 12px 16px;
+  border-radius: 16px;
   font-size: 12px;
   line-height: 1.7;
+  color: var(--hither-ink-2);
 }
 .project-runtime-note a {
   margin-left: 12px;
-  color: var(--color-text);
+  color: var(--hither-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -152,9 +175,11 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 18px 8px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 18px 10px;
+  border-bottom: 1px solid var(--hither-sep);
+  border-radius: 12px;
   font-size: 13px;
+  transition: background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .project-content-list > a > svg {
   width: 17px;
@@ -244,8 +269,10 @@
 }
 .project-source-card {
   min-height: 144px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 13px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -277,12 +304,13 @@
 .project-dev-label {
   display: inline-block;
   margin-left: 5px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 4px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--hither-fill);
   font-size: var(--hither-font-meta);
   line-height: 16px;
-  padding: 0 4px;
-  color: var(--color-text-secondary);
+  padding: 2px 9px;
+  color: var(--hither-ink-2);
   font-weight: 400;
 }
 .project-add-folder {
@@ -424,7 +452,10 @@
   gap: 10px;
   font-size: 12px;
   padding: 7px 9px;
-  border-radius: 8px;
+  border-radius: var(--hither-radius-pill, 9999px);
+  transition:
+    background-color var(--dur-continuity-fast, 180ms) var(--ease-continuity),
+    box-shadow var(--dur-continuity-fast, 180ms) var(--ease-continuity);
 }
 .sidebar-project-link > svg {
   width: 16px;
@@ -435,9 +466,13 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.sidebar-project-link:hover,
+.sidebar-project-link:hover {
+  background: var(--hither-fill);
+}
 .sidebar-project-link[aria-current='page'] {
-  background: var(--color-surface-tertiary);
+  background: var(--hither-tx-active-bg);
+  box-shadow: var(--hither-tx-active-rim);
+  font-weight: 500;
 }
 .sidebar-project-more {
   display: block;
@@ -584,19 +619,20 @@
   line-height: 20px;
 }
 .project-archived-label {
-  padding: 3px 7px;
-  background: var(--color-surface-secondary);
-  border-radius: 6px;
+  padding: 2px 9px;
+  border: 0;
+  background: var(--hither-fill);
+  border-radius: 9999px;
   font-size: 12px;
   line-height: 20px;
   font-weight: 400;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .is-project-detail .project-toolbar {
   justify-content: flex-start;
   gap: 22px;
   margin: 0;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .project-toolbar .project-content-tab {
   position: relative;
@@ -669,8 +705,10 @@
   margin-top: 20px;
 }
 .project-file-browser {
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
   overflow: hidden;
 }
 .project-file-toolbar {
@@ -679,7 +717,7 @@
   gap: 6px;
   min-height: 48px;
   padding: 7px 12px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .project-file-toolbar > button {
   flex: none;
@@ -734,10 +772,10 @@
   grid-template-columns: minmax(0, 1fr) 72px;
   gap: 12px;
   padding: 8px 16px 8px 44px;
-  background: var(--color-surface-secondary);
+  background: var(--hither-fill);
   font-size: 12px;
   line-height: 20px;
-  color: var(--color-text-secondary);
+  color: var(--hither-ink-2);
 }
 .project-file-columns > span:last-child {
   text-align: right;
@@ -759,7 +797,7 @@
 }
 .project-file-entries > .project-file-row,
 .project-directory-entry {
-  border-bottom: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--hither-sep);
 }
 .project-file-entries > :last-child {
   border-bottom: 0;

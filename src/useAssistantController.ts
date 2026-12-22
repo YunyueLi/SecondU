@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ApprovalMode, Bootstrap, Task, TaskEvent } from '../shared/contracts';
 import type { WorkflowSelection } from './agents/workflowModel';
 import type { TaskComposition } from './AssistantWorkspace';
@@ -8,7 +8,7 @@ import { useUnsavedChanges } from './useUnsavedChanges';
 import { useAttachments } from './composer/attachments';
 import { type WorkbenchTab } from './TaskWorkbench';
 import { selectDigitalTwinContext } from './contextSelection';
-import { t } from './i18n';
+import { t, useLocale } from './i18n';
 import { write, messageOf } from './api';
 
 export function useAssistantController({
@@ -41,6 +41,7 @@ export function useAssistantController({
   ) => Promise<void>;
   onTaskChanged: () => void;
 }) {
+  const locale = useLocale();
   const draftsKey = spaceStorageKey(
     mobile ? 'secondu.mobile.shared-drafts' : 'secondu.desktop.shared-drafts',
   );
@@ -110,26 +111,32 @@ export function useAssistantController({
   const selectedConnection = currentConnectionId
     ? data.modelConnections?.find(item => item.id === currentConnectionId)
     : data.settings;
-  const selectedAgents = (task?.agentIds || agentIds).flatMap(
-    id => data.agents.find(agent => agent.id === id) || [],
+  const activeAgentIds = task?.agentIds ?? agentIds;
+  const selectedAgents = useMemo(
+    () => activeAgentIds.flatMap(id => data.agents.find(agent => agent.id === id) || []),
+    [activeAgentIds, data.agents],
   );
-  const agentModels = selectedAgents.map(agent => {
-    const conn = agent.connectionId
-      ? data.modelConnections?.find(item => item.id === agent.connectionId)
-      : selectedConnection;
-    return {
-      id: agent.id,
-      name: agent.name,
-      model: conn?.model || t('连接已不可用', 'Connection unavailable'),
-      connectionName: agent.connectionId
-        ? data.modelConnections?.find(item => item.id === agent.connectionId)?.name ||
-          t('连接已移除', 'Connection removed')
-        : currentConnectionId
-          ? t('本次任务模型', 'Task model')
-          : t('默认连接', 'Default connection'),
-      hasKey: !!conn?.hasKey,
-    };
-  });
+  const agentModels = useMemo(
+    () =>
+      selectedAgents.map(agent => {
+        const conn = agent.connectionId
+          ? data.modelConnections?.find(item => item.id === agent.connectionId)
+          : selectedConnection;
+        return {
+          id: agent.id,
+          name: agent.name,
+          model: conn?.model || t('连接已不可用', 'Connection unavailable'),
+          connectionName: agent.connectionId
+            ? data.modelConnections?.find(item => item.id === agent.connectionId)?.name ||
+              t('连接已移除', 'Connection removed')
+            : currentConnectionId
+              ? t('本次任务模型', 'Task model')
+              : t('默认连接', 'Default connection'),
+          hasKey: !!conn?.hasKey,
+        };
+      }),
+    [selectedAgents, data.modelConnections, selectedConnection, currentConnectionId, locale],
+  );
   const modelReady = agentModels.length
     ? agentModels.every(agent => agent.hasKey)
     : !!selectedConnection?.hasKey;
@@ -140,33 +147,47 @@ export function useAssistantController({
         (!!project && project.execution.status !== 'ready')));
   const artifact = data.artifacts.find(item => item.id === openArtifactId);
   const panelOpen = workbenchOpen && (!!artifact || !!workbenchTab);
-  const taskArtifacts = data.artifacts.filter(
-    item => item.taskId === task?.id && item.classification !== 'reply_snapshot',
+  const taskArtifacts = useMemo(
+    () =>
+      data.artifacts.filter(
+        item => item.taskId === task?.id && item.classification !== 'reply_snapshot',
+      ),
+    [data.artifacts, task?.id],
   );
   const controlsLocked =
     busy || working || task?.status === 'awaiting_approval' || (mobile && !connected);
 
-  function rememberWorkbenchOpener() {
-    if (panelOpen) return;
+  const panelOpenRef = useRef(panelOpen);
+  panelOpenRef.current = panelOpen;
+  const artifactDirtyRef = useRef(artifactDirty);
+  artifactDirtyRef.current = artifactDirty;
+  const openArtifactIdRef = useRef(openArtifactId);
+  openArtifactIdRef.current = openArtifactId;
+
+  const rememberWorkbenchOpener = useCallback(() => {
+    if (panelOpenRef.current) return;
     const activeElement = document.activeElement;
     artifactOpenerRef.current =
       activeElement instanceof HTMLElement &&
       !activeElement.closest('[data-radix-popper-content-wrapper]')
         ? activeElement
         : document.querySelector<HTMLElement>('[data-task-resources-trigger]');
-  }
+  }, []);
 
-  function openWorkbench(tab: WorkbenchTab, selection?: WorkflowSelection) {
-    setWorkflowSelection(selection);
-    rememberWorkbenchOpener();
-    setWorkbenchOpen(true);
-    setWorkbenchTab(tab);
-    if (tab === 'activity') setWorkbenchEventId(undefined);
-  }
+  const openWorkbench = useCallback(
+    (tab: WorkbenchTab, selection?: WorkflowSelection) => {
+      setWorkflowSelection(selection);
+      rememberWorkbenchOpener();
+      setWorkbenchOpen(true);
+      setWorkbenchTab(tab);
+      if (tab === 'activity') setWorkbenchEventId(undefined);
+    },
+    [rememberWorkbenchOpener],
+  );
 
-  function closeWorkbench() {
+  const closeWorkbench = useCallback(() => {
     if (
-      artifactDirty &&
+      artifactDirtyRef.current &&
       !window.confirm(t('还有未保存的修改，仍然关闭？', 'You have unsaved changes. Close anyway?'))
     )
       return;
@@ -175,25 +196,33 @@ export function useAssistantController({
       if (artifactOpenerRef.current?.isConnected)
         artifactOpenerRef.current.focus({ preventScroll: true });
     });
-  }
+  }, []);
 
-  function openEvent(event: TaskEvent) {
-    openWorkbench('activity');
-    setWorkbenchEventId(event.id);
-  }
+  const openEvent = useCallback(
+    (event: TaskEvent) => {
+      openWorkbench('activity');
+      setWorkbenchEventId(event.id);
+    },
+    [openWorkbench],
+  );
 
-  function openArtifact(id?: string) {
-    if (
-      id !== openArtifactId &&
-      artifactDirty &&
-      !window.confirm(t('还有未保存的修改，仍然切换？', 'You have unsaved changes. Switch anyway?'))
-    )
-      return;
-    rememberWorkbenchOpener();
-    setWorkbenchTab('files');
-    setWorkbenchOpen(true);
-    setOpenArtifactId(id);
-  }
+  const openArtifact = useCallback(
+    (id?: string) => {
+      if (
+        id !== openArtifactIdRef.current &&
+        artifactDirtyRef.current &&
+        !window.confirm(
+          t('还有未保存的修改，仍然切换？', 'You have unsaved changes. Switch anyway?'),
+        )
+      )
+        return;
+      rememberWorkbenchOpener();
+      setWorkbenchTab('files');
+      setWorkbenchOpen(true);
+      setOpenArtifactId(id);
+    },
+    [rememberWorkbenchOpener],
+  );
 
   useEffect(() => {
     if (initialTask.current !== taskId) {
@@ -307,23 +336,27 @@ export function useAssistantController({
     }
   }
 
-  async function action(path: string, body?: unknown) {
-    if (!task || busy || financeReport) return;
-    if (example) {
+  const actionStateRef = useRef({ task, busy, financeReport, example, onRefresh });
+  actionStateRef.current = { task, busy, financeReport, example, onRefresh };
+
+  const action = useCallback(async (path: string, body?: unknown) => {
+    const state = actionStateRef.current;
+    if (!state.task || state.busy || state.financeReport) return;
+    if (state.example) {
       setExampleNotice(true);
       return;
     }
     setBusy(true);
     setError('');
     try {
-      await write<Task>(`/tasks/${task.id}/${path}`, body);
-      await onRefresh();
+      await write<Task>(`/tasks/${state.task.id}/${path}`, body);
+      await state.onRefresh();
     } catch (e) {
       setError(messageOf(e));
     } finally {
       setBusy(false);
     }
-  }
+  }, []);
 
   async function updateTaskConfig(body: Record<string, unknown>) {
     if (!task || controlsLocked) return false;

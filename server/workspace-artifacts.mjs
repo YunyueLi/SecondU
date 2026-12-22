@@ -22,7 +22,10 @@ export function saveArtifact(
   expectedVersion,
   { pending = false, origin = 'workspace' } = {},
 ) {
-  const old = runner.store.list('artifacts').find(a => a.taskId === taskId && a.name === name);
+  const task = runner.store.require('tasks', taskId);
+  const old = (task.artifactIds ?? [])
+    .map(aid => runner.store.get('artifacts', aid))
+    .find(a => a && a.taskId === taskId && a.name === name);
   const stamp = now(),
     version = (old?.version ?? 0) + 1;
   if (expectedVersion !== undefined && (old?.version ?? 0) !== expectedVersion) {
@@ -94,6 +97,11 @@ export function collectWorkspace(
   }
   const scan = workspaceFiles(workspace, { recursive: project }),
     artifactIds = [];
+  const existingByName = new Map();
+  for (const aid of task.artifactIds ?? []) {
+    const artifact = runner.store.get('artifacts', aid);
+    if (artifact && artifact.taskId === taskId) existingByName.set(artifact.name, artifact);
+  }
   let count = 0,
     bytes = 0,
     textBytes = 0,
@@ -155,16 +163,16 @@ export function collectWorkspace(
       skipped++;
       continue;
     }
-    const existing = runner.store
-      .list('artifacts')
-      .find(a => a.taskId === taskId && a.name === name);
+    const existing = existingByName.get(name);
     if (existing?.content === content) {
       if (
         pending &&
         existing.version > (versions.get(name) ?? 0) &&
         existing.versions.at(-1)?.author !== '用户'
       ) {
-        runner.store.put('artifacts', { ...existing, reviewStatus: 'pending' });
+        const updated = { ...existing, reviewStatus: 'pending' };
+        runner.store.put('artifacts', updated);
+        existingByName.set(name, updated);
         runner.event(
           taskId,
           'artifact_pending',
@@ -192,6 +200,7 @@ export function collectWorkspace(
       versions.get(name) ?? 0,
       { pending },
     );
+    existingByName.set(name, saved);
     artifactIds.push(saved.id);
     count++;
     bytes += stat.size;

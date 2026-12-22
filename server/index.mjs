@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, existsSync } from 'node:fs';
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { executionSettings } from './execution-settings.mjs';
@@ -41,6 +41,7 @@ import {
 import { publicAttachment } from './attachments.mjs';
 import { UpdateLifecycle, installQuitIpc } from './update-lifecycle.mjs';
 import { FinanceService } from './finance/service.mjs';
+import { VoiceTimelineService } from './voice-timeline/service.mjs';
 import {
   respond,
   readJson,
@@ -64,20 +65,6 @@ const codexVersionInfo = output => {
     ? { codexAvailable: true, codexVersion: version }
     : { codexAvailable: false };
 };
-function detectCodex() {
-  try {
-    return codexVersionInfo(
-      execFileSync(codexCommand(), ['--version'], {
-        encoding: 'utf8',
-        timeout: 5000,
-        maxBuffer: 16 * 1024,
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }),
-    );
-  } catch {
-    return { codexAvailable: false };
-  }
-}
 export async function probeLocalComputer(run = execFileAsync) {
   try {
     return codexVersionInfo(
@@ -96,20 +83,26 @@ export async function probeLocalComputer(run = execFileAsync) {
   }
 }
 function createComputerRuntime(computerInfo, probeComputer) {
-  const result = value => ({
-    codexAvailable: value?.codexAvailable === true,
-    ...(value?.codexAvailable === true &&
-    typeof value.codexVersion === 'string' &&
-    value.codexVersion.trim()
-      ? { codexVersion: value.codexVersion.trim() }
-      : {}),
-    checkedAt: now(),
-  });
+  let current, pending;
+  const result = value => {
+    let checkedAt = now();
+    if (current?.checkedAt && checkedAt <= current.checkedAt) {
+      checkedAt = new Date(Date.parse(current.checkedAt) + 1).toISOString();
+    }
+    return {
+      codexAvailable: value?.codexAvailable === true,
+      ...(value?.codexAvailable === true &&
+      typeof value.codexVersion === 'string' &&
+      value.codexVersion.trim()
+        ? { codexVersion: value.codexVersion.trim() }
+        : {}),
+      checkedAt,
+    };
+  };
   // Injected fixtures must never fall through to the host's installed runtime.
-  let current = result(computerInfo ?? (probeComputer ? { codexAvailable: false } : detectCodex())),
-    pending;
+  current = result(computerInfo ?? { codexAvailable: false });
   const check = probeComputer ?? (computerInfo ? () => computerInfo : probeLocalComputer);
-  return {
+  const runtime = {
     snapshot: () => ({ ...current }),
     probe() {
       if (!pending)
@@ -129,6 +122,8 @@ function createComputerRuntime(computerInfo, probeComputer) {
       return pending;
     },
   };
+  if (!computerInfo && !probeComputer) void runtime.probe();
+  return runtime;
 }
 
 export function createApp({
@@ -240,12 +235,31 @@ export function createApp({
     defaultConnectionId: store.defaultConnectionId(),
     computer: computer(),
   });
+  let bootstrapCache = null;
+  const bootstrapSerialized = () => {
+    const checkedAt = computerRuntime.snapshot().checkedAt;
+    const keyBefore = `${store.revision}:${checkedAt}:${policy ?? ''}`;
+    if (bootstrapCache?.key === keyBefore) return bootstrapCache;
+    const payload = bootstrap();
+    const finalCheckedAt = payload.computer?.checkedAt ?? checkedAt;
+    const revision = store.revision;
+    const key = `${revision}:${finalCheckedAt}:${policy ?? ''}`;
+    const etag = `"b-${revision}-${finalCheckedAt}"`;
+    const json = Buffer.from(JSON.stringify(payload), 'utf8');
+    bootstrapCache = { key, etag, json, gzip: null };
+    return bootstrapCache;
+  };
   const finance = new FinanceService(store, {
     ...financeOptions,
     executionPolicy: policy,
     space: _spaceKey,
     origin: () => `http://127.0.0.1:${server?.address()?.port ?? _parentPort?.()}`,
     routePrefix: _spaceKey === 'main' ? '/api/finance' : `/api/spaces/${_spaceKey}/finance`,
+  });
+  const voiceTimeline = new VoiceTimelineService(store, {
+    executionPolicy: policy,
+    routePrefix:
+      _spaceKey === 'main' ? '/api/voice-timeline' : `/api/spaces/${_spaceKey}/voice-timeline`,
   });
   const childApps = new Map();
   function localApp(space, create = false) {
@@ -298,12 +312,14 @@ export function createApp({
     resources,
     capabilities,
     finance,
+    voiceTimeline,
     delegations,
     remoteComputers,
     remoteTasks,
     computerRuntime,
     computer,
     bootstrap,
+    bootstrapSerialized,
     chooseDirectory,
     modelFetch,
     previewOffice,
@@ -427,6 +443,7 @@ export function createApp({
     twinBuilding,
     connectors,
     finance,
+    voiceTimeline,
     delegations,
     remoteComputers,
     remoteTasks,
@@ -443,10 +460,12 @@ export function createApp({
         await runner.close();
         await twinBuilding.settled();
         await delegations.close();
-        if (server.listening)
+        if (server.listening) {
+          server.closeIdleConnections?.();
           await new Promise((resolve, reject) =>
             server.close(error => (error ? reject(error) : resolve())),
           );
+        }
         store.close();
         if (!_updateLifecycle) updateLifecycle.dispose();
       })());

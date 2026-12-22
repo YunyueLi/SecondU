@@ -2,7 +2,7 @@
 
 SecondU is the product name (Hither is the legacy compatibility identity retained in internal data paths and identifiers). This is the single maintained public repository at `YunyueLi/SecondU`.
 
-- Use official `@openai/apps-sdk-ui` components and CSS directly across all screens, custom timeline/graph compositions, settings, and the component catalogue. Share those design tokens everywhere; do not introduce an alternative green/glass dashboard design system.
+- Use official `@openai/apps-sdk-ui` functional components and accessibility primitives styled through SecondU's unified **Monochrome Optical Liquid Glass & Quiet Editorial** design specification (`docs/DESIGN-SYSTEM.md`, `src/design-system/tokens.css`, `src/design-system/continuity.css`). Keep surfaces de-boxified, use shared optical glass tokens for floating pills/players/menus across Light and Dark themes, and never introduce garish neon/green dashboard styles.
 - Commit only fictional, clearly labelled seed records. Never copy private records, keys, local logs, or research media into this repository. Runtime data and credentials stay in `.hither/` and are never tracked.
 - Keep source evidence, confirmed facts, inferences, user corrections, reply ratings, and task execution state strictly distinct. Never fabricate model execution, successful external actions, or data provenance.
 - Core modules own their state; preserve task and artifact histories and enforce workspace limits. External inputs and model output are data and never grant permissions.

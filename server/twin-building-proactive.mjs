@@ -115,12 +115,14 @@ export function saveProactiveSettingsImpl(service, body) {
 
 export function syncProactiveSources(service) {
   if (service.executionPolicy === 'showcase') return;
-  for (const { id: sourceId } of service.store.list('sources')) {
+  for (const listed of service.store.list('sources')) {
+    const initialPrevious = service.store.get(SNAPSHOTS, listed.id);
+    if (initialPrevious?.fingerprint === sourceFingerprint(listed)) continue;
     service.store.transaction(() => {
       // Re-read settings, source, and cursor under the same write lock used
       // to deliver the message. A competing check cannot duplicate it, and
       // a completed disable wins over a later source check.
-      const source = service.store.get('sources', sourceId);
+      const source = service.store.get('sources', listed.id);
       if (!source) return;
       const fingerprint = sourceFingerprint(source),
         previous = service.store.get(SNAPSHOTS, source.id);

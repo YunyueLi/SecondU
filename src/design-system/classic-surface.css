@@ -1,0 +1,106 @@
+/* Classic Quiet-Studio surface mode (`data-surface="classic"`).
+ * Preserves SecondU's original crisp flat studio aesthetic alongside Optical Liquid Glass,
+ * giving macOS 15 / Windows / Linux users and minimal-layout preference a clean zero-blur mode.
+ */
+[data-surface='classic'],
+[data-surface='classic'][data-theme='light'] {
+  --hither-radius-canvas: 16px;
+  --hither-radius-dialog: 16px;
+  --hither-radius-panel: 12px;
+  --hither-desktop: #f5f5f7;
+  --hither-desktop-ribbon: none;
+  --hither-desktop-glow-1: none;
+  --hither-desktop-glow-2: none;
+  --hither-frame-bg: #f5f5f7;
+  --hither-canvas-bg: #ffffff;
+  --hither-canvas-solid: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f7f7f8;
+  --color-surface-tertiary: #efeff1;
+  --hither-glass-sidebar: #f7f7f8;
+  --hither-glass-pill: #ffffff;
+  --hither-glass-player: #ffffff;
+  --hither-glass-pop: #ffffff;
+  --hither-glass-card: #f7f7f8;
+  --hither-glass-rim: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+  --hither-glass-rim-soft: inset 0 0 0 1px rgba(15, 23, 42, 0.065);
+  --hither-shadow-panel: 0 1px 3px rgba(15, 23, 42, 0.04);
+  --hither-shadow-pill: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --hither-shadow-player: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --hither-shadow-pop: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --hither-seg-lens: #ffffff;
+  --hither-shadow-lens: 0 1px 3px rgba(15, 23, 42, 0.08), inset 0 0 0 0.5px rgba(15, 23, 42, 0.06);
+  --hither-seg-thumb-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.08), inset 0 0 0 0.5px rgba(15, 23, 42, 0.06);
+  --hither-tx-active-bg: #ffffff;
+  --hither-tx-active-rim: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+  --hither-workspace-shadow:
+    inset 0 0 0 1px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --hither-fade-top: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+  --hither-fade-bottom: linear-gradient(0deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+[data-surface='classic'][data-theme='dark'] {
+  --hither-desktop: #131316;
+  --hither-desktop-ribbon: none;
+  --hither-desktop-glow-1: none;
+  --hither-desktop-glow-2: none;
+  --hither-frame-bg: #131316;
+  --hither-canvas-bg: #1a1a1e;
+  --hither-canvas-solid: #1a1a1e;
+  --color-surface: #1a1a1e;
+  --color-surface-secondary: #151518;
+  --color-surface-tertiary: #222227;
+  --color-surface-elevated: #202025;
+  --hither-glass-sidebar: #151518;
+  --hither-glass-pill: #202025;
+  --hither-glass-player: #202025;
+  --hither-glass-pop: #202025;
+  --hither-glass-card: rgba(255, 255, 255, 0.035);
+  --hither-glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.085);
+  --hither-glass-rim-soft: inset 0 0 0 1px rgba(255, 255, 255, 0.065);
+  --hither-shadow-panel: 0 1px 4px rgba(0, 0, 0, 0.28);
+  --hither-shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --hither-shadow-player: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --hither-shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.52);
+  --hither-seg-lens: #2a2a31;
+  --hither-shadow-lens: 0 1px 4px rgba(0, 0, 0, 0.3), inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
+  --hither-seg-thumb-shadow:
+    0 1px 2.5px rgba(0, 0, 0, 0.3), inset 0 0 0 0.5px rgba(255, 255, 255, 0.085);
+  --hither-tx-active-bg: rgba(255, 255, 255, 0.065);
+  --hither-tx-active-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.085);
+  --hither-workspace-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.075);
+  --hither-fade-top: linear-gradient(180deg, #1a1a1e 0%, rgba(26, 26, 30, 0) 100%);
+  --hither-fade-bottom: linear-gradient(0deg, #1a1a1e 0%, rgba(26, 26, 30, 0) 100%);
+}
+
+[data-surface='classic'] .lg-surface::before {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  [data-surface='classic']
+    .app-shell
+    > .app-workspace:has(.vt-workspace:not(.is-mobile), .inbox-workspace:not(.is-compact)) {
+    background: var(--hither-canvas-solid);
+    border-radius: var(--hither-radius-canvas, 16px);
+    box-shadow: var(--hither-workspace-shadow);
+    overflow: hidden;
+  }
+}
+
+[data-surface='classic'] .composer,
+[data-surface='classic'] .is-home .composer-main-layer,
+[data-surface='classic'] .context-usage-popover,
+[data-surface='classic']
+  [data-radix-popper-content-wrapper]
+  [data-state='open']:is(
+    [role='menu'],
+    [role='listbox'],
+    [data-radix-menu-content],
+    [data-radix-popover-content],
+    [data-radix-select-content]
+  ) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

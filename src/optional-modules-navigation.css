@@ -1,8 +1,6 @@
 .optional-modules-popover {
   padding: 6px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
+  color: var(--hither-ink);
 }
 .optional-modules-heading {
   padding: 6px 9px 5px;

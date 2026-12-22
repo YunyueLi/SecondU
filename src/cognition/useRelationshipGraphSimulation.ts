@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type { Simulation } from 'd3-force';
 import type { Person, Relationship } from '../../shared/contracts';
@@ -88,6 +88,22 @@ export function useRelationshipGraphSimulation({
   const canvasMode = visibleIds.size > 120;
   const drawCanvas = useRef<() => void>(() => {});
   const drawFrame = useRef(0);
+  const stageRect = useRef<DOMRect | null>(null);
+  const hoverFrame = useRef(0);
+  const hoverPoint = useRef<{ x: number; y: number } | null>(null);
+  const hoverTick = useRef<() => void>(() => {});
+
+  const refreshStageRect = useCallback(() => {
+    stageRect.current = stage.current?.getBoundingClientRect() ?? null;
+  }, []);
+
+  const cancelPendingHover = useCallback(() => {
+    if (hoverFrame.current) {
+      cancelAnimationFrame(hoverFrame.current);
+      hoverFrame.current = 0;
+    }
+    hoverPoint.current = null;
+  }, []);
 
   const scheduleDraw = useCallback(() => {
     if (!drawFrame.current)
@@ -101,20 +117,28 @@ export function useRelationshipGraphSimulation({
     else setNodes([...nodeMap.current.values()]);
   }, [canvasMode, scheduleDraw]);
 
-  const topology = JSON.stringify([
-    visibleKey,
-    visibleRelations.map(relation => [relation.id, relation.from, relation.to]),
-  ]);
+  const topology = useMemo(
+    () =>
+      JSON.stringify([
+        visibleKey,
+        visibleRelations.map(relation => [relation.id, relation.from, relation.to]),
+      ]),
+    [visibleKey, visibleRelations],
+  );
   const highlighted = hovered;
-  const neighbors = new Set(
-    highlighted
-      ? [
-          highlighted,
-          ...visibleRelations
-            .filter(relation => relation.from === highlighted || relation.to === highlighted)
-            .flatMap(relation => [relation.from, relation.to]),
-        ]
-      : [],
+  const neighbors = useMemo(
+    () =>
+      new Set(
+        highlighted
+          ? [
+              highlighted,
+              ...visibleRelations
+                .filter(relation => relation.from === highlighted || relation.to === highlighted)
+                .flatMap(relation => [relation.from, relation.to]),
+            ]
+          : [],
+      ),
+    [highlighted, visibleRelations],
   );
   const radiusOf = (node: GraphNode, zoom = viewportRef.current.k) =>
     Math.max(
@@ -244,7 +268,9 @@ export function useRelationshipGraphSimulation({
     const area = stage.current;
     if (!area) return;
     let previous = { width: area.clientWidth, height: area.clientHeight };
+    stageRect.current = area.getBoundingClientRect();
     const observer = new ResizeObserver(() => {
+      stageRect.current = area.getBoundingClientRect();
       const next = { width: area.clientWidth, height: area.clientHeight };
       if (!next.width || !next.height) return;
       if (!manualViewport.current) fit();
@@ -258,8 +284,14 @@ export function useRelationshipGraphSimulation({
       scheduleDraw();
     });
     observer.observe(area);
-    return () => observer.disconnect();
-  }, [fit, scheduleDraw]);
+    window.addEventListener('resize', refreshStageRect, { passive: true });
+    window.addEventListener('scroll', refreshStageRect, { passive: true, capture: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', refreshStageRect);
+      window.removeEventListener('scroll', refreshStageRect, true);
+    };
+  }, [fit, scheduleDraw, refreshStageRect]);
 
   useEffect(() => {
     const surface = canvasMode ? canvas.current : svg.current;
@@ -269,15 +301,23 @@ export function useRelationshipGraphSimulation({
       event.preventDefault();
       if (gesture.current) return;
       manualViewport.current = true;
-      const rect = surface.getBoundingClientRect();
+      const rect =
+        stageRect.current && stageRect.current.width
+          ? stageRect.current
+          : surface.getBoundingClientRect();
       const factor = Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.04 : 0.002));
       setViewport(current =>
         zoomGraphAt(current, factor, event.clientX - rect.left, event.clientY - rect.top),
       );
     };
     surface.addEventListener('wheel', wheel, { passive: false });
-    return () => surface.removeEventListener('wheel', wheel);
-  }, [canvasMode, nodes.length > 0]);
+    surface.addEventListener('pointerleave', cancelPendingHover);
+    return () => {
+      surface.removeEventListener('wheel', wheel);
+      surface.removeEventListener('pointerleave', cancelPendingHover);
+      cancelPendingHover();
+    };
+  }, [canvasMode, nodes.length > 0, cancelPendingHover]);
 
   drawCanvas.current = () => {
     if (!canvasMode || !canvas.current || !stage.current) return;
@@ -341,14 +381,19 @@ export function useRelationshipGraphSimulation({
       media.removeEventListener('change', scheduleDraw);
       cancelAnimationFrame(drawFrame.current);
       drawFrame.current = 0;
+      cancelPendingHover();
     };
-  }, [scheduleDraw]);
+  }, [scheduleDraw, cancelPendingHover]);
 
   function hitNode(clientX: number, clientY: number) {
     const area = stage.current;
     if (!area) return;
-    const rect = area.getBoundingClientRect(),
-      view = viewportRef.current;
+    let rect = stageRect.current;
+    if (!rect || (!rect.width && !rect.height)) {
+      rect = area.getBoundingClientRect();
+      stageRect.current = rect;
+    }
+    const view = viewportRef.current;
     const point = screenToGraph(view, clientX - rect.left, clientY - rect.top);
     let nearest: GraphNode | undefined,
       distance = Infinity;
@@ -362,6 +407,13 @@ export function useRelationshipGraphSimulation({
     }
     return nearest;
   }
+
+  hoverTick.current = () => {
+    if (!canvasMode || gesture.current || !hoverPoint.current) return;
+    const { x, y } = hoverPoint.current;
+    hoverPoint.current = null;
+    onHover(hitNode(x, y)?.id);
+  };
 
   function centerNode(id: string) {
     const node = nodeMap.current.get(id),
@@ -381,6 +433,7 @@ export function useRelationshipGraphSimulation({
     node?: GraphNode,
   ) {
     if (event.button !== 0) return;
+    cancelPendingHover();
     event.preventDefault();
     event.stopPropagation();
     const surface = canvasMode ? canvas.current : svg.current;
@@ -404,7 +457,15 @@ export function useRelationshipGraphSimulation({
 
   function moveGesture(event: ReactPointerEvent<SVGSVGElement | HTMLCanvasElement>) {
     const current = gesture.current;
-    if (canvasMode && !current) onHover(hitNode(event.clientX, event.clientY)?.id);
+    if (canvasMode && !current) {
+      hoverPoint.current = { x: event.clientX, y: event.clientY };
+      if (!hoverFrame.current) {
+        hoverFrame.current = requestAnimationFrame(() => {
+          hoverFrame.current = 0;
+          hoverTick.current();
+        });
+      }
+    }
     if (!current || current.pointerId !== event.pointerId) return;
     const dx = event.clientX - current.x,
       dy = event.clientY - current.y;
@@ -523,5 +584,6 @@ export function useRelationshipGraphSimulation({
     moveGesture,
     endGesture,
     canvasKey,
+    cancelPendingHover,
   };
 }

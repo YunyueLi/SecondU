@@ -6,7 +6,7 @@
 
 | 里程碑 / 版本 | 日期 | 代表提交 | 核心变化 |
 | --- | --- | --- | --- |
-| 当前架构治理与仓库收敛 | 2026-11 – 当前 | 工作区演进 | 模型连接代号统一为 `secondu`，完成安全与稳定性加固、冗余代码与临时文档清理、前后端模块化、MIT + No Anthropic 许可与爬虫门禁、文档与文案重写 |
+| [v0.4.0](releases/v0.4.0.md) | 2026-12-22 | `v0.4.0` | 语音时间线（Auday 本地只读/导入/标注）、单色光学液态玻璃与经典简约双界面材质、连续性动效与 FLIP、全站文案与信息架构整理、前后端性能治理、MIT + No Anthropic 许可与爬虫门禁 |
 | [v0.3.0](releases/v0.3.0.md) | 2026-11-05 | `79f4ac6` | 内置 Codex CLI 0.165.0、可审阅与可续跑的专家工作流、协作记录页、财务预览与多币种、首页与窄屏整顿、macOS 退出保护 |
 | [v0.2.1](releases/v0.2.1.md) | 2026-10-25 | `9532abb` | 七页个人财务工作区、账户与研究连接器、十章产品引导、官网独立域名 `secondu.ungetsu.net` |
 | [v0.2.0](releases/v0.2.0.md) | 2026-10-20 | `5185f91` | 七项分身建设材料入口、原件资料库、用途区分与本人审阅、随身手机入口、默认关闭的本机主动联系 |
@@ -18,9 +18,11 @@
 
 ---
 
-## 当前状态与综合治理
+## v0.4.0：语音时间线、光学液态玻璃与体验重构
 
-v0.3.0 发布后，仓库围绕长期可维护性、运行安全、许可合规与公开协作清晰度完成了系统性治理：
+**发布时间**：2026-12-22 · **公开标签**：`v0.4.0` · **详情**：[v0.4.0 发布说明](releases/v0.4.0.md)
+
+v0.3.0 发布后，本版本围绕语音时间线、单色光学液态玻璃与经典简约双材质、连续性动效、全站文案与信息架构整理、全仓性能优化及开源合规完成了全面升级：
 
 ### 1. 模型连接与运行时收敛
 
@@ -30,11 +32,13 @@ v0.3.0 发布后，仓库围绕长期可维护性、运行安全、许可合规�
 ### 2. 冗余清理、模块化与阅读器修复
 
 - **清理过程文档与冗余资源**：移除阶段性冲刺与验收草稿（`docs/qa/`、`docs/revision-02/`、`docs/ACCEPTANCE.md`、`docs/COMPOSER-ACCEPTANCE.md`、`docs/RESPONSIVE-ACCEPTANCE.md`、`docs/REVIEW.md`）以及未引用静态页面和资产，降低仓库噪音。
-- **修复应用内开发阅读器链接**：更新 `server/development-review.mjs` 的 `DEVELOPMENT_DOCUMENTS` 白名单，完整收录现行 44 份规范文档（覆盖核心架构、专题协议、架构图说明、研究记录与全部发行说明），并同步修正 `docs/review.json` 引用与目录符号链接安全测试。
+- **修复应用内开发阅读器链接**：更新 `server/development-review.mjs` 的 `DEVELOPMENT_DOCUMENTS` 白名单，完整收录现行 45 份规范文档（覆盖核心架构、设计规范、专题协议、架构图说明、研究记录与全部发行说明），并同步修正 `docs/review.json` 引用与目录符号链接安全测试。
 - **前后端模块化与代码格式化**：引入 `.editorconfig` 与 Prettier，将 254 个早期超长单行压缩文件恢复为规范多行格式并纳入 CI 门禁；系统拆分千行级单文件（`AgentWorkspace`、`TwinBuilding`、`RelationshipGraph`、`ConnectorCatalogue`、`FinanceWorkspace`、`DeviceSimulator`、`AssistantWorkspace`、`App`、`server/finance/store`、`team-runs`、`twin-building`、`shared/contracts` 等），同时清除空白 `catch {}` 与 `any` 类型绕过。
 - **首屏性能优化与样式专项清理**：桌面端与随身端（`MobileApp`）全部次级工作区改为 `React.lazy()` 按需加载，生产构建关闭 `.js.map` 输出，后端示例迁移数据改为按需读取（空个人空间零预载）；累计清理约 3,768 行死 CSS，修复 `upstream-workflow.css` 同名动画覆盖、Radix 弹出层被底部弹窗遮挡、无层重置越权、原生控件焦点框丢失与多处深色模式硬编码颜色问题。
 - **空间层次、连续动效与界面细节升级**：在 `@openai/apps-sdk-ui` 令牌体系内引入双层工作区画布（桌面侧栏外框 + 16px 圆角悬浮工作区画布、悬浮选中导航条与深色模式顶部微高光边）、统一连续缓动曲线 `cubic-bezier(0.32, 0.72, 0, 1)`（覆盖弹窗、底部抽屉、Radix 弹出菜单与视图切换，含减弱动态降级）、基于 `ResizeObserver` + `translate3d` 的页签滑动指示条、窄屏对称边距与滚动条占位消除，并清零应用与官网界面中全部 `xx · xx` 中点串联文案。
 - **产品信息架构与核心流程收口**：在「设置 → 通用」新增默认关闭的「开发者视图」开关，将内部开发记录、组件规范、实验性 Agent 市场/Dating 与电脑活动演示页从普通用户导航收拢；精简「数字分身」导航（移除与资料库重叠的「资料来源」常驻入口、中文化「专家助理」、更名「待办与近况」、压缩侧栏引导卡并为「分身建设」补充清晰页头）；修复「聊天记录」右侧头像裁切、每条消息重复来源按钮与归档/回复定位不清问题；打通「模型连接」示例页一键切换个人空间引导，修正示例自动化周期、项目重复文件列表与绝对路径裸露，并统一单助理与多助理房间的聊天气泡与复制操作。
+- **语音时间线工作区（Voice Timeline）**：在「数字分身」下新增独立双栏页面，支持本机 Auday Desktop SQLite 语音库只读直连（含路径白名单与 `.caf`/`.aif` 自动转码缓存）、手动导入录音与转写（纯文本/SRT/VTT/JSON）、HTTP `Range`（`206`）拖动回放与连续多段播放、人物快速标注、滑动页签（全部/待标/Auday/导入、概览/完整转写）、转写内搜与「仅看命中」跳转，以及一键带入对话。组件采用按需懒加载、整秒节流状态同步与渐进式转写渲染，示例空间内置纯虚构双语语音案例并与本机真实目录严格隔离。
+- **全仓性能治理与单色光学液态玻璃视觉体系升级**：后端为 SQLite 增加 WAL 写入与内存缓存调优、集合排序索引、预处理语句与凭据缓存、按修订号缓存 `/api/bootstrap` 并支持 `ETag`/`304`/`gzip`、为静态产物启用长期不可变缓存与 `gzip`、大附件 `Range` 流式读取、修复财务 SSE 空转与断开泄漏、补齐服务退出空闲连接清理与桌面日志轮转；前端彻底移除首屏 Zod 与死代码二维码包、拆分工作台/Markdown/分身/财务子包、默认头像由 1.3 MB PNG 替换为 5.3 KB WebP、修复手机端后台常驻泄漏与打字/收件箱/图谱高频重绘；视觉层正式确立《[设计规范](DESIGN-SYSTEM.md)》（单色光学液态玻璃与克制编辑排版），在保留 `@openai/apps-sdk-ui` 功能与无障碍原语的基础上全面重构浅/深色共享光学令牌，并全量覆盖桌面端与随身端全部工作区（语音时间线、首页对话、数字分身、个人财务、专家协作、项目、成果、自动化、连接器与设置弹窗），同步根治懒加载样式串漏与多宽度响应式边界缺陷。
 - **许可与反抓取治理**：采用 **MIT + No Anthropic** 协议并附欧盟 DSM 指令第 4(3) 条 TDM 退出声明、独立 `TRADEMARK.md` 商标保护、`robots.txt` 与 `llms.txt` Claude 爬虫封禁，以及全量 `npm run check:hygiene` 自动化校验。
 
 ### 3. 许可门禁与文档重写
@@ -42,7 +46,7 @@ v0.3.0 发布后，仓库围绕长期可维护性、运行安全、许可合规�
 - **MIT + No Anthropic 许可与爬虫防护**：根许可文件 `LICENSE` 明确采用 **MIT License with No-Anthropic Exclusion and Trademark Notice**，同步维护 `THIRD_PARTY_NOTICES.md` 与 `docs/licenses/`。通过 `public/robots.txt`、`website/build.mjs` 生成的 `dist-site/robots.txt` 以及 `npm run check:hygiene`（`scripts/check-repo-hygiene.mjs`）自动校验许可条款、拦截 Anthropic / Claude 爬虫、禁止私密与临时文件入库，并检查全仓库 Markdown 相对链接。
 - **文档与文案重写**：将根文档（`README.md`、`README.zh-CN.md`、`QUICKSTART.md`、`CONTRIBUTING.md`、`SECURITY.md`、`AGENTS.md`、`website/README.md`）及核心历史记录重写为清晰、直接的产品与工程文档，明确官方托管与自行部署边界。
 
-**本轮验证范围**：覆盖 `npm run check:hygiene`、开发阅读器与官网规范示例自动化测试、核心回归与生产构建；正式桌面安装包仍对应公开标签 `v0.3.0`，后续版本发布前将单独执行完整封包与签名验证。
+**本轮验证范围**：覆盖 `npm run format:check`、`npm run typecheck`、`npm run check:hygiene`、1,294 项核心与官网自动化测试、多宽度双主题真实浏览器验证、macOS arm64 桌面封包、新 Sparkle Ed25519 密钥签发与验签以及独立解压冷启动核验。
 
 ---
 

@@ -4,7 +4,7 @@ import { Button, ButtonLink } from '@openai/apps-sdk-ui/components/Button';
 import { Menu } from '@openai/apps-sdk-ui/components/Menu';
 import { Input } from '@openai/apps-sdk-ui/components/Input';
 import { Archive, Edit, DotsHorizontalMoreMenu } from '@openai/apps-sdk-ui/components/Icon';
-import { AgentAvatar, AgentGroupAvatar } from './agents/AgentIdentity';
+import { AgentAvatar, AgentGroupAvatar } from './agents/AgentAvatar';
 import { HitherMark } from './HitherMark';
 import { Dialog, Field, ErrorNotice } from './components';
 import { write, messageOf } from './api';

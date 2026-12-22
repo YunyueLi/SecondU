@@ -153,7 +153,7 @@ export function ProjectEditor({
                 value={name}
                 onChange={e => setName(e.target.value)}
                 maxLength={100}
-                placeholder={t('给这段工作起个名字', 'Name this work')}
+                placeholder={t('输入项目名称', 'Enter project name')}
               />
             </Field>
             {!project && <SpotIllustration scene="archive" />}
@@ -337,6 +337,8 @@ export function ProjectWorkspace({
     `${id || ''}:${tab}`,
   );
   const [archived, setArchived] = useState(false);
+  const { containerRef: listTabsRef, indicatorProps: listTabIndicator } =
+    useSlidingIndicator<HTMLDivElement>(`${id ? 'd' : 'l'}:${archived ? 'archived' : 'active'}`);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const project = (data.projects || []).find(p => p.id === id);
@@ -394,7 +396,11 @@ export function ProjectWorkspace({
               </Button>
             }
           />
-          <div className="project-tabs">
+          <div ref={listTabsRef} className="project-tabs sliding-tabs">
+            <span
+              className="sliding-tab-indicator sliding-tab-indicator--pill"
+              {...listTabIndicator}
+            />
             <button aria-pressed={!archived} onClick={() => setArchived(false)}>
               {t('正在进行', 'Active')}
             </button>
@@ -425,24 +431,24 @@ export function ProjectWorkspace({
               <img src="/art/paper-notebook.png" alt="" />
               <h2>
                 {archived
-                  ? t('没有已归档项目', 'No archived projects')
-                  : t('从一个文件夹开始', 'Start with a folder')}
+                  ? t('暂无已归档项目', 'No archived projects')
+                  : t('暂无项目', 'No projects yet')}
               </h2>
               <p>
                 {archived
                   ? t(
-                      '归档的项目仍保留对话和文件。',
-                      'Archived projects keep their chats and files.',
+                      '已归档的项目会保留历史对话与文件。',
+                      'Archived projects retain their conversations and files.',
                     )
                   : t(
-                      '关联已有文件夹，让后续工作沿用同一个项目。',
-                      'Link an existing folder to keep future work in one project.',
+                      '关联本地文件夹，集中管理项目对话与文件。',
+                      'Link a local folder to organize project conversations and files.',
                     )}
               </p>
               {!archived && (
                 <Button color="secondary" variant="outline" onClick={() => setEditing('new')}>
                   <Plus />
-                  {t('添加项目', 'Add project')}
+                  {t('新建项目', 'New project')}
                 </Button>
               )}
             </div>
@@ -611,15 +617,11 @@ export function ProjectWorkspace({
               ) : (
                 <div className="project-chat-empty">
                   <SpotIllustration scene="conversation" />
-                  <h2>
-                    {project.archived
-                      ? t('这里还没有对话', 'No conversations yet')
-                      : t('开始这个项目的第一段对话', 'Start a conversation for this project')}
-                  </h2>
+                  <h2>{t('暂无对话', 'No conversations yet')}</h2>
                   <p>
                     {t(
-                      '围绕项目提问、整理思路，或继续处理文件。',
-                      'Ask about this project, work through ideas, or make progress on its files.',
+                      '围绕该项目发起对话、整理方案或处理本地文件。',
+                      'Start a conversation to plan work or edit files in this project.',
                     )}
                   </p>
                   {!project.archived && (
