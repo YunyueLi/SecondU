@@ -101,7 +101,7 @@ export function contextAccountPresentation(row, formatDate = contextText) {
     dates,
     status: [value.stale ? '保留上次值' : '', value.reconciliationRequired ? '余额待核对' : '']
       .filter(Boolean)
-      .join(' · '),
+      .join('，'),
   };
 }
 export function contextScope(snapshot) {

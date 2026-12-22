@@ -120,12 +120,19 @@ export function AppWorkspaceRoutes({
   onSetGuideOpen: (open: boolean) => void;
   onSetCreatingProject: (open: boolean) => void;
 }) {
+  const isImmersive = [
+    'agents',
+    'conversations',
+    'relationships',
+    'settings',
+    'graph-lab',
+  ].includes(workspaceRoute.view);
   return (
     <>
       <main
         id="main-workspace"
         tabIndex={-1}
-        className={`main-workspace ${chatView ? 'assistant-main' : ''} ${['agents', 'conversations', 'relationships', 'settings', 'graph-lab'].includes(workspaceRoute.view) ? 'immersive-main' : ''}`}
+        className={`main-workspace ${chatView ? 'assistant-main' : ''} ${isImmersive ? 'immersive-main' : ''}`}
       >
         <Suspense fallback={null}>
           {chatView && currentTask?.remoteExecution && (
@@ -149,60 +156,69 @@ export function AppWorkspaceRoutes({
             />
           </div>
         </WorkspaceVisibility.Provider>
-        <Suspense fallback={null}>
-          {workspaceRoute.view === 'projects' && (
-            <ProjectWorkspace
-              key={workspaceRoute.id || 'all'}
-              data={data}
-              id={workspaceRoute.id}
-              onRefresh={onRefresh}
-              onChat={id => void onPrepareTask('', undefined, [], id)}
-            />
-          )}
-          {workspaceRoute.view === 'agents' && (
-            <AgentWorkspace
-              navigation={narrowWindow ? <PageNavigation /> : undefined}
-              data={data}
-              initialRoomId={workspaceRoute.id}
-              onRefresh={onRefresh}
-              onTask={id => onNavigate('task', id)}
-            />
-          )}
-          {workspaceRoute.view === 'artifacts' && (
-            <ArtifactWorkspace data={data} id={workspaceRoute.id} onRefresh={onRefresh} />
-          )}
-          {workspaceRoute.view === 'finance' && (
-            <FinanceWorkspace
-              section={workspaceRoute.id}
-              onNavigate={(section: string) => onNavigate('finance', section)}
-              presentation="desktop"
-              onAsk={onPrepareFinanceQuestion}
-            />
-          )}
-          {workspaceRoute.view === 'automations' && (
-            <AutomationWorkspace
-              initialTemplate={workspaceRoute.id}
-              data={data}
-              onRefresh={onRefresh}
-              onTask={id => onNavigate('task', id)}
-            />
-          )}
-          {workspaceRoute.view === 'components' && <ComponentCatalogue appearance={appearance} />}
-          {workspaceRoute.view === 'development' && (
-            <DevelopmentWorkspace onExplore={() => onSetGuideOpen(true)} />
-          )}
-          {workspaceRoute.view === 'devices' && <DeviceSimulator />}
-          {workspaceRoute.view === 'graph-lab' && <AppGraphLab />}
-          {isCognition && (
-            <CognitionWorkspace
-              view={workspaceRoute.view}
-              data={data}
-              onRefresh={onRefresh}
-              onCreateTask={onPrepareTask}
-              showBuildingProfileLink={!narrowWindow}
-            />
-          )}
-        </Suspense>
+        {!chatView && (
+          <div
+            key={workspaceRoute.view}
+            className={`workspace-view-stage${isImmersive ? ' is-immersive' : ''}`}
+          >
+            <Suspense fallback={null}>
+              {workspaceRoute.view === 'projects' && (
+                <ProjectWorkspace
+                  key={workspaceRoute.id || 'all'}
+                  data={data}
+                  id={workspaceRoute.id}
+                  onRefresh={onRefresh}
+                  onChat={id => void onPrepareTask('', undefined, [], id)}
+                />
+              )}
+              {workspaceRoute.view === 'agents' && (
+                <AgentWorkspace
+                  navigation={narrowWindow ? <PageNavigation /> : undefined}
+                  data={data}
+                  initialRoomId={workspaceRoute.id}
+                  onRefresh={onRefresh}
+                  onTask={id => onNavigate('task', id)}
+                />
+              )}
+              {workspaceRoute.view === 'artifacts' && (
+                <ArtifactWorkspace data={data} id={workspaceRoute.id} onRefresh={onRefresh} />
+              )}
+              {workspaceRoute.view === 'finance' && (
+                <FinanceWorkspace
+                  section={workspaceRoute.id}
+                  onNavigate={(section: string) => onNavigate('finance', section)}
+                  presentation="desktop"
+                  onAsk={onPrepareFinanceQuestion}
+                />
+              )}
+              {workspaceRoute.view === 'automations' && (
+                <AutomationWorkspace
+                  initialTemplate={workspaceRoute.id}
+                  data={data}
+                  onRefresh={onRefresh}
+                  onTask={id => onNavigate('task', id)}
+                />
+              )}
+              {workspaceRoute.view === 'components' && (
+                <ComponentCatalogue appearance={appearance} />
+              )}
+              {workspaceRoute.view === 'development' && (
+                <DevelopmentWorkspace onExplore={() => onSetGuideOpen(true)} />
+              )}
+              {workspaceRoute.view === 'devices' && <DeviceSimulator />}
+              {workspaceRoute.view === 'graph-lab' && <AppGraphLab />}
+              {isCognition && (
+                <CognitionWorkspace
+                  view={workspaceRoute.view}
+                  data={data}
+                  onRefresh={onRefresh}
+                  onCreateTask={onPrepareTask}
+                  showBuildingProfileLink={!narrowWindow}
+                />
+              )}
+            </Suspense>
+          </div>
+        )}
       </main>
       <Suspense fallback={null}>
         {guideOpen && (

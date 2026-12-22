@@ -142,6 +142,10 @@
   border-bottom-color: var(--color-text);
   font-weight: 550;
 }
+.connector-directory-tabs:has(.sliding-tab-indicator[data-ready='true'])
+  > button[aria-selected='true'] {
+  border-bottom-color: transparent;
+}
 .connector-tab-label {
   line-height: 20px;
 }

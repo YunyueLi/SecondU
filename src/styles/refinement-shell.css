@@ -17,6 +17,35 @@
 .app-shell {
   background: var(--color-surface-secondary);
 }
+@media (min-width: 861px) {
+  .app-shell:not(.desktop-mode) > .app-workspace {
+    margin: 8px 8px 8px 0;
+    border-radius: 16px;
+    border: 1px solid var(--hither-workspace-border);
+    box-shadow: var(--hither-workspace-shadow);
+    overflow: hidden;
+  }
+  .app-shell.desktop-mode > .app-workspace {
+    margin: 0 8px 8px 0;
+    border-radius: 12px 0 14px 14px;
+    border: 1px solid var(--hither-workspace-border);
+    border-top: 0;
+    box-shadow: var(--hither-workspace-shadow);
+    overflow: hidden;
+  }
+  .app-shell.desktop-mode.sidebar-collapsed > .app-workspace {
+    margin: 0 8px 8px;
+    border-radius: 0 0 14px 14px;
+  }
+  .app-shell.desktop-mode[data-window-fullscreen='true'] > .app-workspace {
+    margin: 8px 8px 8px 0;
+    border-radius: 14px;
+    border-top: 1px solid var(--hither-workspace-border);
+  }
+  .app-shell.desktop-mode[data-window-fullscreen='true'].sidebar-collapsed > .app-workspace {
+    margin: 8px;
+  }
+}
 .app-sidebar {
   background: color-mix(
     in srgb,

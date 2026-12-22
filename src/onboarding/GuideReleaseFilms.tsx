@@ -137,8 +137,9 @@ export function GuideFinanceFilm({ time }: { time: number }) {
               <CreditCard />
               <span>
                 <strong>{row.name}</strong>
-                <small>
-                  {row.date} · {t('手动记录', 'Manual entry')}
+                <small className="meta-inline">
+                  <span>{row.date}</span>
+                  <span>{t('手动记录', 'Manual entry')}</span>
                 </small>
               </span>
               <b>{row.amount} CNY</b>

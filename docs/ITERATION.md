@@ -13,6 +13,7 @@ v0.3.0 完成核心能力整合后，本阶段围绕公开仓库质量、安全�
 | 冗余文档与资源清理 | 删除阶段性冲刺与验收草稿（`docs/qa/`、`docs/revision-02/`、`ACCEPTANCE.md`、`COMPOSER-ACCEPTANCE.md`、`RESPONSIVE-ACCEPTANCE.md`、`REVIEW.md`）及未引用资产；开发阅读器白名单覆盖全部 44 份规范文档 | `tests/development-review.test.mjs` 与 `npm run check:hygiene` |
 | 前后端模块化与格式治理 | 引入 `.editorconfig` / Prettier 还原 254 个单行压缩文件并拆分 12 个千行级前后端巨石文件，清除空白 `catch {}` 与 `any` | `npm run format:check`、类型检查、生产构建与回归测试 |
 | 首屏瘦身与样式审计 | 桌面端与移动端次级工作区全面 `React.lazy()` 懒加载、关闭生产 `.js.map`、后端示例数据懒加载；清除约 3,768 行死样式并修复弹窗层级、同名动画覆盖、深色模式与焦点环问题 | `npm run build`、移动端/桌面端产物体积核对与真浏览器双主题检查 |
+| 空间层次、连续动效与细节打磨 | 保持 `@openai/apps-sdk-ui` 令牌体系，落地宽屏双层悬浮工作区画布、悬浮选中导航条、深色模式顶部高光边、统一连续缓动动效（弹窗/抽屉/弹出菜单/视图切换）、GPU 滑动页签指示条、移动端对称边距与滚动条占位修正，并清零全部界面中点串联 | `npm run format:check`、生产构建、单测与多宽度（375px / 768px / 1440px）双主题真浏览器验收 |
 | 许可与爬虫门禁 | 确立 **MIT + No Anthropic Exclusion + EU TDM 退出条款**（`LICENSE`）与独立 `TRADEMARK.md`，部署 `robots.txt` 与 `llms.txt` 爬虫封禁及自动化门禁 | `npm run check:hygiene`、`tests/repo-hygiene.test.mjs` |
 | 根文档与历史重写 | 重写中英文 README、快速开始、贡献指南、安全说明、官网 README，并将开发与迭代日志收敛为结构化里程碑档案，明确官方托管与自行部署边界 | 全仓 Markdown 相对链接校验、官网规范示例测试 |
 

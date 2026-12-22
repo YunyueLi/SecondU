@@ -6,7 +6,10 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: color-mix(in srgb, var(--color-text) 26%, transparent);
+  background: var(--hither-overlay-scrim, color-mix(in srgb, var(--color-text) 26%, transparent));
+  backdrop-filter: blur(6px);
+  animation: secondu-scrim-in var(--dur-continuity-panel, 220ms)
+    var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 .bottom-sheet {
   width: min(100%, 600px);
@@ -16,11 +19,16 @@
   background: var(--color-surface);
   color: var(--color-text);
   border-radius: var(--hither-radius-composer) var(--hither-radius-composer) 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
   padding: var(--hither-space-2) var(--hither-space-5)
     calc(var(--hither-space-5) + env(safe-area-inset-bottom));
-  box-shadow: var(--shadow-xl);
+  box-shadow: var(--shadow-xl), var(--hither-surface-specular);
   outline: 0;
-  animation: bottom-sheet-enter var(--hither-motion-fast) ease-out;
+  animation: bottom-sheet-enter var(--dur-continuity-dialog, 240ms)
+    var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+}
+[data-theme='dark'] .bottom-sheet {
+  border-top-color: color-mix(in srgb, #ffffff 12%, transparent);
 }
 .bottom-sheet-handle {
   flex: none;
@@ -91,21 +99,23 @@
 }
 @keyframes bottom-sheet-enter {
   from {
-    transform: translateY(20px);
-    opacity: 0.6;
+    transform: translate3d(0, 24px, 0);
+    opacity: 0;
   }
   to {
-    transform: none;
+    transform: translate3d(0, 0, 0);
     opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .bottom-sheet-overlay,
   .bottom-sheet {
-    animation: none;
+    animation: secondu-reduced-fade 150ms ease both;
   }
 }
+[data-motion='reduced'] .bottom-sheet-overlay,
 [data-motion='reduced'] .bottom-sheet {
-  animation: none;
+  animation: secondu-reduced-fade 150ms ease both;
 }
 
 .bottom-sheet-overlay[hidden] {

@@ -11,7 +11,7 @@ function BenchmarkPage() {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       document.title =
-        language === 'zh' ? 'SecondU · 个人上下文评测' : 'SecondU · Context benchmark';
+        language === 'zh' ? 'SecondU — 个人上下文评测' : 'SecondU — Context benchmark';
     });
     return () => cancelAnimationFrame(frame);
   }, [language]);

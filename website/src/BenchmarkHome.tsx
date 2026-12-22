@@ -102,8 +102,8 @@ export function BenchmarkSummary({
       </div>
       <p className="benchmark-summary-scope">
         {t(
-          '单模型合成评测 · 两次重复 · 原始材料与对照结果公开',
-          'Single-model synthetic evaluation · Two repetitions · Inputs and baseline results are public',
+          '单模型合成评测，两次重复，原始材料与对照结果均已公开。',
+          'Single-model synthetic evaluation with two repetitions; inputs and baseline results are public.',
         )}
       </p>
     </>

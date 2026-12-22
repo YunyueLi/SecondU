@@ -174,8 +174,8 @@ export function ExpertPreview({
             {capabilityUiPreviewEnabled && (
               <details className="expert-saved-instructions">
                 <summary>
-                  {t('专业能力、工具与资料', 'Skills, tools and knowledge')} ·{' '}
-                  {capabilities.skillIds.length}
+                  {t('专业能力、工具与资料', 'Skills, tools and knowledge')} (
+                  {capabilities.skillIds.length})
                 </summary>
                 <CapabilityFields
                   value={capabilities}

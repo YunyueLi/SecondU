@@ -530,15 +530,23 @@
   flex: none;
 }
 .workbench-panel-tabs {
-  display: flex;
+  display: inline-flex;
   min-width: 0;
-  gap: 3px;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--color-surface-secondary);
   overflow-x: auto;
   scrollbar-width: thin;
 }
 .workbench-panel-tabs button {
   flex: none;
   font-size: 12px;
+}
+.workbench-panel-tabs:has(.sliding-tab-indicator[data-ready='true']) button[aria-selected='true'] {
+  background: transparent;
+  --button-background-color: transparent;
+  --button-background-color-hover: transparent;
 }
 .workbench-panel-tabs svg {
   width: 16px;

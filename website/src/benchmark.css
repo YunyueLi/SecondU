@@ -1465,3 +1465,8 @@ html:lang(en) .benchmark-heading .site-section-head h1 {
     border-top: 1px solid var(--site-line);
   }
 }
+.benchmark-scope-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}

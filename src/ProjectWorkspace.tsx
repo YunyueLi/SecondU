@@ -22,6 +22,7 @@ import { Dialog, Field, ErrorNotice, Empty, PageHeading, PageNavigation, when } 
 import { api, write, messageOf, APIError } from './api';
 import { t } from './i18n';
 import { SpotIllustration } from './SpotIllustration';
+import { useSlidingIndicator } from './design-system/useSlidingIndicator';
 import './projects.css';
 
 export { ProjectPicker } from './ProjectPicker';
@@ -323,6 +324,9 @@ export function ProjectWorkspace({
 }) {
   const [editing, setEditing] = useState<Project | 'new'>();
   const [tab, setTab] = useState<'chats' | 'files'>('chats');
+  const { containerRef: projectTabsRef, indicatorProps: projectTabIndicator } = useSlidingIndicator(
+    `${id || ''}:${tab}`,
+  );
   const [archived, setArchived] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -536,10 +540,15 @@ export function ProjectWorkspace({
             </p>
           )}
           <div
-            className="project-toolbar"
+            ref={projectTabsRef}
+            className="project-toolbar sliding-tabs"
             role="tablist"
             aria-label={t('项目内容', 'Project content')}
           >
+            <span
+              className="sliding-tab-indicator sliding-tab-indicator--underline"
+              {...projectTabIndicator}
+            />
             {(['chats', 'files'] as const).map(value => (
               <Button
                 key={value}

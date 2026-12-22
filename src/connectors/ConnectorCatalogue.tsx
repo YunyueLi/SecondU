@@ -19,6 +19,7 @@ import { matchingConnections, type Connection, type Editing } from './connectorT
 import { useFinanceConnections } from './FinanceConnectorsPanel';
 import { ConnectorConnectedList, ConnectorDiscoverGrid } from './ConnectorCardGrid';
 import { ConnectorForm, ServiceDetail } from './ConnectorSetupDialog';
+import { useSlidingIndicator } from '../design-system/useSlidingIndicator';
 import './connectors.css';
 import './connector-directory.css';
 
@@ -33,6 +34,7 @@ export function ConnectorsSettings({
   const [search, setSearch] = useState(''),
     [category, setCategory] = useState('all'),
     [view, setView] = useState('discover');
+  const { containerRef: tabsRef, indicatorProps: tabIndicator } = useSlidingIndicator(view);
   const [financeDetail, setFinanceDetail] = useState<FinanceCatalogService>();
   const [editing, setEditing] = useState<Editing>(),
     [detail, setDetail] = useState<CatalogService>(),
@@ -128,10 +130,15 @@ export function ConnectorsSettings({
         onChange={e => setSearch(e.target.value)}
       />
       <div
-        className="connector-directory-tabs"
+        ref={tabsRef}
+        className="connector-directory-tabs sliding-tabs"
         role="tablist"
         aria-label={t('连接器目录', 'Connector directory')}
       >
+        <span
+          className="sliding-tab-indicator sliding-tab-indicator--underline"
+          {...tabIndicator}
+        />
         <button role="tab" aria-selected={view === 'discover'} onClick={() => setView('discover')}>
           <span className="connector-tab-label">{t('发现服务', 'Discover')}</span>
         </button>

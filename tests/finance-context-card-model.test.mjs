@@ -38,7 +38,7 @@ test('preview consolidates equal balances without rounding distinct values or dr
   assert.equal(contextAccountPresentation({...row,valuation:{estimatedAmount:'100.00',currency:'USD'}}).secondary.currency,'CNY');
   const large={amount:'9007199254740993.01',currency:'USD',valuation:{estimatedAmount:'9007199254740993.02',status:'stale',reconciliationRequired:true}};
   assert.equal(contextAccountPresentation(large).secondary.amount,'9007199254740993.01');
-  assert.equal(contextAccountPresentation(large).status,'保留上次值 · 余额待核对');
+  assert.equal(contextAccountPresentation(large).status,'保留上次值，余额待核对');
   assert.deepEqual(contextAccountPresentation({amount:'0',currency:'CNY'}).dates,[]);
 });
 

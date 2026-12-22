@@ -33,6 +33,7 @@ v0.3.0 发布后，仓库围绕长期可维护性、运行安全、许可合规�
 - **修复应用内开发阅读器链接**：更新 `server/development-review.mjs` 的 `DEVELOPMENT_DOCUMENTS` 白名单，完整收录现行 44 份规范文档（覆盖核心架构、专题协议、架构图说明、研究记录与全部发行说明），并同步修正 `docs/review.json` 引用与目录符号链接安全测试。
 - **前后端模块化与代码格式化**：引入 `.editorconfig` 与 Prettier，将 254 个早期超长单行压缩文件恢复为规范多行格式并纳入 CI 门禁；系统拆分千行级单文件（`AgentWorkspace`、`TwinBuilding`、`RelationshipGraph`、`ConnectorCatalogue`、`FinanceWorkspace`、`DeviceSimulator`、`AssistantWorkspace`、`App`、`server/finance/store`、`team-runs`、`twin-building`、`shared/contracts` 等），同时清除空白 `catch {}` 与 `any` 类型绕过。
 - **首屏性能优化与样式专项清理**：桌面端与随身端（`MobileApp`）全部次级工作区改为 `React.lazy()` 按需加载，生产构建关闭 `.js.map` 输出，后端示例迁移数据改为按需读取（空个人空间零预载）；累计清理约 3,768 行死 CSS，修复 `upstream-workflow.css` 同名动画覆盖、Radix 弹出层被底部弹窗遮挡、无层重置越权、原生控件焦点框丢失与多处深色模式硬编码颜色问题。
+- **空间层次、连续动效与界面细节升级**：在 `@openai/apps-sdk-ui` 令牌体系内引入双层工作区画布（桌面侧栏外框 + 16px 圆角悬浮工作区画布、悬浮选中导航条与深色模式顶部微高光边）、统一连续缓动曲线 `cubic-bezier(0.32, 0.72, 0, 1)`（覆盖弹窗、底部抽屉、Radix 弹出菜单与视图切换，含减弱动态降级）、基于 `ResizeObserver` + `translate3d` 的页签滑动指示条、窄屏对称边距与滚动条占位消除，并清零应用与官网界面中全部 `xx · xx` 中点串联文案。
 - **许可与反抓取治理**：采用 **MIT + No Anthropic** 协议并附欧盟 DSM 指令第 4(3) 条 TDM 退出声明、独立 `TRADEMARK.md` 商标保护、`robots.txt` 与 `llms.txt` Claude 爬虫封禁，以及全量 `npm run check:hygiene` 自动化校验。
 
 ### 3. 许可门禁与文档重写

@@ -229,13 +229,17 @@ function AccountRows({ records, hidden }: { records: Snapshot[]; hidden: boolean
     <div className="finance-context-rows">
       {records.map((row, index) => {
         const value = contextAccountPresentation(row, date => formatTime(date)?.text || date),
-          originalDates = contextAccountPresentation(row).dates.join(' · ');
+          originalDates = contextAccountPresentation(row).dates.join('，');
         return (
           <div key={text(row.id) || index}>
             <span>
               {text(row.name)}
               {value.dates.length > 0 && (
-                <small title={originalDates}>{value.dates.join(' · ')}</small>
+                <small className="meta-inline" title={originalDates}>
+                  {value.dates.map(entry => (
+                    <span key={entry}>{entry}</span>
+                  ))}
+                </small>
               )}
               {value.status && <small>{value.status}</small>}
             </span>
@@ -361,7 +365,7 @@ export function FinanceContextCard({
     ]
       .filter(Boolean)
       .slice(0, 2)
-      .join(' · ') || '查看内容';
+      .join('，') || '查看内容';
   const date = (text(snapshot.observedAt) || text(snapshot.analysis?.today)).slice(0, 10);
   const formatTime = createFinanceTimeFormatter(getLocale());
   return (
@@ -479,7 +483,11 @@ export function FinanceContextCard({
                         {text(row.name) || text(row.symbol)}
                         {row.sourceName && <small>{text(row.sourceName)}</small>}
                         {metadata.length > 0 && (
-                          <small title={time?.title || date}>{metadata.join(' · ')}</small>
+                          <small className="meta-inline" title={time?.title || date}>
+                            {metadata.map(entry => (
+                              <span key={entry}>{entry}</span>
+                            ))}
+                          </small>
                         )}
                       </span>
                       <strong>

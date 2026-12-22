@@ -86,8 +86,9 @@ function ModelShowcase({ data }: { data: Bootstrap }) {
                   </Badge>
                 )}
               </div>
-              <p className="model-connection-model">
-                {providerName(connection.provider)} · {connection.model}
+              <p className="model-connection-model meta-inline">
+                <span>{providerName(connection.provider)}</span>
+                <span>{connection.model}</span>
               </p>
             </div>
             <span className="model-connection-state">{t('示例配置', 'Example configuration')}</span>

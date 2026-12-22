@@ -129,8 +129,16 @@
   padding-top: 10px;
 }
 .app-sidebar .sidebar-projects-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
   padding: 0 8px 5px;
   min-height: 28px;
+}
+.app-sidebar .sidebar-projects-header > a {
+  flex: 1;
+  text-decoration: none;
 }
 .app-sidebar .sidebar-projects-header > button {
   width: 26px;
@@ -141,20 +149,27 @@
   height: 17px;
 }
 .app-sidebar .sidebar-project-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
   min-height: 36px;
   height: 36px;
   gap: 10px;
   padding: 7px 10px;
+  border: 1px solid transparent;
   border-radius: 9px;
+  background: transparent;
   font-size: var(--hither-font-label);
   line-height: 22px;
   font-weight: 400;
   color: var(--color-text);
   text-decoration: none;
+  text-align: left;
 }
 .app-sidebar .sidebar-project-link > svg {
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
 }
 .app-sidebar .sidebar-project-link > span {
   min-width: 0;
@@ -166,8 +181,20 @@
   background: color-mix(in srgb, var(--color-text) 4%, transparent);
 }
 .app-sidebar .sidebar-project-link[aria-current='page'] {
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  background: var(--hither-active-pill-bg);
+  border-color: var(--hither-active-pill-border);
+  box-shadow: var(--hither-active-pill-shadow);
   font-weight: 500;
+}
+.app-sidebar .sidebar-project-more {
+  display: block;
+  font-size: var(--hither-font-meta);
+  padding: 5px 10px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+.app-sidebar .sidebar-project-more:hover {
+  color: var(--color-text);
 }
 .app-sidebar .sidebar-scroll-body > .task-navigation {
   padding-top: 20px;

@@ -34,7 +34,7 @@ export function displayCurrencyOptions(current?: string) {
       option.value === 'CNH'
         ? {
             ...option,
-            label: t('人民币 · 当前采用 CNH 报价', 'Renminbi · current CNH quote basis'),
+            label: t('人民币（当前采用 CNH 报价）', 'Renminbi (current CNH quote basis)'),
           }
         : option,
     );

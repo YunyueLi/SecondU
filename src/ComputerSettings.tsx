@@ -63,10 +63,11 @@ export function ComputerSettings({
           </span>
           <div className="computer-device-identity">
             <strong title={computer.name}>{computer.name}</strong>
-            <small>
-              {platform}
-              <span aria-hidden="true"> · </span>
-              {computer.status === 'online' ? t('在线', 'Online') : t('离线', 'Offline')}
+            <small className="meta-inline">
+              <span>{platform}</span>
+              <span>
+                {computer.status === 'online' ? t('在线', 'Online') : t('离线', 'Offline')}
+              </span>
             </small>
           </div>
         </div>

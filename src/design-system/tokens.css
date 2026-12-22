@@ -30,6 +30,10 @@
   --hither-color-hover: var(--color-surface-tertiary);
   --hither-color-line: var(--color-border-subtle);
   --hither-motion-fast: 150ms;
+  --ease-continuity: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-continuity-fast: 180ms;
+  --dur-continuity-panel: 220ms;
+  --dur-continuity-dialog: 240ms;
   --hither-motion-activity-cycle: 3.6s;
   --hither-motion-edge-width: 1px;
   --hither-motion-edge-quiet: 0.58;
@@ -47,10 +51,26 @@
 [data-theme='light'] {
   --color-text-secondary: var(--gray-600);
   --color-text-tertiary: var(--gray-500);
+  --hither-workspace-border: color-mix(in srgb, var(--color-text) 7%, transparent);
+  --hither-workspace-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.06);
+  --hither-active-pill-bg: var(--color-surface);
+  --hither-active-pill-border: color-mix(in srgb, var(--color-text) 8%, transparent);
+  --hither-active-pill-shadow:
+    0 1px 2px rgb(0 0 0 / 0.05), 0 0 0 0.5px color-mix(in srgb, var(--color-text) 4%, transparent);
+  --hither-surface-specular: inset 0 1px 0 rgb(255 255 255 / 0.72);
+  --hither-overlay-scrim: rgb(10 12 18 / 0.24);
 }
 [data-theme='dark'] {
   --color-text-secondary: var(--gray-800);
   --color-text-tertiary: var(--gray-700);
+  --hither-workspace-border: color-mix(in srgb, #ffffff 9%, transparent);
+  --hither-workspace-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 12px 32px -14px rgb(0 0 0 / 0.55);
+  --hither-active-pill-bg: color-mix(in srgb, #ffffff 8%, var(--color-surface-secondary));
+  --hither-active-pill-border: color-mix(in srgb, #ffffff 10%, transparent);
+  --hither-active-pill-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 3px rgb(0 0 0 / 0.32);
+  --hither-surface-specular: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --hither-overlay-scrim: rgb(0 0 0 / 0.48);
 }
 @media (max-width: 1200px) {
   :root {

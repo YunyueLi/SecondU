@@ -622,6 +622,10 @@
   height: 2px;
   background: var(--color-text);
 }
+.project-toolbar:has(.sliding-tab-indicator[data-ready='true'])
+  .project-content-tab[aria-selected='true']::after {
+  display: none;
+}
 .project-view-count {
   margin-left: 6px;
   font-size: 12px;

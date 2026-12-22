@@ -7,6 +7,7 @@ import { ArtifactEditor, type ArtifactViewState } from './ArtifactWorkspace';
 import { TaskWorkbench, type WorkbenchTab } from './TaskWorkbench';
 import { t } from './i18n';
 import { WorkbenchExpandButton } from './workbench/WorkbenchPane';
+import { useSlidingIndicator } from './design-system/useSlidingIndicator';
 
 /** Shared chrome for the task and room inspectors. The chat owns neither row. */
 export function WorkbenchPanel({
@@ -63,6 +64,7 @@ export function WorkbenchPanel({
   const artifact = data.artifacts.find(item => item.id === artifactId && item.taskId === task.id);
   const hasWorkflow = !!task.teamRuns?.length;
   const selectedTab = hasWorkflow && tab === 'activity' ? 'workflow' : tab;
+  const { containerRef: tabsRef, indicatorProps: tabIndicator } = useSlidingIndicator(selectedTab);
   useEffect(() => {
     if (document.activeElement === document.body)
       document.getElementById(`${id}-${selectedTab}`)?.focus();
@@ -78,7 +80,8 @@ export function WorkbenchPanel({
     <div className="workbench-panel">
       <header className="workbench-panel-bar">
         <div
-          className="workbench-panel-tabs"
+          ref={tabsRef}
+          className="workbench-panel-tabs sliding-tabs"
           role="tablist"
           aria-label={t('任务内容', 'Task content')}
           onKeyDown={event => {
@@ -99,6 +102,7 @@ export function WorkbenchPanel({
             document.getElementById(`${id}-${tabs[next].id}`)?.focus();
           }}
         >
+          <span className="sliding-tab-indicator sliding-tab-indicator--pill" {...tabIndicator} />
           {tabs.map(item => (
             <Button
               key={item.id}

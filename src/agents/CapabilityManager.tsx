@@ -175,8 +175,9 @@ export function CapabilityManager({
           </summary>
           {snapshot.archived.map(item => (
             <div className="capability-package-row" key={item.id}>
-              <span className="capability-package-copy">
-                {item.name} · {item.version}
+              <span className="capability-package-copy meta-inline">
+                <span>{item.name}</span>
+                <span>{item.version}</span>
               </span>
               <Button
                 color="secondary"
@@ -203,26 +204,30 @@ export function CapabilityManager({
             <p className="ag-muted">{packageDescription(pack)}</p>
             <div className="capability-source">
               <strong>{t('来源与版本', 'Source and version')}</strong>
-              <div>
-                {pack.source.url ? (
-                  <a href={pack.source.url} target="_blank" rel="noreferrer">
-                    {pack.source.label}
-                  </a>
-                ) : (
-                  pack.source.label
-                )}{' '}
-                · {pack.version} · {pack.license ?? t('未声明许可', 'License unspecified')}
+              <div className="meta-inline">
+                <span>
+                  {pack.source.url ? (
+                    <a href={pack.source.url} target="_blank" rel="noreferrer">
+                      {pack.source.label}
+                    </a>
+                  ) : (
+                    pack.source.label
+                  )}
+                </span>
+                <span>{pack.version}</span>
+                <span>{pack.license ?? t('未声明许可', 'License unspecified')}</span>
               </div>
               {pack.source.revision && <div>{pack.source.revision}</div>}
               {pack.upstream && (
-                <p>
-                  <a href={pack.upstream.url} target="_blank" rel="noreferrer">
-                    {t('查看上游来源', 'Upstream source')}
-                  </a>{' '}
-                  · {pack.upstream.license}
-                  <br />
-                  {pack.upstream.revision}
-                </p>
+                <>
+                  <p className="meta-inline">
+                    <a href={pack.upstream.url} target="_blank" rel="noreferrer">
+                      {t('查看上游来源', 'Upstream source')}
+                    </a>
+                    <span>{pack.upstream.license}</span>
+                  </p>
+                  {pack.upstream.revision && <p>{pack.upstream.revision}</p>}
+                </>
               )}
               <details>
                 <summary>{t('内容指纹', 'Content fingerprint')}</summary>
@@ -323,8 +328,10 @@ export function CapabilityManager({
                   )}
                 </p>
                 {pack.connectors.map(connector => (
-                  <p className="capability-source" key={connector.name}>
-                    {connector.name} · {connector.transport} · {connector.url ?? connector.command}
+                  <p className="capability-source meta-inline" key={connector.name}>
+                    <span>{connector.name}</span>
+                    <span>{connector.transport}</span>
+                    <span>{connector.url ?? connector.command}</span>
                   </p>
                 ))}
                 <a href="#settings/connectors" onClick={() => setSelected(undefined)}>
@@ -388,7 +395,7 @@ export function CapabilityManager({
                       .filter(item => item.digest !== pack.digest)
                       .map(item => ({
                         value: item.digest,
-                        label: `${item.version} · ${item.installedAt.slice(0, 10)} · ${item.digest.slice(0, 8)}`,
+                        label: `${item.version} (${item.installedAt.slice(0, 10)}, ${item.digest.slice(0, 8)})`,
                       }))}
                   />
                 </Field>
@@ -670,17 +677,21 @@ export function PackageImport({
         ) : (
           <>
             <div className="capability-import-summary">
-              <h3>
-                {preview.package.name} · {preview.package.version}
+              <h3 className="meta-inline">
+                <span>{preview.package.name}</span>
+                <span>{preview.package.version}</span>
               </h3>
               <p>{preview.package.description}</p>
-              <p>
-                {preview.fileCount} {t('个文件', 'files')} · {(preview.size / 1024).toFixed(0)} KB ·{' '}
-                {preview.package.license ?? t('未声明许可', 'License unspecified')}
+              <p className="meta-inline">
+                <span>
+                  {preview.fileCount} {t('个文件', 'files')}
+                </span>
+                <span>{(preview.size / 1024).toFixed(0)} KB</span>
+                <span>{preview.package.license ?? t('未声明许可', 'License unspecified')}</span>
               </p>
-              <p className="capability-source">
-                {preview.package.source.url ?? preview.package.source.label}
-                {preview.package.source.revision && <> · {preview.package.source.revision}</>}
+              <p className="capability-source meta-inline">
+                <span>{preview.package.source.url ?? preview.package.source.label}</span>
+                {preview.package.source.revision && <span>{preview.package.source.revision}</span>}
               </p>
               {preview.changes && (
                 <p>
@@ -701,12 +712,13 @@ export function PackageImport({
                 <h3 className="settings-type-heading">{t('专家定义', 'Expert definitions')}</h3>
                 {preview.package.experts.map(expert => (
                   <details className="capability-disclosure" key={expert.id}>
-                    <summary>
-                      {expert.title.zh || expert.name} · {expert.role.zh}
+                    <summary className="meta-inline">
+                      <span>{expert.title.zh || expert.name}</span>
+                      <span>{expert.role.zh}</span>
                     </summary>
                     <pre className="capability-file-content">{expert.instructions}</pre>
                     <p className="capability-source">
-                      {[...expert.skillIds, ...expert.unresolvedSkills].join(' · ')}
+                      {[...expert.skillIds, ...expert.unresolvedSkills].join(', ')}
                     </p>
                   </details>
                 ))}

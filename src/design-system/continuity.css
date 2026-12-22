@@ -1,0 +1,215 @@
+/* Shared continuity motion, tactile micro-interactions, and sliding indicators. */
+
+/* Dialog & modal continuity entrance */
+.dialog-overlay {
+  animation: secondu-scrim-in var(--dur-continuity-panel, 220ms)
+    var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+}
+.dialog-overlay .app-dialog {
+  animation: secondu-dialog-in var(--dur-continuity-dialog, 240ms)
+    var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+}
+
+/* Popover, menu & select unfold from trigger origin */
+[data-radix-popper-content-wrapper]
+  [data-state='open']:is(
+    [role='menu'],
+    [role='listbox'],
+    [data-radix-menu-content],
+    [data-radix-popover-content],
+    [data-radix-select-content]
+  ) {
+  transform-origin: var(--radix-popper-transform-origin, center top);
+  animation: secondu-popover-in 190ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+}
+
+[data-theme='dark']
+  [data-radix-popper-content-wrapper]
+  :is(
+    [role='menu'],
+    [role='listbox'],
+    [data-radix-menu-content],
+    [data-radix-popover-content],
+    [data-radix-select-content]
+  ) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 12px 32px -8px rgb(0 0 0 / 0.55);
+}
+
+/* Workspace route transition (GPU-composited opacity + subtle vertical glide) */
+.workspace-view-stage {
+  min-width: 0;
+  animation: secondu-view-enter var(--dur-continuity-fast, 180ms)
+    var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
+}
+.workspace-view-stage.is-immersive {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.workspace-view-stage.is-immersive > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Bluma-inspired tactile press micro-interaction (never shifts layout on hover) */
+:where(
+  .app-sidebar .nav-item,
+  .app-sidebar .new-task-button,
+  .app-sidebar .profile-trigger,
+  .connector-directory-tabs > button,
+  .workbench-panel-tabs > button,
+  .project-toolbar .project-content-tab
+) {
+  transition:
+    background-color var(--dur-continuity-fast, 180ms)
+      var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+    color var(--dur-continuity-fast, 180ms) var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+    border-color var(--dur-continuity-fast, 180ms)
+      var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+    box-shadow var(--dur-continuity-fast, 180ms)
+      var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+    transform 120ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1));
+}
+:where(.app-sidebar .nav-item, .app-sidebar .new-task-button, .app-sidebar .profile-trigger):not(
+    :disabled
+  ):active {
+  transform: scale(0.975);
+}
+
+/* GPU-composited sliding tab indicator */
+.sliding-tabs {
+  position: relative;
+}
+.sliding-tabs > [role='tab'] {
+  position: relative;
+  z-index: 1;
+}
+.sliding-tab-indicator {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  left: 0;
+  transform: translate3d(var(--indicator-x, 0px), 0, 0);
+  width: var(--indicator-w, 0px);
+  opacity: 0;
+  will-change: transform, width;
+}
+.sliding-tab-indicator[data-ready='true'] {
+  opacity: 1;
+}
+.sliding-tab-indicator[data-animated='true'] {
+  transition:
+    transform 240ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+    width 240ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
+    opacity 150ms ease;
+}
+.sliding-tab-indicator--underline {
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-text);
+}
+.sliding-tab-indicator--pill {
+  top: 2px;
+  bottom: 2px;
+  border-radius: 8px;
+  background: var(--hither-active-pill-bg, var(--color-surface));
+  border: 1px solid
+    var(--hither-active-pill-border, color-mix(in srgb, var(--color-text) 8%, transparent));
+  box-shadow: var(--hither-active-pill-shadow, 0 1px 2px rgb(0 0 0 / 0.05));
+}
+
+/* Clean flex-gap inline metadata row (replaces middot chains) */
+.meta-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+
+@keyframes secondu-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes secondu-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes secondu-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes secondu-view-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes secondu-reduced-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-overlay,
+  .dialog-overlay .app-dialog,
+  .workspace-view-stage,
+  [data-radix-popper-content-wrapper]
+    [data-state='open']:is(
+      [role='menu'],
+      [role='listbox'],
+      [data-radix-menu-content],
+      [data-radix-popover-content],
+      [data-radix-select-content]
+    ) {
+    animation: secondu-reduced-fade 150ms ease both !important;
+  }
+  .sliding-tab-indicator {
+    transition: none !important;
+  }
+}
+[data-motion='reduced'] .dialog-overlay,
+[data-motion='reduced'] .dialog-overlay .app-dialog,
+[data-motion='reduced'] .workspace-view-stage,
+[data-motion='reduced']
+  [data-radix-popper-content-wrapper]
+  [data-state='open']:is(
+    [role='menu'],
+    [role='listbox'],
+    [data-radix-menu-content],
+    [data-radix-popover-content],
+    [data-radix-select-content]
+  ) {
+  animation: secondu-reduced-fade 150ms ease both !important;
+}
+[data-motion='reduced'] .sliding-tab-indicator {
+  transition: none !important;
+}

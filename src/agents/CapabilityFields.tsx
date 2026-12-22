@@ -117,14 +117,8 @@ export function CapabilityFields({
                       {skill.status !== 'available' && (
                         <small className="capability-option-status">
                           {skill.status === 'disabled'
-                            ? t(
-                                '已停用 · 请在“管理技能”中启用',
-                                'Disabled · Enable in Manage skills',
-                              )
-                            : t(
-                                '需要设置 · 请查看“管理技能”',
-                                'Setup required · See Manage skills',
-                              )}
+                            ? t('已停用，请在“管理技能”中启用', 'Disabled; enable in Manage skills')
+                            : t('需要设置，请查看“管理技能”', 'Setup required; see Manage skills')}
                         </small>
                       )}
                     </span>

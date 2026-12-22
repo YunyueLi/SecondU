@@ -165,8 +165,8 @@ function PairedCases({
                       type="button"
                       data-category={pair?.category}
                       aria-pressed={activeCase === item.id}
-                      title={`${item.title[language]} · ${category?.label[language] ?? ''}`}
-                      aria-label={`${item.title[language]} · ${category?.label[language] ?? ''}`}
+                      title={`${item.title[language]} (${category?.label[language] ?? ''})`}
+                      aria-label={`${item.title[language]} (${category?.label[language] ?? ''})`}
                       onClick={() => onSelect(item.id)}
                     >
                       <span aria-hidden="true" />
@@ -309,7 +309,7 @@ function ReplyInspector({
                     : result.status === 'timeout'
                       ? t('超时', 'Timed out')
                       : result.status}
-                  {result.latencyMs !== null ? ` · ${(result.latencyMs / 1000).toFixed(2)} s` : ''}
+                  {result.latencyMs !== null ? ` (${(result.latencyMs / 1000).toFixed(2)} s)` : ''}
                 </span>
               </div>
               <div className="benchmark-answer-body">
@@ -365,7 +365,8 @@ function ReplyInspector({
                             {source && (
                               <>
                                 <span className="benchmark-source-status">
-                                  {source.status} ·{' '}
+                                  {source.status}
+                                  {t('，', ', ')}
                                   {source.supplied
                                     ? t('已提供给模型', 'Supplied to the model')
                                     : t('未提供给模型', 'Not supplied to the model')}
@@ -590,7 +591,7 @@ export default function Benchmark({ standalone = false }: { standalone?: boolean
                 {data.version === 'v1'
                   ? t('历史基线', 'Historical baseline')
                   : t('上下文评测', 'Context benchmark')}{' '}
-                · {data.version}
+                ({data.version})
               </strong>
               <span>
                 {data.cases.length} {t('个合成场景', 'synthetic cases')}
@@ -709,9 +710,13 @@ export default function Benchmark({ standalone = false }: { standalone?: boolean
           <div className="benchmark-boundaries">
             <h3>{t('评测范围', 'Scope and limitations')}</h3>
             <div>
-              <p>
-                {data.model} · {data.effort} · {t('提供方快照标识', 'Provider snapshot')}:{' '}
-                {data.snapshot ?? t('未返回', 'not reported')}
+              <p className="benchmark-scope-meta">
+                <span>{data.model}</span>
+                <span>{data.effort}</span>
+                <span>
+                  {t('提供方快照标识', 'Provider snapshot')}:{' '}
+                  {data.snapshot ?? t('未返回', 'not reported')}
+                </span>
               </p>
               <ul>
                 {data.limitations.map(item => (

@@ -41,7 +41,7 @@ export function withProactiveExample(data) {
         origin,
         createdAt,
         content:
-          '**主动提醒示例**\n\n《读书会活动安排》新增了周五确认场地、周四晚截止报名两项信息。你原计划周末整理名单，现在需要提前核对。我已在这份演示中列出需要确认的事项：报名人数、场地容量与回复期限。\n\n[查看示例资料](#building/embed-proactive-source) · [查看连接方式](#settings/connectors)\n\n*本段使用预置演示资料；未连接真实服务，也未执行后台任务。*',
+          '**主动提醒示例**\n\n《读书会活动安排》新增了周五确认场地、周四晚截止报名两项信息。你原计划周末整理名单，现在需要提前核对。我已在这份演示中列出需要确认的事项：报名人数、场地容量与回复期限。\n\n[查看示例资料](#building/embed-proactive-source) / [查看连接方式](#settings/connectors)\n\n*本段使用预置演示资料；未连接真实服务，也未执行后台任务。*',
       },
       {
         id: 'embed-proactive-feedback',
