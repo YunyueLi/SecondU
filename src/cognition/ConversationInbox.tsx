@@ -27,7 +27,6 @@ import { platformLabels } from './PlatformSelect';
 import { displayRole } from './display';
 import { PlatformIcon, PlatformOption } from './PlatformIcon';
 import { useInboxResize } from './useInboxResize';
-import { api } from '../api';
 import './explorer.css';
 import './inbox-resize.css';
 
@@ -390,6 +389,7 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
                       ? t(`${participants.length} 位参与者`, `${participants.length} participants`)
                       : participants.map(person => person.name).join(t('、', ', '))}
                   </span>
+                  {sourceIds.length === 1 && refs(sourceIds, true)}
                 </p>
               </div>
               <Button
@@ -441,9 +441,12 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
                   sender = people.get(message.senderId);
                 const newDay =
                   !index || dayKey(visibleMessages[index - 1].time) !== dayKey(message.time);
-                const messageSources = message.sourceIds?.length
-                  ? message.sourceIds
-                  : [message.sourceId];
+                const messageSources =
+                  sourceIds.length <= 1
+                    ? []
+                    : message.sourceIds?.length
+                      ? message.sourceIds
+                      : [message.sourceId];
                 return (
                   <div className="inbox-message-group" key={message.id}>
                     {newDay && (

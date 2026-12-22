@@ -177,7 +177,9 @@ export class SpeechSession {
     this.detach();
     try {
       this.recognition.abort();
-    } catch {}
+    } catch {
+      /* Recognition session may already be stopped. */
+    }
     this.callbacks.onPhase('idle');
   }
   private fail(message: string) {
@@ -186,7 +188,9 @@ export class SpeechSession {
     this.detach();
     try {
       this.recognition.abort();
-    } catch {}
+    } catch {
+      /* Recognition session may already be stopped. */
+    }
     this.callbacks.onPhase('idle');
     this.callbacks.onError(message);
   }

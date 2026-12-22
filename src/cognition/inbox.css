@@ -14,13 +14,13 @@
 }
 .inbox-workspace {
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
+  grid-template-columns: 300px minmax(0, 1fr);
   overflow: hidden;
   position: relative;
   container-type: inline-size;
 }
 .inbox-workspace.has-details {
-  grid-template-columns: 270px minmax(0, 1fr) 266px;
+  grid-template-columns: 300px minmax(0, 1fr) 266px;
 }
 .inbox-workspace.is-compact,
 .inbox-workspace.is-compact.has-details {
@@ -270,6 +270,8 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
 }
 .inbox-message.is-self {
   flex-direction: row-reverse;
@@ -287,7 +289,7 @@
   color: var(--color-text-secondary);
 }
 .inbox-message-content {
-  max-width: min(80%, 610px);
+  max-width: min(calc(100% - 44px), 600px);
   min-width: 0;
 }
 .inbox-message-meta {

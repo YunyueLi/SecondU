@@ -32,7 +32,7 @@ export const isOptionalWorkspace = (id: string): id is OptionalWorkspace =>
 
 /** Desktop and phone render the same destinations; only their containers differ. */
 export function getAppNavigation() {
-  const agents = { id: 'agents', label: 'Agents', Icon: Agent };
+  const agents = { id: 'agents', label: t('专家助理', 'Agents'), Icon: Agent };
   const agentIcons = { mine: Group, discover: BookOpen, market: Suitcase, dating: Heart };
   const finance = { id: 'finance', label: t('财务', 'Finance'), Icon: DollarCircle };
   const workspaces = {
@@ -72,11 +72,10 @@ export function getAppNavigation() {
     cognition: [
       { id: 'building', label: t('分身建设', 'Grow your twin'), Icon: UserGpts },
       { id: 'self', label: t('个人画像', 'About you'), Icon: User },
-      { id: 'life', label: t('生活近况', 'Life now'), Icon: Calendar },
+      { id: 'life', label: t('待办与近况', 'Tasks & life'), Icon: Calendar },
       { id: 'conversations', label: t('聊天记录', 'Chat history'), Icon: Chat },
       { id: 'timeline', label: t('时间轴', 'Timeline'), Icon: Clock },
       { id: 'relationships', label: t('关系图谱', 'Relationship map'), Icon: Nodes },
-      { id: 'sources', label: t('资料来源', 'Sources'), Icon: Folder },
     ],
     recentChats: t('最近对话', 'Recent chats'),
   };

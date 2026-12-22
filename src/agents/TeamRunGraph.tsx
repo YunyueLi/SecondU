@@ -9,34 +9,15 @@ import { WorkflowSession } from './WorkflowSession';
 import { WorkflowArtifacts } from './WorkflowArtifacts';
 import { workflowFiles, workflowPrimaryFile, workflowRunModel } from './workflowRunPresentation';
 import { workflowDisplayTitle } from './workflowMessage';
-import { WorkflowProgramDetails } from './WorkflowProgram';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
-import {
-  CheckCircle,
-  ChevronDown,
-  ChevronRight,
-  ChevronLeft,
-  Clock,
-  Code,
-  Document,
-  Stop,
-  ArrowRight,
-} from '@openai/apps-sdk-ui/components/Icon';
-import type {
-  AgentProfile,
-  Bootstrap,
-  Task,
-  TaskEvent,
-  TeamWorkflowStage,
-} from '../../shared/contracts';
-import { AgentAvatar } from './AgentIdentity';
-import { ErrorNotice, TaskBadge, RichText, taskLabels } from '../components';
+import { ChevronLeft } from '@openai/apps-sdk-ui/components/Icon';
+import type { AgentProfile, Bootstrap, Task, TaskEvent } from '../../shared/contracts';
+import { ErrorNotice } from '../components';
 import { write, messageOf } from '../api';
 import { t } from '../i18n';
-import { artifactDisplayName } from '../artifacts/format.mjs';
-import { WorkflowModelSelect, WorkflowModelBadge, workflowModelSource } from './WorkflowModels';
-import { WorkflowConcurrency, WorkflowState, WorkflowDiagram } from './WorkflowCard';
+import { WorkflowModelSelect } from './WorkflowModels';
+import { WorkflowConcurrency, WorkflowDiagram } from './WorkflowCard';
 import {
   workflowStages,
   stageStatus,
@@ -54,7 +35,6 @@ export function TeamRunGraph({
   data,
   onRefresh,
   onArtifact,
-  onActivity,
   onEvent,
   initialSelection,
   onSelectionChange,
@@ -76,7 +56,6 @@ export function TeamRunGraph({
   );
   const [runId, setRunId] = useState(initialSelection?.runId ?? ''),
     [selection, setSelection] = useState<{ stageId: string; agentId: string; nodeId?: string }>(),
-    [expanded, setExpanded] = useState<Record<string, boolean>>({}),
     [openStages, setOpenStages] = useState<Record<string, boolean>>({}),
     [configuration, setConfiguration] = useState(false),
     [busy, setBusy] = useState(false),
@@ -132,10 +111,6 @@ export function TeamRunGraph({
   const plan = task.workflowPlans?.find(item => item.id === run.workflowPlanId),
     pending = plan?.status === 'pending' && task.status === 'awaiting_approval',
     stages = workflowStages(task, run);
-  const notRun =
-    plan &&
-    ['rejected', 'revision_requested'].includes(plan.status) &&
-    !run.nodes.some(node => node.kind === 'worker');
   const current = run.id === runs.at(-1)?.id,
     active = current && ['running', 'awaiting_approval'].includes(task.status),
     editable = !!data && !!onRefresh && task.mode === 'live';
@@ -161,10 +136,7 @@ export function TeamRunGraph({
     data && selectedStage && selection
       ? workflowModel(task, run, selectedStage, selection.agentId, data, { inherit: true })
       : undefined;
-  const completed = stages.filter(stage => stageStatus(run, stage) === 'completed').length,
-    files = run.nodes
-      .flatMap(node => node.artifacts ?? [])
-      .filter((file, index, all) => all.findIndex(item => item.id === file.id) === index);
+  const completed = stages.filter(stage => stageStatus(run, stage) === 'completed').length;
   async function act(operation: () => Promise<unknown>) {
     if (busy) return;
     setBusy(true);
@@ -214,35 +186,6 @@ export function TeamRunGraph({
       runId: run!.id,
       view: viewMode,
     });
-  }
-  function member(stage: TeamWorkflowStage, agentId: string) {
-    const agent = agents.find(item => item.id === agentId),
-      node = latestStageNode(run, stage, agentId),
-      model = data ? workflowModel(task, run, stage, agentId, data) : undefined;
-    const statusLabel = node
-      ? taskLabels[node.status]
-      : run?.blockedStageIds?.includes(stage.id)
-        ? t('前序未完成', 'Prerequisite incomplete')
-        : t('待开始', 'Not started');
-    return (
-      <button
-        type="button"
-        key={agentId}
-        className="workflow-member-row"
-        onClick={() => select({ stageId: stage.id, agentId })}
-      >
-        <AgentAvatar agent={agent ?? { id: agentId, name: node?.name ?? agentId }} size={24} />
-        <span className="workflow-member-copy">
-          <strong>{agent?.name ?? node?.name ?? agentId}</strong>
-          {model && <WorkflowModelBadge value={model} compact />}
-        </span>
-        <span className="workflow-member-status" title={statusLabel}>
-          <small>{statusLabel}</small>
-          <WorkflowState status={node?.status ?? 'queued'} />
-        </span>
-        <ChevronRight />
-      </button>
-    );
   }
   function chooseView(view: 'collaboration' | 'graph') {
     setViewMode(view);

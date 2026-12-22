@@ -27,6 +27,7 @@ import { SidebarResizeHandle } from './SidebarResize';
 import { UpdateIndicator } from './UpdateSettings';
 import { UserAvatar } from './UserAvatar';
 import { t } from './i18n';
+import { useDeveloperMode } from './developerMode';
 import { getAppNavigation, isOptionalWorkspace, type NavigationItem } from './navigation';
 import { displayProfileName } from './profile';
 
@@ -115,6 +116,7 @@ export function AppSidebar({
   const navigation = getAppNavigation();
   const cognitionNav = navigation.cognition;
   const { pinned } = navigationPreference;
+  const [developerMode] = useDeveloperMode();
 
   const navLink = ({ id, label, Icon }: NavigationItem) => (
     <ButtonLink
@@ -471,14 +473,19 @@ export function AppSidebar({
                     {data.computer.status === 'online' ? t('在线', 'Online') : t('离线', 'Offline')}
                   </span>
                 </Menu.Item>
-                <Menu.Item onSelect={() => onNavigate('development')}>
-                  <Document />
-                  {t('构建过程与开发记录', 'Development history')}
-                </Menu.Item>
-                <Menu.Item onSelect={() => onNavigate('components')}>
-                  <Code />
-                  {t('组件与设计规范', 'Design system')}
-                </Menu.Item>
+                {developerMode && (
+                  <>
+                    <Menu.Separator />
+                    <Menu.Item onSelect={() => onNavigate('development')}>
+                      <Document />
+                      {t('构建过程与开发记录', 'Development history')}
+                    </Menu.Item>
+                    <Menu.Item onSelect={() => onNavigate('components')}>
+                      <Code />
+                      {t('组件与设计规范', 'Design system')}
+                    </Menu.Item>
+                  </>
+                )}
               </Menu.Content>
             </Menu>
             <UpdateIndicator compact={rail} />

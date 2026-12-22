@@ -11,7 +11,6 @@ import {
   ArrowRight,
   CheckCircle,
   ChevronDown,
-  CloseBold,
   Document,
   Download,
   Edit,

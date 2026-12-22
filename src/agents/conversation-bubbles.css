@@ -84,7 +84,8 @@
 .ag-chat-only .ag-message-bubble {
   border-radius: 18px;
   padding: 11px 15px;
-  background: var(--color-surface-secondary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
   line-height: 1.7;
 }
 .ag-chat-only .ag-message-bubble .rich-text {
@@ -114,9 +115,10 @@
   max-width: 85%;
 }
 .ag-chat-only .ag-message-user .ag-message-bubble {
-  background: var(--color-text);
-  color: var(--color-surface);
-  border-radius: 18px;
+  background: var(--color-surface-secondary);
+  color: var(--color-text);
+  border-color: transparent;
+  border-radius: 20px 20px 5px 20px;
 }
 /* Message actions may be wider than a short reply; they must not size its bubble. */
 .ag-chat-only .ag-message-user .ag-message-bubble:not(:has(> .message-revision-editor)) {
@@ -133,7 +135,7 @@
 }
 .ag-chat-only .ag-message-user .ag-message-bubble code {
   color: inherit;
-  background: color-mix(in srgb, var(--color-surface) 14%, transparent);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 .ag-chat-only .ag-message-actions {
   display: flex;

@@ -140,10 +140,6 @@ function exactFixed(value: ExactDecimal, places: number) {
   const rounded = (magnitude * scale * 2n + value.d) / (value.d * 2n);
   return `${value.n < 0n && rounded ? '-' : ''}${rounded / scale}${places ? `.${String(rounded % scale).padStart(places, '0')}` : ''}`;
 }
-function summaryAmount(value: Value) {
-  const exact = exactDecimal(value);
-  return exact ? exactFixed(exact, 2) : value;
-}
 function ratioPercent(numerator: Value, denominator: Value) {
   const top = exactDecimal(numerator),
     bottom = exactDecimal(denominator);

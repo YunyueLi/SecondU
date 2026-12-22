@@ -249,7 +249,9 @@ async function execute(id, input) {
     let parsed;
     try {
       parsed = JSON.parse(output);
-    } catch {}
+    } catch {
+      parsed = null;
+    }
     const completed = events.find(event => event.type === 'turn.completed');
     const result = {
       id,

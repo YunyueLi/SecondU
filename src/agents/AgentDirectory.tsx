@@ -43,7 +43,6 @@ export function AgentDirectory({
   data,
   onOpen,
   onTrial,
-  onWork,
   onCreate,
   onImport,
   onGroup,

@@ -13,13 +13,7 @@ import { PERSONAL_SPACE, exampleSpaceForLocale } from '../space';
 import { WorkspaceVisibility } from '../shared/WorkspaceVisibility';
 import { Button, ButtonLink } from '@openai/apps-sdk-ui/components/Button';
 import { Input } from '@openai/apps-sdk-ui/components/Input';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronDown,
-  CloseBold,
-  Reload,
-} from '@openai/apps-sdk-ui/components/Icon';
+import { ArrowLeft, ArrowRight, CloseBold, Reload } from '@openai/apps-sdk-ui/components/Icon';
 import type { Bootstrap, Task } from '../../shared/contracts';
 import { AssistantWorkspace, type TaskComposition } from '../AssistantWorkspace';
 import { RecentChats } from '../RecentChats';
@@ -31,6 +25,7 @@ import { useAppearance } from '../appearance';
 import { useUnsavedChanges } from '../useUnsavedChanges';
 import { write, messageOf } from '../api';
 import { t, useLocale } from '../i18n';
+import { useDeveloperMode } from '../developerMode';
 import { useMobileWorkspace } from './useMobileWorkspace';
 
 const FinanceWorkspace = lazy(() =>
@@ -111,6 +106,7 @@ function MenuIcon() {
 /** The phone owns navigation and presentation. Product state and actions stay in the desktop workspaces. */
 export function MobileApp() {
   const locale = useLocale();
+  const [developerMode] = useDeveloperMode();
   const workspace = useMobileWorkspace(),
     { data, connection, refresh } = workspace;
   const [appearance, updateAppearance, appearanceStatus] = useAppearance();
@@ -150,10 +146,6 @@ export function MobileApp() {
   const fixedWorkspaces = appNavigation.workspaces.filter(item => !isOptionalWorkspace(item.id));
   const cognitionNav = appNavigation.cognition;
   const isChat = ['assistant', 'task'].includes(route.view);
-  const isAgentRoom =
-    route.view === 'agents' &&
-    !!route.id &&
-    !['market', 'network', 'dating', 'discover'].includes(route.id);
   useEffect(() => {
     const update = () => {
       const previous = previousRoute.current,
@@ -798,24 +790,28 @@ export function MobileApp() {
               >
                 {t('探索 SecondU', 'Explore SecondU')}
               </Button>
-              <ButtonLink
-                as="a"
-                href="#development"
-                color="secondary"
-                variant="ghost"
-                onClick={() => setAccountOpen(false)}
-              >
-                {t('构建过程与开发记录', 'Development history')}
-              </ButtonLink>
-              <ButtonLink
-                as="a"
-                href="#components"
-                color="secondary"
-                variant="ghost"
-                onClick={() => setAccountOpen(false)}
-              >
-                {t('组件与设计规范', 'Design system')}
-              </ButtonLink>
+              {developerMode && (
+                <>
+                  <ButtonLink
+                    as="a"
+                    href="#development"
+                    color="secondary"
+                    variant="ghost"
+                    onClick={() => setAccountOpen(false)}
+                  >
+                    {t('构建过程与开发记录', 'Development history')}
+                  </ButtonLink>
+                  <ButtonLink
+                    as="a"
+                    href="#components"
+                    color="secondary"
+                    variant="ghost"
+                    onClick={() => setAccountOpen(false)}
+                  >
+                    {t('组件与设计规范', 'Design system')}
+                  </ButtonLink>
+                </>
+              )}
               <Button
                 color="secondary"
                 variant="ghost"

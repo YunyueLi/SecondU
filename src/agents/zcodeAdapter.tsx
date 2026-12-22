@@ -13,7 +13,7 @@ import type {
 } from '../../shared/contracts';
 import { RichText } from '../components';
 import { artifactDisplayName } from '../artifacts/format.mjs';
-import { latestStageNode, stageStatus, workflowModel } from './workflowModel';
+import { stageStatus, workflowModel } from './workflowModel';
 import { workflowTimeline } from './workflowTimeline';
 import type {
   WorkflowTimelineModel,

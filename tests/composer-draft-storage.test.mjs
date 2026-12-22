@@ -4,12 +4,19 @@ import { readComposerDrafts, saveComposerDrafts } from '../src/composer/draft-st
 
 function memoryStorage() {
   const values = new Map();
-  return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) };
+  return {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key),
+  };
 }
 
 test('home and task drafts survive reloads and clearing one leaves the others intact', () => {
   const storage = memoryStorage();
-  saveComposerDrafts(storage, 'space:one', { new: '未发送的首页草稿\n第二行', 'task-1': '补充要求' });
+  saveComposerDrafts(storage, 'space:one', {
+    new: '未发送的首页草稿\n第二行',
+    'task-1': '补充要求',
+  });
   const drafts = readComposerDrafts(storage, 'space:one');
   assert.equal(drafts.new, '未发送的首页草稿\n第二行');
   drafts['task-1'] = '';
@@ -33,6 +40,27 @@ test('empty drafts remove the session record and denied storage fails gracefully
   saveComposerDrafts(storage, 'drafts', { new: 'text' });
   saveComposerDrafts(storage, 'drafts', { new: '' });
   assert.equal(storage.getItem('drafts'), null);
-  assert.deepEqual(readComposerDrafts({ getItem() { throw Error('denied'); } }, 'drafts'), {});
-  assert.equal(saveComposerDrafts({ setItem() { throw Error('denied'); } }, 'drafts', { new: 'text' }), false);
+  assert.deepEqual(
+    readComposerDrafts(
+      {
+        getItem() {
+          throw Error('denied');
+        },
+      },
+      'drafts',
+    ),
+    {},
+  );
+  assert.equal(
+    saveComposerDrafts(
+      {
+        setItem() {
+          throw Error('denied');
+        },
+      },
+      'drafts',
+      { new: 'text' },
+    ),
+    false,
+  );
 });

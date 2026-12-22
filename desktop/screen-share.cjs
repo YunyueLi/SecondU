@@ -260,7 +260,9 @@ function installScreenShare(
       try {
         if (process.platform === 'darwin')
           permission = systemPreferences.getMediaAccessStatus('screen');
-      } catch {}
+      } catch {
+        permission = 'unknown';
+      }
       return {
         available: true,
         systemPickerPreferred: true,

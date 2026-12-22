@@ -1,1 +1,6 @@
-export function financeExampleResponse(state: any, path: string, body: unknown, method: string): unknown;
+export function financeExampleResponse(
+  state: unknown,
+  path: string,
+  body: unknown,
+  method: string,
+): unknown;

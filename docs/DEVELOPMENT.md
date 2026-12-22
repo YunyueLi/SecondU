@@ -34,6 +34,7 @@ v0.3.0 发布后，仓库围绕长期可维护性、运行安全、许可合规�
 - **前后端模块化与代码格式化**：引入 `.editorconfig` 与 Prettier，将 254 个早期超长单行压缩文件恢复为规范多行格式并纳入 CI 门禁；系统拆分千行级单文件（`AgentWorkspace`、`TwinBuilding`、`RelationshipGraph`、`ConnectorCatalogue`、`FinanceWorkspace`、`DeviceSimulator`、`AssistantWorkspace`、`App`、`server/finance/store`、`team-runs`、`twin-building`、`shared/contracts` 等），同时清除空白 `catch {}` 与 `any` 类型绕过。
 - **首屏性能优化与样式专项清理**：桌面端与随身端（`MobileApp`）全部次级工作区改为 `React.lazy()` 按需加载，生产构建关闭 `.js.map` 输出，后端示例迁移数据改为按需读取（空个人空间零预载）；累计清理约 3,768 行死 CSS，修复 `upstream-workflow.css` 同名动画覆盖、Radix 弹出层被底部弹窗遮挡、无层重置越权、原生控件焦点框丢失与多处深色模式硬编码颜色问题。
 - **空间层次、连续动效与界面细节升级**：在 `@openai/apps-sdk-ui` 令牌体系内引入双层工作区画布（桌面侧栏外框 + 16px 圆角悬浮工作区画布、悬浮选中导航条与深色模式顶部微高光边）、统一连续缓动曲线 `cubic-bezier(0.32, 0.72, 0, 1)`（覆盖弹窗、底部抽屉、Radix 弹出菜单与视图切换，含减弱动态降级）、基于 `ResizeObserver` + `translate3d` 的页签滑动指示条、窄屏对称边距与滚动条占位消除，并清零应用与官网界面中全部 `xx · xx` 中点串联文案。
+- **产品信息架构与核心流程收口**：在「设置 → 通用」新增默认关闭的「开发者视图」开关，将内部开发记录、组件规范、实验性 Agent 市场/Dating 与电脑活动演示页从普通用户导航收拢；精简「数字分身」导航（移除与资料库重叠的「资料来源」常驻入口、中文化「专家助理」、更名「待办与近况」、压缩侧栏引导卡并为「分身建设」补充清晰页头）；修复「聊天记录」右侧头像裁切、每条消息重复来源按钮与归档/回复定位不清问题；打通「模型连接」示例页一键切换个人空间引导，修正示例自动化周期、项目重复文件列表与绝对路径裸露，并统一单助理与多助理房间的聊天气泡与复制操作。
 - **许可与反抓取治理**：采用 **MIT + No Anthropic** 协议并附欧盟 DSM 指令第 4(3) 条 TDM 退出声明、独立 `TRADEMARK.md` 商标保护、`robots.txt` 与 `llms.txt` Claude 爬虫封禁，以及全量 `npm run check:hygiene` 自动化校验。
 
 ### 3. 许可门禁与文档重写

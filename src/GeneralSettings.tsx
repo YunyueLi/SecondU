@@ -1,6 +1,8 @@
 import { Select } from '@openai/apps-sdk-ui/components/Select';
+import { Switch } from '@openai/apps-sdk-ui/components/Switch';
 import type { Appearance, AppearanceStatus } from './appearance';
 import { compactSelectProps } from './compactSelect';
+import { useDeveloperMode } from './developerMode';
 import { t } from './i18n';
 import { useState } from 'react';
 import type { ApprovalMode, Bootstrap } from '../shared/contracts';
@@ -25,6 +27,7 @@ export function GeneralSettings({
 }) {
   const [executionSaving, setExecutionSaving] = useState(false),
     [executionError, setExecutionError] = useState('');
+  const [developerMode, setDeveloperMode] = useDeveloperMode();
   useUnsavedChanges({ unsaved: false, busy: executionSaving });
   const options = approvalOptions();
   const approvalMode = data.executionSettings?.approvalMode || 'ask';
@@ -103,6 +106,24 @@ export function GeneralSettings({
           />
         </div>
         <ProactiveContactSetting data={data} onRefresh={onRefresh} />
+        <div className="preference-line">
+          <div>
+            <h3>
+              <label htmlFor="settings-developer-mode">{t('开发者视图', 'Developer mode')}</label>
+            </h3>
+            <p>
+              {t(
+                '显示开发记录、组件规范与实验性功能入口',
+                'Show development history, component catalogue, and experimental views',
+              )}
+            </p>
+          </div>
+          <Switch
+            id="settings-developer-mode"
+            checked={developerMode}
+            onCheckedChange={setDeveloperMode}
+          />
+        </div>
       </div>
       {executionError && (
         <p role="alert" className="artwork-error">

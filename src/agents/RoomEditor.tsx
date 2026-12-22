@@ -23,7 +23,6 @@ export function RoomEditor({
   initialKind,
   onClose,
   onSaved,
-  onRefresh,
 }: {
   data: Bootstrap;
   onRefresh: () => Promise<void>;

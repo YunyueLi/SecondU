@@ -289,7 +289,9 @@ async function ensureBackend() {
     expectedBackendExit = true;
     try {
       child.kill('SIGTERM');
-    } catch {}
+    } catch {
+      /* Child process may have already exited. */
+    }
     backend = undefined;
   }
   throw new Error(

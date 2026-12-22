@@ -169,19 +169,30 @@ export function TwinBuilding({
 
   return (
     <section className="twin-building" aria-label={t('分身建设', 'Grow your twin')}>
-      {showProfileLink && (
-        <ButtonLink
-          className="twin-profile-link"
-          as="a"
-          href={profileHref}
-          color="secondary"
-          variant="ghost"
-          size="sm"
-        >
-          {t('查看完整画像', 'View full profile')}
-          <ArrowRight />
-        </ButtonLink>
-      )}
+      <header className="twin-building-heading">
+        <div>
+          <h1>{t('分身建设', 'Grow your twin')}</h1>
+          <p>
+            {t(
+              '导入资料、笔记或聊天记录，经你确认后逐步沉淀为个人理解。',
+              'Import notes, files, or chat history and confirm what enters your personal context.',
+            )}
+          </p>
+        </div>
+        {showProfileLink && (
+          <ButtonLink
+            className="twin-profile-link"
+            as="a"
+            href={profileHref}
+            color="secondary"
+            variant="ghost"
+            size="sm"
+          >
+            {t('查看完整画像', 'View full profile')}
+            <ArrowRight />
+          </ButtonLink>
+        )}
+      </header>
       <div className="twin-building-stage">
         <TwinPortrait
           evidence={state.evidence}

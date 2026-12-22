@@ -311,6 +311,14 @@ export function ProjectEditor({
     </Dialog>
   );
 }
+function displayProjectLocation(project: Project): string {
+  const raw = project.path || project.url || '';
+  if (project.kind !== 'local' || !raw) return raw;
+  const parts = raw.split(/[\\/]+/).filter(Boolean);
+  if (parts.length <= 3) return raw;
+  return `…/${parts.slice(-2).join('/')}`;
+}
+
 export function ProjectWorkspace({
   data,
   id,
@@ -324,6 +332,7 @@ export function ProjectWorkspace({
 }) {
   const [editing, setEditing] = useState<Project | 'new'>();
   const [tab, setTab] = useState<'chats' | 'files'>('chats');
+  const [folderFileNames, setFolderFileNames] = useState<string[]>([]);
   const { containerRef: projectTabsRef, indicatorProps: projectTabIndicator } = useSlidingIndicator(
     `${id || ''}:${tab}`,
   );
@@ -472,7 +481,7 @@ export function ProjectWorkspace({
                     : t('远程项目', 'Remote project')}
                   <ChevronDown aria-hidden="true" />
                 </summary>
-                <p>{project.path || project.url}</p>
+                <p title={project.path || project.url}>{displayProjectLocation(project)}</p>
               </details>
             </div>
             <div className="project-heading-actions">
@@ -627,27 +636,44 @@ export function ProjectWorkspace({
               )
             ) : (
               <>
-                <ProjectFiles key={project.id} project={project} />
-                <h2 className="project-files-heading">{t('任务成果', 'Task files')}</h2>
-                {artifacts.length ? (
-                  <div className="project-content-list">
-                    {artifacts.map(a => (
-                      <a href={`#artifacts/${a.id}`} key={a.id}>
-                        <Document />
-                        <strong>{a.name}</strong>
-                        <time>{when(a.updatedAt)}</time>
-                        <ArrowRight />
-                      </a>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="project-files-empty">
-                    {t(
-                      '对话中生成和修改的文件会收在这里。',
-                      'Files created or updated in your conversations will appear here.',
-                    )}
-                  </p>
-                )}
+                <ProjectFiles
+                  key={project.id}
+                  project={project}
+                  onEntriesChange={setFolderFileNames}
+                />
+                {(() => {
+                  const listed = new Set(folderFileNames);
+                  const extraArtifacts = artifacts.filter(item => !listed.has(item.name));
+                  return (
+                    <>
+                      <h2 className="project-files-heading">{t('任务成果', 'Task files')}</h2>
+                      {extraArtifacts.length ? (
+                        <div className="project-content-list">
+                          {extraArtifacts.map(a => (
+                            <a href={`#artifacts/${a.id}`} key={a.id}>
+                              <Document />
+                              <strong>{a.name}</strong>
+                              <time>{when(a.updatedAt)}</time>
+                              <ArrowRight />
+                            </a>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="project-files-empty">
+                          {artifacts.length > 0
+                            ? t(
+                                '任务生成的成果文件均已保存在上方项目目录中。',
+                                'All generated task deliverables are already shown in the project folder above.',
+                              )
+                            : t(
+                                '对话中生成和修改的文件会收在这里。',
+                                'Files created or updated in your conversations will appear here.',
+                              )}
+                        </p>
+                      )}
+                    </>
+                  );
+                })()}
               </>
             )}
           </div>
@@ -670,7 +696,13 @@ export function ProjectWorkspace({
   );
 }
 
-function ProjectFiles({ project }: { project: Project }) {
+function ProjectFiles({
+  project,
+  onEntriesChange,
+}: {
+  project: Project;
+  onEntriesChange?: (names: string[]) => void;
+}) {
   const [path, setPath] = useState('');
   const [result, setResult] = useState<{
     entries: Array<{ name: string; path: string; kind: 'directory' | 'file'; size?: number }>;
@@ -679,7 +711,10 @@ function ProjectFiles({ project }: { project: Project }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   useEffect(() => {
-    if (project.kind !== 'local') return;
+    if (project.kind !== 'local') {
+      onEntriesChange?.([]);
+      return;
+    }
     let current = true;
     setLoading(true);
     setError('');
@@ -688,7 +723,14 @@ function ProjectFiles({ project }: { project: Project }) {
       truncated: boolean;
     }>(`/projects/${project.id}/files?path=${encodeURIComponent(path)}`)
       .then(value => {
-        if (current) setResult(value);
+        if (current) {
+          setResult(value);
+          if (!path) {
+            onEntriesChange?.(
+              value.entries.filter(entry => entry.kind === 'file').map(entry => entry.name),
+            );
+          }
+        }
       })
       .catch(err => {
         if (current) {

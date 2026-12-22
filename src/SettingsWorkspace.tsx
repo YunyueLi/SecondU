@@ -28,7 +28,7 @@ import {
   SettingsSlider,
 } from '@openai/apps-sdk-ui/components/Icon';
 import { ErrorNotice, Field } from './components';
-import { api, apiUrl, write, messageOf } from './api';
+import { apiUrl, write, messageOf } from './api';
 import { LocalSpaces } from './LocalSpaces';
 import './settings.css';
 import './settings-mobile.css';
@@ -527,8 +527,8 @@ export function SettingsWorkspace({
                   <h3>{t('联系人记录', 'Contact records')}</h3>
                   <p>
                     {t(
-                      '预览并导入微信、Instagram、WhatsApp 的导出文件。',
-                      'Preview and import WeChat, Instagram, and WhatsApp exports.',
+                      '预览并导入微信、飞书、Slack、Discord 等外部聊天导出文件。',
+                      'Preview and import exported chat records from WeChat, Feishu, Slack, Discord, and more.',
                     )}
                   </p>
                 </div>

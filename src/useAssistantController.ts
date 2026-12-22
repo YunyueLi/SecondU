@@ -201,9 +201,31 @@ export function useAssistantController({
       replacePrompt(savedDrafts.current[draftContext.current] || '');
       onTaskChanged();
       setError('');
-      setOpenArtifactId(undefined);
-      setWorkbenchTab(undefined);
-      setWorkbenchOpen(false);
+      const nextTask = taskId ? data.tasks.find(item => item.id === taskId) : undefined;
+      const nextArtifacts = nextTask
+        ? data.artifacts.filter(
+            item => item.taskId === nextTask.id && item.classification !== 'reply_snapshot',
+          )
+        : [];
+      const shouldAutoOpenArtifact =
+        !mobile &&
+        typeof window !== 'undefined' &&
+        window.innerWidth >= 1100 &&
+        nextArtifacts.length > 0 &&
+        !!nextTask?.messages.some(
+          message =>
+            message.role === 'assistant' &&
+            (message.content.includes('右侧') || message.content.includes('right')),
+        );
+      if (shouldAutoOpenArtifact) {
+        setOpenArtifactId(nextArtifacts[0].id);
+        setWorkbenchTab('files');
+        setWorkbenchOpen(true);
+      } else {
+        setOpenArtifactId(undefined);
+        setWorkbenchTab(undefined);
+        setWorkbenchOpen(false);
+      }
       initialTask.current = taskId;
     }
   }, [taskId]);

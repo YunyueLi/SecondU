@@ -9,7 +9,6 @@ import { Textarea } from '@openai/apps-sdk-ui/components/Textarea';
 import { Select } from '@openai/apps-sdk-ui/components/Select';
 import { Switch } from '@openai/apps-sdk-ui/components/Switch';
 import { Checkbox } from '@openai/apps-sdk-ui/components/Checkbox';
-import { Badge } from '@openai/apps-sdk-ui/components/Badge';
 import { SegmentedControl } from '@openai/apps-sdk-ui/components/SegmentedControl';
 import {
   Plus,
@@ -48,7 +47,14 @@ function scheduleOf(item: Pick<Automation, 'trigger' | 'time' | 'intervalMinutes
     : item.trigger === 'daily'
       ? t(`每天 ${item.time || '09:00'}`, `Daily at ${item.time || '09:00'}`)
       : item.trigger === 'interval'
-        ? t(`每 ${item.intervalMinutes || 60} 分钟`, `Every ${item.intervalMinutes || 60} minutes`)
+        ? item.intervalMinutes === 10080
+          ? t('每周一次', 'Weekly')
+          : item.intervalMinutes === 1440
+            ? t('每天一次', 'Daily')
+            : t(
+                `每 ${item.intervalMinutes || 60} 分钟`,
+                `Every ${item.intervalMinutes || 60} minutes`,
+              )
         : t('导入新资料后', 'When new data is imported');
 }
 

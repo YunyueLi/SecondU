@@ -22,5 +22,8 @@ export const themeBootstrapMarkup = `<style data-initial-theme>html{background:$
 export function renderThemeBootstrap(html) {
   const marker = /<!-- theme-bootstrap:start -->[\s\S]*?<!-- theme-bootstrap:end -->/;
   if (!marker.test(html)) throw new Error('Theme bootstrap markers are missing.');
-  return html.replace(marker, `<!-- theme-bootstrap:start -->\n  ${themeBootstrapMarkup}\n  <!-- theme-bootstrap:end -->`);
+  return html.replace(
+    marker,
+    `<!-- theme-bootstrap:start -->\n  ${themeBootstrapMarkup}\n  <!-- theme-bootstrap:end -->`,
+  );
 }

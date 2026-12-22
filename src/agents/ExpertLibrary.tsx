@@ -26,7 +26,7 @@ type Props = {
   onRefresh: () => Promise<void>;
 };
 
-export function ExpertLibrary({ data, onCreated, onOpen, onRefresh }: Props) {
+export function ExpertLibrary({ data, onCreated, onOpen }: Props) {
   const results = useRef<HTMLDivElement>(null),
     stage = useRef<HTMLElement>(null);
   const [preview, setPreview] = useState<ExpertRecommendation>();

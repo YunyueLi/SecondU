@@ -4,7 +4,7 @@ import { t } from '../i18n';
 import type { ProviderSettings, ModelConnection } from '../../shared/contracts';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
 import { Menu } from '@openai/apps-sdk-ui/components/Menu';
-import { ChevronDown, Settings, Code, Group, Check } from '@openai/apps-sdk-ui/components/Icon';
+import { ChevronDown, Settings, Group, Check } from '@openai/apps-sdk-ui/components/Icon';
 import { ProviderMark } from '../models/providers';
 import { demoModelLabel } from '../../shared/demo-model.mjs';
 import './composer.css';
@@ -35,7 +35,6 @@ export interface ModelPickerProps {
 
 export function ModelPicker({
   settings,
-  mode,
   onMode,
   onSettings,
   disabled = false,

@@ -53,7 +53,9 @@ export function App() {
   const data = shell.data;
   const workspaceRoute = shell.route.view === 'settings' ? shell.previousWorkspace : shell.route;
   const currentTask = data.tasks.find(task => task.id === workspaceRoute.id);
-  const isCognition = navigation.cognition.some(item => item.id === workspaceRoute.view);
+  const isCognition =
+    navigation.cognition.some(item => item.id === workspaceRoute.view) ||
+    workspaceRoute.view === 'sources';
   const desktopMode = desktopFrame.native;
   const collapsed = shell.sidebarCollapsed && !shell.narrowWindow;
   const sidebarHidden = desktopMode && collapsed;

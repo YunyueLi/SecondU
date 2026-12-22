@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import type { AgentProfile, AgentRoom, Bootstrap, Task, TaskEvent } from '../../shared/contracts';
-import { Button } from '@openai/apps-sdk-ui/components/Button';
+import { Button, CopyButton } from '@openai/apps-sdk-ui/components/Button';
 import { Chat, ChevronDown } from '@openai/apps-sdk-ui/components/Icon';
 import { RichText } from '../components';
 import { t } from '../i18n';
@@ -382,6 +382,17 @@ export function AgentRoomThread({
                                 </div>
                               )}
                               <div className="ag-message-actions">
+                                {message.content && (
+                                  <CopyButton
+                                    copyValue={message.content}
+                                    color="secondary"
+                                    variant="ghost"
+                                    uniform
+                                    size="sm"
+                                    aria-label={t('复制答复', 'Copy response')}
+                                    title={t('复制', 'Copy')}
+                                  />
+                                )}
                                 <MessageReactions
                                   roomId={room.id}
                                   message={message}

@@ -48,6 +48,8 @@ jobs:
         run: npm run check:hygiene
       - name: Check code formatting
         run: npm run format:check
+      - name: Type-check app and website
+        run: npm run typecheck
       - name: Build and type-check app
         run: npm run build
       - name: Build and type-check website

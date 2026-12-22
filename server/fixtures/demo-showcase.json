@@ -747,8 +747,8 @@
       "title": "每周任务回顾与后续安排",
       "prompt": "汇总本周任务进展、未完成承诺及待确认安排。区分继续、调整和取消的建议，说明依据，由本人确定下一周安排。",
       "enabled": false,
-      "trigger": "daily",
-      "time": "17:30",
+      "trigger": "interval",
+      "intervalMinutes": 10080,
       "agentIds": [],
       "mode": "demo"
     }

@@ -17,7 +17,6 @@ export function SavedAgentBrowser({
   data,
   onOpen,
   onTrial,
-  onRefresh,
 }: {
   data: Bootstrap;
   onOpen: OpenAgentDetails;

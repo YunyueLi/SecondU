@@ -7,8 +7,14 @@ export function createCanonicalExampleModule(examples) {
   if (locales.length > 1) {
     for (const [route, value] of Object.entries(locales[0][1].responses ?? {})) {
       const encoded = JSON.stringify(value);
-      if (encoded !== undefined && locales.every(([, example]) =>
-        Object.hasOwn(example.responses ?? {}, route) && JSON.stringify(example.responses[route]) === encoded)) {
+      if (
+        encoded !== undefined &&
+        locales.every(
+          ([, example]) =>
+            Object.hasOwn(example.responses ?? {}, route) &&
+            JSON.stringify(example.responses[route]) === encoded,
+        )
+      ) {
         shared[route] = value;
       }
     }
@@ -16,7 +22,9 @@ export function createCanonicalExampleModule(examples) {
   const entries = locales.map(([language, example]) => {
     const { responses, ...fields } = example;
     if (!responses) return `${JSON.stringify(language)}:${JSON.stringify(example)}`;
-    const own = Object.fromEntries(Object.entries(responses).filter(([route]) => !Object.hasOwn(shared, route)));
+    const own = Object.fromEntries(
+      Object.entries(responses).filter(([route]) => !Object.hasOwn(shared, route)),
+    );
     return `${JSON.stringify(language)}:{...${JSON.stringify(fields)},responses:{...sharedResponses,...${JSON.stringify(own)}}}`;
   });
   return `const sharedResponses=${JSON.stringify(shared)};\nexport default {${entries.join(',')}};\n`;
@@ -27,12 +35,15 @@ export function createCanonicalExampleModule(examples) {
  * The complete canonical export remains the source for both partitions.
  */
 export function partitionCanonicalExampleData(examples) {
-  const initial = {}, development = {};
+  const initial = {},
+    development = {};
   for (const [language, example] of Object.entries(examples)) {
-    const firstResponses = {}, developmentResponses = {};
+    const firstResponses = {},
+      developmentResponses = {};
     for (const [route, value] of Object.entries(example.responses ?? {})) {
       if (route.startsWith('/development/')) developmentResponses[route] = value;
-      else if (!/^\/tasks\/[^/]+\/(?:context|trace|feedback)$/.test(route)) firstResponses[route] = value;
+      else if (!/^\/tasks\/[^/]+\/(?:context|trace|feedback)$/.test(route))
+        firstResponses[route] = value;
     }
     initial[language] = { ...example, responses: firstResponses };
     development[language] = { responses: developmentResponses };

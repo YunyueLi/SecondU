@@ -6,7 +6,7 @@ import {
 } from '../../shared/asset-taxonomy.mjs';
 import { accountAssetComponentsFor } from './account-source-details.ts';
 import { accountAmount, decimal, displayAccounts, minor, positionsFor } from './model.ts';
-import type { FinanceAccount, FinanceState } from './types';
+import type { FinanceState } from './types';
 
 export type AssetAllocationItem = {
   id: string;

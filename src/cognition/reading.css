@@ -293,7 +293,7 @@
   padding: 10px 24px;
 }
 .inbox-reading .inbox-messages {
-  padding-inline: 24px;
+  padding-inline: 28px 34px;
 }
 .inbox-reading .inbox-message-group,
 .inbox-reading .inbox-load-earlier,

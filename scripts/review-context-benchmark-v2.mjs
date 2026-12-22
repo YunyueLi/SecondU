@@ -77,7 +77,9 @@ export function reviewV2(directory) {
     let parsed = null;
     try {
       parsed = JSON.parse(result.output);
-    } catch {}
+    } catch {
+      parsed = null;
+    }
     return {
       ...trial,
       orderedSelection: stage.gold.orderedSelection,

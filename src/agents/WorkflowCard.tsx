@@ -6,18 +6,10 @@ import { Textarea } from '@openai/apps-sdk-ui/components/Textarea';
 import { LoadingIndicator } from '@openai/apps-sdk-ui/components/Indicator';
 import {
   ChevronRight,
-  ChevronLeft,
   ChevronDown,
   Check,
   CloseBold,
-  CheckCircle,
   Clock,
-  Document,
-  Code,
-  Stop,
-  ArrowUpRight,
-  Expand,
-  SavedXs,
 } from '@openai/apps-sdk-ui/components/Icon';
 import type {
   Bootstrap,
@@ -28,19 +20,13 @@ import type {
   TaskStatus,
 } from '../../shared/contracts';
 import type { WorkflowPlan } from '../../shared/team-run-types';
-import { ErrorNotice, TaskBadge } from '../components';
+import { ErrorNotice } from '../components';
 import { write, messageOf } from '../api';
 import { t } from '../i18n';
 import { AgentAvatar } from './AgentIdentity';
 import { ProviderMark } from '../models/providers';
 import { WorkflowModelSelect } from './WorkflowModels';
-import {
-  workflowStages,
-  stageStatus,
-  latestStageNode,
-  workflowModel,
-  type WorkflowSelection,
-} from './workflowModel';
+import { stageStatus, workflowModel, type WorkflowSelection } from './workflowModel';
 import { workflowTimeline, STATION_WIDTH, STATION_PITCH, MARK_X } from './workflowTimeline';
 import { taskLabels } from '../components';
 import './workflow.css';

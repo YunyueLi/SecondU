@@ -398,7 +398,9 @@ async function execute(trial) {
     let parsed = null;
     try {
       parsed = JSON.parse(output);
-    } catch {}
+    } catch {
+      parsed = null;
+    }
     const messagesDiagnostic = events
         .filter(event => event.type === 'error' || event.item?.type === 'error')
         .map(event => event.message ?? event.item?.message ?? ''),

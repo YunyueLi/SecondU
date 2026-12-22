@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Calendar,
   Check,
-  ChevronDown,
   Document,
   Edit,
   Folder,
@@ -370,7 +369,7 @@ function ProjectScene({ time }: { time: number }) {
     </>
   );
 }
-function SharingScene({ time }: { time: number }) {
+function SharingScene(_props: { time: number }) {
   const agent: AgentProfile = {
     id: 'guide-specialist-twin',
     name: t('产品评审分身', 'Product review twin'),

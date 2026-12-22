@@ -26,6 +26,7 @@ import { modelIdIssue } from '../../shared/model-validation.mjs';
 import { demoModelLabel } from '../../shared/demo-model.mjs';
 import { ProviderMark, providerName, protocolName } from './providers';
 import { ModelOnboarding } from './ModelOnboarding';
+import { LocalSpaces } from '../LocalSpaces';
 import './models.css';
 
 type TestResult = { ok: boolean; at: string; message: string; latencyMs?: number };
@@ -66,11 +67,12 @@ function ModelShowcase({ data }: { data: Bootstrap }) {
       <div className="model-feedback">
         <p className="model-testing-note" role="status">
           {t(
-            '示例空间仅展示模型配置。请在桌面版的个人空间中连接和测试模型。',
-            'The example space displays model settings. Connect and test models in your personal space in the desktop app.',
+            '当前为示例空间，仅展示预置模型。切换到你的个人空间后，即可添加、连接并测试自己的模型。',
+            'You are viewing the example space. Switch to your personal space to connect and test your own models.',
           )}
         </p>
       </div>
+      <LocalSpaces compact />
       <div className="model-connections">
         {(data.modelConnections || []).map(connection => (
           <article key={connection.id} className="model-connection">

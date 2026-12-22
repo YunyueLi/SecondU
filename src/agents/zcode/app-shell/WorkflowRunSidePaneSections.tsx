@@ -12,7 +12,6 @@ import { memo, type ReactNode } from "react";
 import type { WorkflowRunSaveSlots } from "../project-workflow/WorkflowRunSaveControls.js";
 import {
   ArrowUpRightIcon,
-  ListIcon,
   RotateCcwIcon,
   SlidersHorizontalIcon,
   SquareIcon,

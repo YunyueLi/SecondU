@@ -276,19 +276,40 @@ export function ConversationReply({
     return (
       <ImReply key={connection.id} connection={connection} onConnected={() => void connect()} />
     );
-  const hint = readOnly
-    ? t(
-        '示例会话可编辑草稿与连接配置，发送时需要进入个人空间。',
-        'Edit a draft and connection settings here; sending requires your personal workspace.',
-      )
-    : checking
-      ? t('正在检查通信连接…', 'Checking messaging connection…')
-      : connection
-        ? t('当前连接暂时无法发送，请检查连接。', 'Sending is unavailable. Check this connection.')
-        : t(
-            '连接通信工具后，即可在这里接收和回复消息。',
-            'Connect a messaging tool to receive and reply here.',
-          );
+  if (readOnly)
+    return (
+      <div className="im-conversation-composer is-archive">
+        <div className="im-composer-hint" id={hintId}>
+          <Lock aria-hidden="true" />
+          <p>
+            {t(
+              '这是已导入的外部聊天档案，用于个人记忆沉淀。切换到个人空间并连接通信工具后可开启回复。',
+              'Archived external conversation for personal memory. Switch to your personal space and connect messaging to reply.',
+            )}
+          </p>
+          <Button
+            type="button"
+            color="secondary"
+            variant="ghost"
+            size="sm"
+            loading={opening}
+            disabled={opening}
+            onClick={() => void connect()}
+          >
+            {t('查看连接方式', 'View connections')}
+          </Button>
+        </div>
+        <ErrorNotice error={error} />
+      </div>
+    );
+  const hint = checking
+    ? t('正在检查通信连接…', 'Checking messaging connection…')
+    : connection
+      ? t('当前连接暂时无法发送，请检查连接。', 'Sending is unavailable. Check this connection.')
+      : t(
+          '连接通信工具后，即可在这里接收和回复消息。',
+          'Connect a messaging tool to receive and reply here.',
+        );
   return (
     <div className="im-conversation-composer">
       {exampleNotice && <ExampleExecutionNotice onClose={() => setExampleNotice(false)} />}
@@ -305,11 +326,9 @@ export function ConversationReply({
             disabled={opening}
             onClick={() => void connect()}
           >
-            {readOnly
-              ? t('配置连接', 'Configure connection')
-              : connection
-                ? t('管理连接', 'Manage connection')
-                : t('连接通信工具', 'Connect messaging')}
+            {connection
+              ? t('管理连接', 'Manage connection')
+              : t('连接通信工具', 'Connect messaging')}
           </Button>
         )}
       </div>

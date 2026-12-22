@@ -1,6 +1,6 @@
 import { spaceStorageKey } from './space';
 import { useUnsavedChanges } from './useUnsavedChanges';
-import { t, getLocale } from './i18n';
+import { t } from './i18n';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import type { Artifact, Bootstrap, Source } from '../shared/contracts';
 import { Button, ButtonLink } from '@openai/apps-sdk-ui/components/Button';
@@ -19,16 +19,7 @@ import {
   Check,
   ArrowLeft,
 } from '@openai/apps-sdk-ui/components/Icon';
-import {
-  ErrorNotice,
-  Empty,
-  PageHeading,
-  PageNavigation,
-  PageToolbar,
-  when,
-  RichText,
-  Dialog,
-} from './components';
+import { ErrorNotice, PageHeading, PageNavigation, PageToolbar, when } from './components';
 import { apiUrl, write, messageOf } from './api';
 import { PlatformIcon } from './cognition/PlatformIcon';
 import { SourceDetail, SourcePreview } from './cognition/SourceDetail';

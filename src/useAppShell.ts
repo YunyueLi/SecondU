@@ -25,6 +25,7 @@ export const getViewTitles = (): Record<string, string> => {
     task: t('对话', 'Conversations'),
     settings: t('设置', 'Settings'),
     components: t('组件目录', 'Component library'),
+    sources: t('资料来源', 'Sources'),
     'graph-lab': t('图谱实验', 'Graph playground'),
     ...Object.fromEntries(
       [...navigation.workspaces, navigation.projects, ...navigation.cognition].map(item => [

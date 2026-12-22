@@ -7,7 +7,11 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 
 test('repository hygiene gate passes on the checked-in repository', () => {
-  const output = execFileSync(process.execPath, [path.join(root, 'scripts/check-repo-hygiene.mjs')], { encoding: 'utf8' });
+  const output = execFileSync(
+    process.execPath,
+    [path.join(root, 'scripts/check-repo-hygiene.mjs')],
+    { encoding: 'utf8' },
+  );
   assert.match(output, /Repository hygiene check passed/);
 });
 
@@ -33,7 +37,14 @@ test('TRADEMARK.md and public llms.txt declare brand protection and No-Anthropic
 
 test('public robots.txt blocks Anthropic and Claude crawlers', () => {
   const robots = readFileSync(path.join(root, 'public/robots.txt'), 'utf8');
-  for (const bot of ['ClaudeBot', 'Claude-Web', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai', 'Anthropic-AI']) {
+  for (const bot of [
+    'ClaudeBot',
+    'Claude-Web',
+    'Claude-User',
+    'Claude-SearchBot',
+    'anthropic-ai',
+    'Anthropic-AI',
+  ]) {
     assert.match(robots, new RegExp(`User-agent:\\s*${bot}\\r?\\nDisallow:\\s*/`, 'i'));
   }
 });

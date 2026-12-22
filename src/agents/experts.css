@@ -361,6 +361,15 @@
   min-width: 0;
   overflow: hidden;
 }
+@media (min-width: 900px) {
+  .saved-agent-browser .expert-showcase-switcher {
+    justify-content: center;
+    gap: 12px;
+  }
+  .saved-agent-browser .expert-neighbor-strip {
+    display: none;
+  }
+}
 .expert-neighbor-strip > button {
   display: flex;
   align-items: center;

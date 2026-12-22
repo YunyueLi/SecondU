@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 
 const STORAGE_KEY = 'hither-inbox-list-width-v1';
-const DEFAULT_WIDTH = 260;
+const DEFAULT_WIDTH = 300;
 const MIN_WIDTH = 220;
 const MAX_WIDTH = 520;
 

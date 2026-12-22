@@ -14,6 +14,7 @@ import {
 } from '@openai/apps-sdk-ui/components/Icon';
 import { Empty, PageHeading, PageToolbar, TaskBadge } from '../components';
 import { t, getLocale } from '../i18n';
+import { useDeveloperMode } from '../developerMode';
 import { ActivityImportDialog, DailyActivities } from './DailyActivityPanel';
 import { ComputerActivityDemo } from './ComputerActivityDemo';
 import { PlatformIcon } from './PlatformIcon';
@@ -212,6 +213,7 @@ export function LifeTimeline({
   onRefresh: () => Promise<void>;
   onAsk: (prompt: string) => void | Promise<void>;
 }) {
+  const [developerMode] = useDeveloperMode();
   const [scope, setScope] = useState<'all' | 'milestone' | 'note'>('all'),
     [platform, setPlatform] = useState('all');
   const [editing, setEditing] = useState<LifeEvent | 'new'>(),
@@ -278,23 +280,25 @@ export function LifeTimeline({
           </div>
         }
       />
-      <div className="timeline-view-switch">
-        <SegmentedControl
-          value={computer ? 'computer' : 'timeline'}
-          onChange={value => setComputer(value === 'computer' ? 'demo' : undefined)}
-          aria-label={t('时间轴视图', 'Timeline view')}
-        >
-          <SegmentedControl.Option value="timeline">
-            {t('时间轴', 'Timeline')}
-          </SegmentedControl.Option>
-          <SegmentedControl.Option value="computer">
-            <span className="timeline-computer-tab-label">
-              {t('电脑活动', 'Computer activity')}
-              <small>Dev</small>
-            </span>
-          </SegmentedControl.Option>
-        </SegmentedControl>
-      </div>
+      {developerMode && (
+        <div className="timeline-view-switch">
+          <SegmentedControl
+            value={computer ? 'computer' : 'timeline'}
+            onChange={value => setComputer(value === 'computer' ? 'demo' : undefined)}
+            aria-label={t('时间轴视图', 'Timeline view')}
+          >
+            <SegmentedControl.Option value="timeline">
+              {t('时间轴', 'Timeline')}
+            </SegmentedControl.Option>
+            <SegmentedControl.Option value="computer">
+              <span className="timeline-computer-tab-label">
+                {t('电脑活动', 'Computer activity')}
+                <small>Dev</small>
+              </span>
+            </SegmentedControl.Option>
+          </SegmentedControl>
+        </div>
+      )}
       {computer ? (
         <div className="timeline-computer-view">
           <div className="timeline-computer-toolbar">

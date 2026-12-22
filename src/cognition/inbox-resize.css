@@ -1,17 +1,17 @@
 .inbox-workspace.inbox-reading.resizable-inbox,
 .inbox-workspace.inbox-reading.resizable-inbox.is-compact,
 .inbox-workspace.inbox-reading.resizable-inbox.is-compact.has-details {
-  grid-template-columns: var(--inbox-list-width, 260px) minmax(0, 1fr);
+  grid-template-columns: var(--inbox-list-width, 300px) minmax(0, 1fr);
 }
 .inbox-workspace.inbox-reading.resizable-inbox.has-details:not(.is-compact) {
-  grid-template-columns: var(--inbox-list-width, 260px) minmax(0, 1fr) 250px;
+  grid-template-columns: var(--inbox-list-width, 300px) minmax(0, 1fr) 250px;
 }
 .inbox-pane-resizer {
   position: absolute;
   z-index: 7;
   top: 0;
   bottom: 0;
-  left: calc(var(--inbox-list-width, 260px) - 4px);
+  left: calc(var(--inbox-list-width, 300px) - 4px);
   width: 8px;
   cursor: col-resize;
   touch-action: none;

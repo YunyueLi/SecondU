@@ -19,10 +19,18 @@ test('the SDK-resolved Lodash rejects executable template import identifiers', (
 
 test('the patched SDK dependency preserves ordinary template and collection behavior', () => {
   const render = lodash.template('Hello <%= user %>', { imports: { safe: value => value } });
-  assert.equal(render({ user:'Fictional example' }), 'Hello Fictional example');
-  const records = [{ id:1, name:'one' }, { id:1, name:'duplicate' }, { id:2, name:'two' }];
-  assert.deepEqual(lodash.uniqBy(records, 'id').map(item => item.name), ['one', 'two']);
-  const source = { nested:{ value:1 } }, copy = lodash.cloneDeep(source);
+  assert.equal(render({ user: 'Fictional example' }), 'Hello Fictional example');
+  const records = [
+    { id: 1, name: 'one' },
+    { id: 1, name: 'duplicate' },
+    { id: 2, name: 'two' },
+  ];
+  assert.deepEqual(
+    lodash.uniqBy(records, 'id').map(item => item.name),
+    ['one', 'two'],
+  );
+  const source = { nested: { value: 1 } },
+    copy = lodash.cloneDeep(source);
   copy.nested.value = 2;
   assert.equal(source.nested.value, 1);
 });
