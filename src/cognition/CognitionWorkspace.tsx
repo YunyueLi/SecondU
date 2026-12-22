@@ -42,6 +42,28 @@ const SourceTextImport = lazy(() =>
 const VoiceTimeline = lazy(() =>
   import('./voice-timeline/VoiceTimeline').then(m => ({ default: m.VoiceTimeline })),
 );
+const VaultHubView = lazy(() =>
+  import('./vault/VaultHubView').then(m => ({ default: m.VaultHubView })),
+);
+const VaultProfileView = lazy(() =>
+  import('./vault/VaultProfileView').then(m => ({ default: m.VaultProfileView })),
+);
+const VaultTodosView = lazy(() =>
+  import('./vault/VaultTodosView').then(m => ({ default: m.VaultTodosView })),
+);
+const VaultConversationsView = lazy(() =>
+  import('./vault/VaultConversationsView').then(m => ({ default: m.VaultConversationsView })),
+);
+const VaultTimelineView = lazy(() =>
+  import('./vault/VaultTimelineView').then(m => ({ default: m.VaultTimelineView })),
+);
+const VaultPeopleView = lazy(() =>
+  import('./vault/VaultPeopleView').then(m => ({ default: m.VaultPeopleView })),
+);
+const VaultPhotosView = lazy(() =>
+  import('./vault/VaultPhotosView').then(m => ({ default: m.VaultPhotosView })),
+);
+import { useTwinVaultStatus } from './vault/useTwinVault';
 
 interface Props {
   presentation?: 'desktop' | 'mobile';
@@ -92,6 +114,8 @@ export function CognitionWorkspace({
 }: Props) {
   const [taskError, setTaskError] = useState('');
   const [sourceId, setSourceId] = useState<string>();
+  const { status: vaultStatus, refresh: refreshVault } = useTwinVaultStatus(!data.profile.demo);
+  const vaultConnected = Boolean(!data.profile.demo && vaultStatus?.connected);
   const createTask: Props['onCreateTask'] = async (...args) => {
     setTaskError('');
     try {
@@ -123,14 +147,26 @@ export function CognitionWorkspace({
       <ErrorNotice error={taskError} />
       <Suspense fallback={null}>
         {view === 'building' ? (
-          <TwinBuilding
-            data={data}
-            showProfileLink={presentation !== 'mobile' && showBuildingProfileLink}
-            onRefresh={onRefresh}
-            onCreateTask={createTask}
-          />
+          vaultConnected && vaultStatus ? (
+            <VaultHubView
+              status={vaultStatus}
+              onRefreshStatus={() => void refreshVault()}
+              onCreateTask={createTask}
+            />
+          ) : (
+            <TwinBuilding
+              data={data}
+              showProfileLink={presentation !== 'mobile' && showBuildingProfileLink}
+              onRefresh={onRefresh}
+              onCreateTask={createTask}
+            />
+          )
         ) : view === 'conversations' ? (
-          <ConversationInbox data={data} refs={refs} onRefresh={onRefresh} />
+          vaultConnected && vaultStatus?.capabilities.conversations ? (
+            <VaultConversationsView />
+          ) : (
+            <ConversationInbox data={data} refs={refs} onRefresh={onRefresh} />
+          )
         ) : view === 'voice-timeline' ? (
           <VoiceTimeline
             data={data}
@@ -138,19 +174,33 @@ export function CognitionWorkspace({
             onMobileBack={onMobileBack}
             onCreateTask={createTask}
           />
-        ) : view === 'timeline' ? (
-          <LifeTimeline
-            data={data}
-            refs={refs}
-            onRefresh={onRefresh}
-            onAsk={prompt => createTask(prompt, [])}
+        ) : view === 'photos' ? (
+          <VaultPhotosView
+            connected={Boolean(vaultConnected && vaultStatus?.capabilities.photos)}
+            onCreateTask={createTask}
           />
+        ) : view === 'timeline' ? (
+          vaultConnected && vaultStatus?.capabilities.timeline ? (
+            <VaultTimelineView />
+          ) : (
+            <LifeTimeline data={data} refs={refs} onRefresh={onRefresh} />
+          )
         ) : view === 'relationships' ? (
-          <RelationshipGraph data={data} refs={refs} onRefresh={onRefresh} />
+          vaultConnected && vaultStatus?.capabilities.people ? (
+            <VaultPeopleView />
+          ) : (
+            <RelationshipGraph data={data} refs={refs} onRefresh={onRefresh} />
+          )
         ) : view === 'life' ? (
-          <Life data={data} refs={refs} onRefresh={onRefresh} onCreateTask={createTask} />
+          vaultConnected && vaultStatus?.capabilities.todos ? (
+            <VaultTodosView onCreateTask={createTask} />
+          ) : (
+            <Life data={data} refs={refs} onRefresh={onRefresh} onCreateTask={createTask} />
+          )
         ) : view === 'sources' ? (
           <Sources data={data} onRefresh={onRefresh} onSelect={setSourceId} />
+        ) : vaultConnected && vaultStatus?.capabilities.profile ? (
+          <VaultProfileView onCreateTask={createTask} />
         ) : (
           <Self
             data={data}
@@ -212,7 +262,6 @@ function Self({
       <PersonalOverview
         presentation={presentation}
         data={data}
-        onRefresh={onRefresh}
         refs={refs}
         onEdit={fact => {
           setBaseline(

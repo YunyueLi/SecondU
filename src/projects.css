@@ -399,35 +399,6 @@
     font-size: 12px;
   }
 }
-.project-picker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 200px;
-  height: 32px;
-  min-height: 32px;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 20px;
-  padding-inline: 8px;
-  border-radius: 8px;
-}
-.project-picker svg {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-.project-picker svg:last-child {
-  width: 12px;
-  height: 12px;
-}
-.project-picker > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .sidebar-projects {
   padding-top: 9px;
 }
@@ -503,9 +474,6 @@
   }
   .project-content-list time {
     display: none;
-  }
-  .project-picker {
-    max-width: 160px;
   }
 }
 .sidebar-projects > button {
@@ -915,59 +883,4 @@
   .project-list small {
     display: none;
   }
-}
-
-.project-picker-option {
-  font-size: 13px;
-  min-height: 36px;
-}
-.project-picker-option > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  justify-content: start;
-}
-.project-picker-option > div > div:first-child {
-  grid-column: 2;
-  grid-row: 1;
-  margin: 0;
-  justify-self: end;
-}
-.project-picker-option-copy {
-  grid-column: 1;
-  grid-row: 1;
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
-  min-width: 0;
-  text-align: left;
-}
-.project-picker-option-copy > svg {
-  width: 18px;
-  height: 18px;
-}
-.project-picker-option-copy > span {
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 20px;
-}
-.project-picker > span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.project-picker > span > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.project-picker > span > svg:last-child {
-  width: 12px;
-  height: 12px;
 }

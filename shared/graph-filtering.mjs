@@ -117,25 +117,8 @@ function explicitCategories(value) {
   return labels.get(normalize(value)) || [];
 }
 function provenanceKind(source) {
-  // Import provenance is a structured header, not a keyword in the source body.
-  const marker = '\n本机来源与处理记录\n';
-  const start = source.text?.indexOf(marker);
-  if (start >= 0 && start < 1000) {
-    const end = source.text.indexOf('\n\n', start + marker.length);
-    if (end > 0 && end - start < 16000) {
-      try {
-        const metadata = JSON.parse(source.text.slice(start + marker.length, end));
-        if (metadata.importBatch === 'people-graph-20260930') {
-          if (metadata.record === 'subject' || String(metadata.record).startsWith('canonical-'))
-            return 'documented';
-          if (String(metadata.record).startsWith('contact-history-')) return 'communication';
-        }
-      } catch {
-        /* Non-imported source text remains ordinary evidence. */
-      }
-    }
-  }
   if (source.kind === 'conversation' || source.import) return 'communication';
+  if (source.kind === 'document' || source.kind === 'note') return 'documented';
   return 'other';
 }
 

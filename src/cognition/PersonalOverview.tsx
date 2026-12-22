@@ -8,7 +8,6 @@ import { ArrowRight, ChevronDown, Document, X } from '@openai/apps-sdk-ui/compon
 import { PageHeading, when } from '../components';
 import { getLocale, t } from '../i18n';
 import './personal-overview.css';
-import { MemoryImportEntry } from './MemoryImport';
 import { SectionLink, SectionHeading } from '../design-system/SectionLink';
 
 type Refs = (ids: string[], compact?: boolean) => ReactNode;
@@ -31,12 +30,10 @@ export function PersonalOverview({
   onEdit,
   onHistory,
   onCreateTask,
-  onRefresh,
   presentation = 'desktop',
 }: {
   presentation?: 'desktop' | 'mobile';
   data: Bootstrap;
-  onRefresh: () => Promise<void>;
   refs: Refs;
   onEdit: (fact: Fact) => void;
   onHistory: (fact: Fact) => void;
@@ -93,13 +90,19 @@ export function PersonalOverview({
       id: 'family',
       label: t('家人', 'Family'),
       rows: direct.filter(({ relation }) =>
-        /父|母|家|兄|弟|姐|妹|伴侣|爱人|配偶/.test(relation.label),
+        /父|母|家|兄|弟|姐|妹|伴侣|爱人|配偶|\b(?:father|dad|mother|mom|parent|family|brother|sister|sibling|partner|spouse|husband|wife|son|daughter)\b/i.test(
+          relation.label,
+        ),
       ),
     },
     {
       id: 'friends',
       label: t('朋友', 'Friends'),
-      rows: direct.filter(({ relation }) => /朋友|同学|邻居/.test(relation.label)),
+      rows: direct.filter(({ relation }) =>
+        /朋友|同学|邻居|\b(?:friend|friends|classmate|classmates|neighbor|neighbour)\b/i.test(
+          relation.label,
+        ),
+      ),
     },
   ];
   const grouped = new Set(relationGroups.flatMap(group => group.rows.map(row => row.relation.id)));
@@ -305,18 +308,13 @@ export function PersonalOverview({
           '管理个人背景、工作偏好与重要关系。',
           'Manage personal background, preferences, and key relationships.',
         )}
-        action={
-          !data.profile.demo && (
-            <MemoryImportEntry onRefresh={onRefresh} onPrepareTask={onCreateTask} compact />
-          )
-        }
       />
 
       {!data.profile.demo && !data.facts.length && (
         <p className="portrait-import-hint">
           {t(
-            '可通过右上角导入已有背景、偏好与目标，确认后保存。',
-            'Use Import context above to add background, preferences, and goals for review.',
+            '可在分身建设中添加个人资料与记录，确认后逐步完善个人画像。',
+            'Add personal notes and records in Twin setup to build your profile.',
           )}
         </p>
       )}

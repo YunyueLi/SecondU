@@ -548,20 +548,5 @@ export function assertDeletable(store, collection, key) {
     store.list('events').some(event => event.attachmentIds?.includes(key))
   )
     targets.push('events');
-  if (
-    ['sources', 'facts', 'tasks', 'artifacts'].includes(collection) &&
-    store
-      .list('taskFeedback')
-      .some(record =>
-        collection === 'sources'
-          ? record.sourceId === key
-          : collection === 'facts'
-            ? record.factId === key
-            : collection === 'tasks'
-              ? record.taskId === key
-              : record.original.artifact?.id === key || record.adoption?.artifact?.id === key,
-      )
-  )
-    targets.push('taskFeedback');
   if (targets.length) throw new HttpError(409, '记录仍被引用，请先修改关联记录', 'record_in_use');
 }

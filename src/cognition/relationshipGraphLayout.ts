@@ -204,10 +204,15 @@ export function drawGraphCanvas({
   ctx.clearRect(0, 0, width, height);
   ctx.translate(view.x, view.y);
   ctx.scale(view.k, view.k);
+  const focusId = highlighted || selected;
+  const idleEdgeAlpha =
+    visibleRelations.length > 100 ? 0.16 : visibleRelations.length > 40 ? 0.26 : 0.44;
   for (const active of [false, true]) {
     ctx.beginPath();
     for (const relation of visibleRelations) {
-      if ((relation.from === highlighted || relation.to === highlighted) !== active) continue;
+      const isFocusedEdge =
+        Boolean(focusId) && (relation.from === focusId || relation.to === focusId);
+      if (isFocusedEdge !== active) continue;
       const a = nodeMap.get(relation.from),
         b = nodeMap.get(relation.to);
       if (!a || !b) continue;
@@ -215,8 +220,8 @@ export function drawGraphCanvas({
       ctx.lineTo(b.x || 0, b.y || 0);
     }
     ctx.strokeStyle = active ? accent : edge;
-    ctx.lineWidth = (linkWidth * (active ? 1.25 : 0.8)) / view.k;
-    ctx.globalAlpha = active ? 0.9 : highlighted ? 0.14 : 0.65;
+    ctx.lineWidth = (linkWidth * (active ? 1.3 : 0.65)) / view.k;
+    ctx.globalAlpha = active ? 0.85 : focusId ? 0.06 : idleEdgeAlpha;
     ctx.stroke();
   }
   ctx.textAlign = 'center';

@@ -4,11 +4,6 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { Store } from '../../server/store.mjs';
 import { createEntity } from '../../server/domain.mjs';
-import {
-  previewMemoryImport,
-  commitMemoryImport,
-  digitalTwinPackage,
-} from '../../server/memory-import.mjs';
 import { personalContextFor } from '../../server/personal-context.mjs';
 
 // Authored synthetic fixtures only. No runtime configuration, accounts or user files.
@@ -42,18 +37,32 @@ export function runContextSuite() {
       demo: false,
     });
     const original = `# Preferences\n- ${fixture.initialPreference}\n\n# Constraints\n- ${fixture.budget}\n\n# Notes\n- ${fixture.candidate}\n- ${fixture.unrelated}\n`;
-    const preview = previewMemoryImport(store, {
-      filename: 'synthetic-memory.md',
-      content: original,
+    const initialSource = createEntity(store, 'sources', {
+      title: 'synthetic-memory.md',
+      kind: 'document',
+      text: original,
     });
-    const imported = commitMemoryImport(store, {
-      previewId: preview.previewId,
-      candidateIds: preview.candidates.map(item => item.id),
+    store.put('sources', initialSource);
+    const seedEntries = [
+      { kind: 'preference', statement: fixture.initialPreference },
+      { kind: 'constraint', statement: fixture.budget },
+      { kind: 'preference', statement: fixture.candidate },
+      { kind: 'preference', statement: fixture.unrelated },
+    ].map(entry => {
+      const fact = createEntity(store, 'facts', {
+        kind: entry.kind,
+        statement: entry.statement,
+        status: 'candidate',
+        sourceIds: [initialSource.id],
+      });
+      store.put('facts', fact);
+      return fact;
     });
-    const preferenceId = preview.candidates.find(
+    const imported = { factIds: seedEntries.map(item => item.id) };
+    const preferenceId = seedEntries.find(
         entry => entry.statement === fixture.initialPreference,
       ).id,
-      budgetId = preview.candidates.find(entry => entry.statement === fixture.budget).id;
+      budgetId = seedEntries.find(entry => entry.statement === fixture.budget).id;
     for (const id of [preferenceId, budgetId]) {
       const old = store.require('facts', id);
       store.put(
@@ -132,7 +141,14 @@ export function runContextSuite() {
         prompt,
         expectedChoiceWithConfirmedContext: expectedChoice,
         expectedPreferenceRevision: current.version,
-        packageRevision: digitalTwinPackage(store, { at: BENCHMARK_DATE }).revision,
+        packageRevision: digest(
+          JSON.stringify(
+            store
+              .list('facts')
+              .filter(entry => entry.status === 'confirmed')
+              .map(entry => [entry.id, entry.version, entry.statement]),
+          ),
+        ),
         checks,
         inputs,
       });
@@ -160,14 +176,21 @@ export function runContextSuite() {
     });
     store.put('sources', correction);
     capture('confirmed_correction', firstPrompt, 'B');
-    const oneTime = previewMemoryImport(store, {
-      filename: 'one-time-request.md',
-      content: `# Preferences\n- ${fixture.exception}`,
+    const oneTimeSource = createEntity(store, 'sources', {
+      title: 'one-time-request.md',
+      kind: 'document',
+      text: `# Preferences\n- ${fixture.exception}`,
     });
-    commitMemoryImport(store, {
-      previewId: oneTime.previewId,
-      candidateIds: oneTime.candidates.map(entry => entry.id),
-    });
+    store.put('sources', oneTimeSource);
+    store.put(
+      'facts',
+      createEntity(store, 'facts', {
+        kind: 'preference',
+        statement: fixture.exception,
+        status: 'candidate',
+        sourceIds: [oneTimeSource.id],
+      }),
+    );
     capture(
       'one_time_exception',
       `${firstPrompt}\n\nCurrent instruction: ${fixture.exception}`,

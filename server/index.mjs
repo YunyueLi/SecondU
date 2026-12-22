@@ -14,7 +14,6 @@ import { ensureDecisionExample } from './demo-decision.mjs';
 import { resolveExecutionPolicy, guardExecutionRoute } from './execution-policy.mjs';
 import { ImCliService } from './im-cli.mjs';
 import { ImSetupService } from './im-setup.mjs';
-import { TwinMcpGrants } from './twin-mcp-grants.mjs';
 import { AgentResourcesService } from './agent-resources.mjs';
 import { capabilityService } from './capabilities/service.mjs';
 import { ConnectorService } from './connectors.mjs';
@@ -42,6 +41,7 @@ import { publicAttachment } from './attachments.mjs';
 import { UpdateLifecycle, installQuitIpc } from './update-lifecycle.mjs';
 import { FinanceService } from './finance/service.mjs';
 import { VoiceTimelineService } from './voice-timeline/service.mjs';
+import { TwinVaultService } from './twin-vault/service.mjs';
 import {
   respond,
   readJson,
@@ -175,14 +175,18 @@ export function createApp({
   });
   const im = new ImCliService(store, { runCli: runImCli });
   const imSetup = new ImSetupService(store, { im, executionPolicy: policy, ...imSetupOptions });
-  const twinMcpGrants = new TwinMcpGrants(store);
   const resources = new AgentResourcesService(store, { im, runCli: runResourceCli });
   const capabilities = capabilityService(store);
+  const twinVault = new TwinVaultService(store, {
+    executionPolicy: policy,
+    routePrefix: _spaceKey === 'main' ? '/api/twin-vault' : `/api/spaces/${_spaceKey}/twin-vault`,
+  });
   let twinBuilding;
   const runner = new TaskRunner(store, {
     runCodex,
     scheduler,
     connectors,
+    twinVault,
     executionPolicy: policy,
     canSchedule: () => updateLifecycle.accepting,
     onSourcesChanged: () => twinBuilding?.syncSources(),
@@ -258,6 +262,7 @@ export function createApp({
   });
   const voiceTimeline = new VoiceTimelineService(store, {
     executionPolicy: policy,
+    twinVault,
     routePrefix:
       _spaceKey === 'main' ? '/api/voice-timeline' : `/api/spaces/${_spaceKey}/voice-timeline`,
   });
@@ -308,11 +313,11 @@ export function createApp({
     connectors,
     im,
     imSetup,
-    twinMcpGrants,
     resources,
     capabilities,
     finance,
     voiceTimeline,
+    twinVault,
     delegations,
     remoteComputers,
     remoteTasks,
@@ -444,6 +449,7 @@ export function createApp({
     connectors,
     finance,
     voiceTimeline,
+    twinVault,
     delegations,
     remoteComputers,
     remoteTasks,

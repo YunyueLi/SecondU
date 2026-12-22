@@ -62,6 +62,7 @@ export class TaskRunner {
       scheduler = true,
       intervalMs = 15000,
       connectors = new ConnectorService(store),
+      twinVault = null,
       executionPolicy,
       canSchedule = () => true,
       onSourcesChanged = () => {},
@@ -73,6 +74,7 @@ export class TaskRunner {
     this.live = runCodex;
     this.closed = false;
     this.connectors = connectors;
+    this.twinVault = twinVault;
     this.canSchedule = canSchedule;
     this.onSourcesChanged = onSourcesChanged;
     for (const task of store.list('tasks'))
@@ -508,6 +510,29 @@ export class TaskRunner {
               : {},
           ),
       workspace = this.store.taskWorkspace(taskId);
+    if (task.digitalTwinEnabled === true && record.turn.useContext && this.twinVault) {
+      const promptText =
+        task.messages.filter(m => m.role === 'user').at(-1)?.content || task.prompt || '';
+      const vaultCtx = await this.twinVault.queryForAssistant({
+        query: promptText,
+        budgetChars: 14000,
+      });
+      if (vaultCtx && Array.isArray(vaultCtx.sources) && vaultCtx.sources.length) {
+        for (const src of vaultCtx.sources) {
+          if (!src?.excerpt) continue;
+          evidence.sources.push({
+            id: String(src.id || `vault:${evidence.sources.length + 1}`),
+            title: String(src.title || '本地分身资料'),
+            kind: String(src.kind || 'document'),
+            demo: false,
+            excerpt: String(src.excerpt).slice(0, 3000),
+            sha256: String(src.sha256 || ''),
+            truncated: Boolean(src.truncated),
+          });
+          evidence.totalExcerptChars += Math.min(3000, String(src.excerpt).length);
+        }
+      }
+    }
     const attachments = taskAttachmentInput(this.store, task);
     if (
       task.mode === 'demo' &&

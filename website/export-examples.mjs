@@ -95,7 +95,7 @@ export async function exportCanonicalExamples() {
               `/development/documents?path=${encodeURIComponent(document.path)}`,
             );
         for (const task of bootstrap.tasks)
-          for (const action of ['context', 'trace', 'feedback'])
+          for (const action of ['context', 'trace'])
             responses[`/tasks/${task.id}/${action}`] = await readRoute(
               app,
               `/tasks/${task.id}/${action}`,

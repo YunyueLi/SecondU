@@ -5,12 +5,6 @@ import {
 import { personalContextFor, normalizeContextRequest } from '../../../server/personal-context.mjs';
 import { taskTrace } from '../../../server/runtime-observation.mjs';
 import { saveRoomReaction } from '../../../server/room-reactions.mjs';
-import {
-  previewMemoryImport,
-  reviewMemoryImport,
-  digitalTwinPackage,
-  digitalTwinMarkdown,
-} from '../../../server/memory-import.mjs';
 import { artifactFormat } from '../../../src/artifacts/format.mjs';
 import {
   aliases,
@@ -25,13 +19,7 @@ import {
   unavailable,
 } from './memory-runtime-shared.mjs';
 import { createTask, refreshActivity, reviseTask, saveRoom } from './memory-runtime-rooms.mjs';
-import {
-  downloadArtifact,
-  feedbackRecord,
-  removeEntity,
-  saveEntity,
-  saveFeedback,
-} from './memory-runtime-cognition.mjs';
+import { downloadArtifact, removeEntity, saveEntity } from './memory-runtime-cognition.mjs';
 
 export { ExampleError };
 
@@ -42,7 +30,6 @@ export class ExampleRuntime {
     this.data = this.example.bootstrap;
     this.receipts = new Map();
     this.extra = new Map();
-    this.feedbackRequests = new Map();
     for (const route of ['agent-resources', 'im-connections', 'im-outbox'])
       this.extra.set(aliases[route], clone(this.example.responses[`/${route}`] || []));
     this.appearance = clone(this.example.responses['/settings/appearance']);
@@ -136,10 +123,6 @@ export class ExampleRuntime {
       unavailable();
     }
     if (method === 'GET') {
-      if (resource === 'digital-twin' && key === 'export') {
-        const data = digitalTwinPackage(this);
-        return url.searchParams.get('format') === 'markdown' ? digitalTwinMarkdown(data) : data;
-      }
       if (resource === 'bootstrap') {
         this.refreshActivity();
         return clone(this.data);
@@ -173,11 +156,6 @@ export class ExampleRuntime {
         return clone(personalContextFor(this, this.require('tasks', key)));
       if (resource === 'tasks' && action === 'trace')
         return clone(taskTrace(this.require('tasks', key)));
-      if (resource === 'tasks' && action === 'feedback')
-        return this.list('taskFeedback')
-          .filter(record => record.taskId === key)
-          .map(record => this.feedbackRecord(record.id));
-      if (resource === 'task-feedback' && key) return this.feedbackRecord(key);
       if (resource === 'projects' && action === 'files') {
         this.require('projects', key);
         const relative = url.searchParams.get('path') || '';
@@ -228,10 +206,6 @@ export class ExampleRuntime {
         return clone(key ? this.require(collection, key) : this.list(collection));
       fail('此示例记录不存在。', 404, 'not_found');
     }
-    if (resource === 'imports' && key === 'memory' && method === 'POST') {
-      if (action === 'preview') return clone(previewMemoryImport(this, body));
-      if (action === 'review') return clone(reviewMemoryImport(this, body));
-    }
     if (
       body.mode === 'live' ||
       (resource === 'projects' && key === 'choose-directory') ||
@@ -278,8 +252,6 @@ export class ExampleRuntime {
     }
     if (resource === 'tasks' && action === 'revise' && method === 'POST')
       return this.revise(key, body);
-    if (resource === 'tasks' && action === 'feedback' && method === 'POST')
-      return this.saveFeedback(key, body);
     if (resource === 'tasks' && action === 'reaction' && method === 'PUT') {
       const task = clone(this.require('tasks', key)),
         message = task.messages.find(
@@ -372,12 +344,6 @@ export class ExampleRuntime {
   }
   refreshActivity() {
     return refreshActivity(this);
-  }
-  feedbackRecord(key) {
-    return feedbackRecord(this, key);
-  }
-  saveFeedback(taskId, body) {
-    return saveFeedback(this, taskId, body);
   }
   saveRoom(key, body) {
     return saveRoom(this, key, body);

@@ -68,10 +68,7 @@ export function buildTwinGalleryItems(data: Bootstrap): MaterialGalleryItem[] {
       kind: 'text',
       availability: added(
         data.sources.some(
-          source =>
-            (source.kind === 'note' || source.kind === 'document') &&
-            !source.memoryImport &&
-            !hasMedia(source),
+          source => (source.kind === 'note' || source.kind === 'document') && !hasMedia(source),
         ),
       ),
     },
@@ -85,22 +82,15 @@ export function buildTwinGalleryItems(data: Bootstrap): MaterialGalleryItem[] {
     {
       id: 'chat',
       title: t('聊天记录', 'Conversations'),
-      description: t('导入外部聊天记录并预览内容。', 'Import and preview exported chat records.'),
+      description: t(
+        '查看联系人会话并管理通信连接。',
+        'Browse conversations and manage messaging connections.',
+      ),
       kind: 'conversation',
       availability: added(
         data.sources.some(source => source.kind === 'conversation') ||
           data.conversations.length > 0,
       ),
-    },
-    {
-      id: 'memory',
-      title: t('已有记忆', 'Existing memory'),
-      description: t(
-        '导入已整理的背景与偏好，确认后启用。',
-        'Import existing background and preferences for review.',
-      ),
-      kind: 'memory',
-      availability: added(data.sources.some(source => !!source.memoryImport)),
     },
     {
       id: 'connector',

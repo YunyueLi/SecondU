@@ -35,9 +35,9 @@ import './settings.css';
 import './settings-mobile.css';
 import { ModelSettings } from './models/ModelSettings';
 import { RecentChatArchives } from './RecentChatArchives';
-import { MemoryImportEntry } from './cognition/MemoryImport';
-import { TwinMcpSettings } from './cognition/TwinMcpSettings';
 import { ComputerSettings } from './ComputerSettings';
+import { VaultSettingsCard } from './cognition/vault/VaultSettingsCard';
+import { useTwinVaultStatus } from './cognition/vault/useTwinVault';
 
 export type Theme = 'light' | 'dark' | 'system';
 type SettingsCategory =
@@ -300,6 +300,7 @@ export function SettingsWorkspace({
       ? (initialCategory as SettingsCategory)
       : 'general',
   );
+  const { status: vaultStatus, refresh: refreshVault } = useTwinVaultStatus(!data.profile.demo);
   useEffect(() => {
     if (categories.some(item => item.id === initialCategory))
       setCategory(initialCategory as SettingsCategory);
@@ -464,7 +465,6 @@ export function SettingsWorkspace({
                 'Stored locally with support for import, management, and export.',
               )}
             />
-            {!data.profile.demo && <MemoryImportEntry onRefresh={onRefresh} />}
             <div className="settings-data-summary">
               <div className="settings-data-space">
                 <Folder />
@@ -496,6 +496,11 @@ export function SettingsWorkspace({
                 </span>
               </div>
             </div>
+            {!data.profile.demo && (
+              <div style={{ marginBottom: 16 }}>
+                <VaultSettingsCard status={vaultStatus} onUpdated={() => void refreshVault()} />
+              </div>
+            )}
             <div className="settings-data-actions">
               <RecentChatArchives data={data} onRefresh={onRefresh} />
               <div className="settings-data-action">
@@ -521,11 +526,11 @@ export function SettingsWorkspace({
                   <Group />
                 </span>
                 <div>
-                  <h3>{t('联系人记录', 'Contact records')}</h3>
+                  <h3>{t('聊天记录', 'Chat history')}</h3>
                   <p>
                     {t(
-                      '预览并导入微信、飞书、Slack、Discord 等外部聊天导出文件。',
-                      'Preview and import exported chat records from WeChat, Feishu, Slack, Discord, and more.',
+                      '查看本机个人空间或已挂载本地分身库的聊天记录。',
+                      'Browse chat history from your personal space or connected local vault.',
                     )}
                   </p>
                 </div>
@@ -536,7 +541,7 @@ export function SettingsWorkspace({
                   size="sm"
                   href="#conversations"
                 >
-                  {t('导入', 'Import')}
+                  {t('打开', 'Open')}
                   <ArrowRight />
                 </ButtonLink>
               </div>
@@ -564,10 +569,6 @@ export function SettingsWorkspace({
                 </ButtonLink>
               </div>
             </div>
-            <TwinMcpSettings
-              active={category === 'data'}
-              showcase={data.executionPolicy === 'showcase'}
-            />
             <p className="settings-data-note">
               {t(
                 '模型密钥仅保存于本机，导出包中自动排除。',

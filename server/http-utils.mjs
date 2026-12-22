@@ -20,13 +20,22 @@ export function etagMatches(header, etag) {
 
 export function respond(res, status, value, headers = {}) {
   const data = typeof value === 'string' ? value : JSON.stringify(value);
+  const rawBytes = Buffer.byteLength(data);
+  const acceptEnc = String(res.req?.headers?.['accept-encoding'] ?? '');
+  const useGzip =
+    rawBytes >= 8192 &&
+    /\bgzip\b/i.test(acceptEnc) &&
+    !('Content-Encoding' in headers) &&
+    !('content-encoding' in headers);
+  const body = useGzip ? gzipSync(data) : data;
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    ...(useGzip ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
     ...headers,
   });
-  res.end(data);
+  res.end(body);
 }
 
 export async function readJson(req, maxBytes = 2 * 1024 * 1024) {

@@ -13,6 +13,7 @@ import {
 } from './ProviderConnection';
 import { financeRequest, useHiddenAmounts } from './api';
 import type { FinanceCatalogService } from '../../shared/connector-catalog.mjs';
+import './provider-connection.css';
 
 export function FinanceServiceIcon({ service }: { service: FinanceCatalogService }) {
   return <ServiceIcon service={service} />;

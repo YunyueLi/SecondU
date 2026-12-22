@@ -13,8 +13,6 @@ import type { CapturePurpose } from '../../shared/twin-building';
 import { AttachmentDrafts, type useAttachments } from '../composer/attachments';
 import { previewableVideo } from '../composer/attachmentState';
 import { t } from '../i18n';
-import { MemoryImport } from './MemoryImport';
-import { ConversationFileImport } from './ConversationFileImport';
 import { SourceDetail } from './SourceDetail';
 import { SourceTextImport } from './SourceImport';
 import { SourceMediaImport } from './SourceMediaImport';
@@ -260,13 +258,11 @@ export function TwinImportModals({
   onCloseSource,
   onRefresh,
   onReadSource,
-  onCreateTask,
-  onNotice,
   onExploreSource,
 }: {
   data: Bootstrap;
   profileHref: string;
-  importMode: 'chat' | 'memory' | 'text' | 'media' | null;
+  importMode: 'text' | 'media' | null;
   selectedSource?: Source;
   alreadyCaptured: boolean;
   canProcess: boolean;
@@ -275,12 +271,6 @@ export function TwinImportModals({
   onCloseSource: () => void;
   onRefresh: () => Promise<void>;
   onReadSource: (id: string) => void;
-  onCreateTask: (
-    prompt: string,
-    contextFactIds?: string[],
-    agentIds?: string[],
-  ) => void | Promise<void>;
-  onNotice: (message: string) => void;
   onExploreSource: (source: Source) => void;
 }) {
   return (
@@ -297,23 +287,6 @@ export function TwinImportModals({
           onClose={onCloseImport}
           onRefresh={onRefresh}
           onImported={source => onReadSource(source.id)}
-        />
-      )}
-      {importMode === 'memory' && (
-        <MemoryImport onClose={onCloseImport} onRefresh={onRefresh} onPrepareTask={onCreateTask} />
-      )}
-      {importMode === 'chat' && (
-        <ConversationFileImport
-          onClose={onCloseImport}
-          onSaved={onRefresh}
-          onImported={() =>
-            onNotice(
-              t(
-                '聊天原文已保存到同一资料库。',
-                'Original conversations are saved in your library.',
-              ),
-            )
-          }
         />
       )}
       {selectedSource && (

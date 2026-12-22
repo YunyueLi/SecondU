@@ -126,7 +126,7 @@ export async function handleSettingsAndModelsRoutes(
     respond(
       res,
       200,
-      { exportVersion: 1, exportedAt: now(), ...data, taskFeedback: store.list('taskFeedback') },
+      { exportVersion: 1, exportedAt: now(), ...data },
       { 'Content-Disposition': 'attachment; filename="hither-export.json"' },
     );
     return true;

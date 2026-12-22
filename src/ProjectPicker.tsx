@@ -4,6 +4,7 @@ import { Button } from '@openai/apps-sdk-ui/components/Button';
 import { Menu } from '@openai/apps-sdk-ui/components/Menu';
 import { Check, ChevronDown, Folder } from '@openai/apps-sdk-ui/components/Icon';
 import { t } from './i18n';
+import './project-picker.css';
 
 export function ProjectPicker({
   data,
@@ -90,6 +91,9 @@ export function ProjectPicker({
               <Folder />
               <span>{t('不关联项目', 'No project')}</span>
             </span>
+            <span className="project-picker-option-check" aria-hidden="true">
+              {!value && <Check />}
+            </span>
           </Menu.RadioItem>
           {projects.map(project => (
             <Menu.RadioItem className="project-picker-option" key={project.id} value={project.id}>
@@ -99,6 +103,9 @@ export function ProjectPicker({
                   {project.name}
                   {project.archived ? t('（已归档）', ' (archived)') : ''}
                 </span>
+              </span>
+              <span className="project-picker-option-check" aria-hidden="true">
+                {value === project.id && <Check />}
               </span>
             </Menu.RadioItem>
           ))}

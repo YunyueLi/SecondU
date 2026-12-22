@@ -300,12 +300,13 @@ function episodeLookupKeys(raw) {
 export class VoiceTimelineService {
   constructor(
     store,
-    { executionPolicy, routePrefix = '/api/voice-timeline', audayDefaultRoot } = {},
+    { executionPolicy, routePrefix = '/api/voice-timeline', audayDefaultRoot, twinVault } = {},
   ) {
     this.store = store;
     this.executionPolicy = executionPolicy;
     this.routePrefix = routePrefix;
     this.audayDefaultRoot = audayDefaultRoot;
+    this.twinVault = twinVault || null;
     this.rootDir = path.join(store.directory, 'voice-timeline');
     this.configFile = path.join(this.rootDir, 'config.json');
     this.annotationsFile = path.join(this.rootDir, 'annotations.json');
@@ -313,6 +314,12 @@ export class VoiceTimelineService {
     this.uploadsDir = path.join(this.rootDir, 'uploads');
     this.audioCacheDir = path.join(this.rootDir, 'audio-cache');
     this._audayCache = { key: '', sig: '', data: null };
+  }
+
+  async vaultAdapter() {
+    if (this.isDemoSpace() || !this.twinVault) return null;
+    const adapter = await this.twinVault.loadAdapter();
+    return adapter && typeof adapter.getVoiceTimelineSnapshot === 'function' ? adapter : null;
   }
 
   isDemoSpace() {
@@ -560,7 +567,14 @@ export class VoiceTimelineService {
     return { episodes: hydrated, dailySummaries, knownRecords, overridesMatchedCount };
   }
 
-  snapshot() {
+  async snapshot({ includePrivate = false } = {}) {
+    const vault = await this.vaultAdapter();
+    if (vault) {
+      return vault.getVoiceTimelineSnapshot({
+        includePrivate,
+        audioUrlBuilder: params => this.audioUrl(params),
+      });
+    }
     const isDemo = this.isDemoSpace();
     const config = this.readConfig();
     const audayData = isDemo ? null : this.loadAudayData(config);
@@ -617,15 +631,69 @@ export class VoiceTimelineService {
     };
   }
 
-  getEpisode(id) {
+  async getEpisode(id) {
+    const vault = await this.vaultAdapter();
+    if (
+      vault &&
+      typeof vault.getVoiceEpisode === 'function' &&
+      !String(id || '').startsWith('import:')
+    ) {
+      const found = await vault.getVoiceEpisode(id, {
+        audioUrlBuilder: params => this.audioUrl(params),
+      });
+      if (found) return found;
+    }
     const { episodes } = this.allFullEpisodes();
     const found = episodes.find(ep => ep.id === id);
     if (!found) throw new HttpError(404, '未找到这条语音记录。', 'voice_episode_not_found');
     return found;
   }
 
-  annotate(id, body) {
-    const episode = this.getEpisode(id);
+  async searchTranscripts(query, limit = 30, { includePrivate = false } = {}) {
+    const clean = String(query || '').trim();
+    if (!clean) return { query: '', hits: [] };
+    const vault = await this.vaultAdapter();
+    if (vault && typeof vault.searchVoiceTranscripts === 'function') {
+      return vault.searchVoiceTranscripts({ query: clean, limit, includePrivate });
+    }
+    const q = clean.toLowerCase();
+    const { episodes } = this.allFullEpisodes();
+    const hits = [];
+    for (const ep of episodes) {
+      for (const line of ep.lines || []) {
+        const text = String(line.text || '');
+        if (text.toLowerCase().includes(q)) {
+          hits.push({
+            episodeId: ep.id,
+            date: ep.date,
+            timeRange: ep.timeRange,
+            title: ep.title,
+            clock: line.clock,
+            offsetSec: line.offsetSec,
+            speaker: line.speaker,
+            snippet: text.slice(0, 180),
+            source: ep.source,
+          });
+          if (hits.length >= limit) return { query: clean, hits };
+        }
+      }
+    }
+    return { query: clean, hits };
+  }
+
+  async annotate(id, body) {
+    const vault = await this.vaultAdapter();
+    if (
+      vault &&
+      typeof vault.updateVoiceAnnotation === 'function' &&
+      !String(id || '').startsWith('import:')
+    ) {
+      const updated = await vault.updateVoiceAnnotation(id, body, {
+        audioUrlBuilder: params => this.audioUrl(params),
+      });
+      if (updated) return updated;
+    }
+    const episode = await this.getEpisode(id);
     const annotations = this.readAnnotations();
     const next = { ...(annotations[id] || {}) };
     const specialStatus =
@@ -680,7 +748,7 @@ export class VoiceTimelineService {
     return this.getEpisode(episode.id);
   }
 
-  importAnnotations(body) {
+  async importAnnotations(body) {
     const parsed =
       typeof body?.jsonText === 'string'
         ? (() => {
@@ -719,14 +787,14 @@ export class VoiceTimelineService {
       };
     }
     writeJsonAtomic(this.annotationsFile, existing);
-    const snap = this.snapshot();
+    const snap = await this.snapshot();
     return {
       importedCount: keys.length,
       snapshot: snap,
     };
   }
 
-  updateConfig(body) {
+  async updateConfig(body) {
     if (this.isDemoSpace()) {
       throw new HttpError(
         403,
@@ -921,6 +989,24 @@ export class VoiceTimelineService {
       const full = path.resolve(realDir, importedName);
       if (!full.startsWith(`${realDir}${path.sep}`) || !existsSync(full)) {
         throw new HttpError(404, '音频文件不存在。', 'audio_not_found');
+      }
+      const playable = await ensureWebPlayableAudio(full, this.audioCacheDir);
+      streamAudioFile(req, res, playable);
+      return;
+    }
+
+    const vaultAudio = url.searchParams.get('vaultAudio');
+    if (vaultAudio) {
+      if (this.isDemoSpace()) {
+        throw new HttpError(403, '示例空间不访问本机音频目录。', 'showcase_read_only');
+      }
+      const vault = await this.vaultAdapter();
+      if (!vault || typeof vault.resolveVoiceAudioFile !== 'function') {
+        throw new HttpError(404, '当前本地分身库不支持音频流读取。', 'audio_not_found');
+      }
+      const full = await vault.resolveVoiceAudioFile(vaultAudio);
+      if (!full || !existsSync(full)) {
+        throw new HttpError(404, '未找到对应的本地音频文件。', 'audio_not_found');
       }
       const playable = await ensureWebPlayableAudio(full, this.audioCacheDir);
       streamAudioFile(req, res, playable);

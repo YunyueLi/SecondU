@@ -21,6 +21,7 @@ import { RecurringPaymentForm } from './RecurringPaymentForm';
 import { TransactionForm, type TransactionPreset } from './TransactionForm';
 import type { FinanceState } from './types';
 import './RecurringPayments.css';
+import './Transactions.css';
 import './finance-data-view.css';
 
 type Props = {

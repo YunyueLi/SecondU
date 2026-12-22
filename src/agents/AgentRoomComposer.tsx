@@ -15,7 +15,7 @@ import { write } from '../api';
 import { isTaskActivityRunning } from '../design-system/taskActivityModel';
 import { ComposerToolAction } from '../composer/ComposerToolNavigation';
 import { ConnectorPicker } from '../connectors/Connectors';
-import { ComposerTools, DigitalTwinMode } from '../composer/ComposerTools';
+import { ComposerTools } from '../composer/ComposerTools';
 import { ComposerSurface } from '../composer/ComposerSurface';
 import { ApprovalPicker, ContextUsage } from '../composer/ExecutionControls';
 import { AttachmentDrafts, type useAttachments } from '../composer/attachments';
@@ -90,7 +90,7 @@ export function AgentRoomComposer({
   waitingApproval,
   canContinue,
   example,
-  contextEnabled,
+  contextEnabled: _contextEnabled,
   contextLocked,
   targetingLocked,
   draft,
@@ -162,17 +162,6 @@ export function AgentRoomComposer({
               ? undefined
               : ids => {
                   void onSetRuntimeConfiguration({ connectorIds: ids });
-                }
-          }
-          disabled={contextLocked}
-        />
-        <DigitalTwinMode
-          enabled={contextEnabled}
-          onChange={
-            contextLocked
-              ? undefined
-              : enabled => {
-                  void onSetRuntimeConfiguration({ digitalTwinEnabled: enabled });
                 }
           }
           disabled={contextLocked}

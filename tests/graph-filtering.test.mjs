@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildGraphFilterIndex, filterGraph } from '../shared/graph-filtering.mjs';
 
-const source = (id, record, kind = 'document') => ({
+const source = (id, kind = 'document') => ({
   id,
   title: '虚构验收来源',
   kind,
-  text: `虚构验收来源\n\n本机来源与处理记录\n${JSON.stringify({ importBatch: 'people-graph-20260930', record })}\n\n虚构证据。`,
+  text: '虚构证据。',
   createdAt: '2026-09-30T00:00:00.000Z',
   demo: true,
 });
@@ -30,10 +30,10 @@ function fixture() {
   return buildGraphFilterIndex({
     selfPersonId: 'owner',
     sources: [
-      source('s-owner', 'subject'),
-      source('s-a', 'canonical-a'),
-      source('s-b', 'contact-history-001'),
-      { ...source('s-ordinary', 'unrecognized'), title: '人物档案：这个标题不代表结构化来源' },
+      source('s-owner', 'document'),
+      source('s-a', 'note'),
+      source('s-b', 'conversation'),
+      { ...source('s-ordinary', 'feedback'), title: '人物档案：这个标题不代表结构化来源' },
     ],
     people: [
       person('owner', '本人', ['s-owner']),
@@ -88,7 +88,7 @@ test('structured evidence selects source scopes; source titles and portrait revi
       },
     ],
     relationships: [],
-    sources: [source('canonical', 'canonical-p'), source('chat', 'contact-history-001')],
+    sources: [source('canonical', 'document'), source('chat', 'conversation')],
   });
   assert.deepEqual(shared.personSources.get('p'), ['documented']);
 });

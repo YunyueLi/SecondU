@@ -11,10 +11,10 @@
   --compact-header-inset: 16px;
   --compact-header-gap: 8px;
   --split-header-height: 56px;
-  --split-header-title-size: 16px;
+  --split-header-title-size: 17px;
   --split-header-title-weight: 600;
   --split-header-title-line-height: 24px;
-  --split-header-title-tracking: -0.018em;
+  --split-header-title-tracking: -0.02em;
 }
 .page-content,
 .cognition-workspace:not(.is-immersive),

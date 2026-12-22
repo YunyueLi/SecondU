@@ -20,13 +20,14 @@ const ACTIVE_TAB_SELECTOR =
 /**
  * Tracks the active tab or segmented pill button inside a container and returns
  * GPU-composited style variables (`--indicator-x`, `--indicator-w`) for a fluid
- * sliding indicator. Snaps on first paint and container resize, and animates only
- * on intentional selection changes.
+ * sliding indicator. Uses a callback ref so containers that mount conditionally
+ * (e.g. after async loading or inside detail panes) always measure and show the
+ * active pill immediately on first paint.
  */
 export function useSlidingIndicator<T extends HTMLElement = HTMLDivElement>(activeKey: string) {
-  const containerRef = useRef<T>(null);
+  const [container, setContainer] = useState<T | null>(null);
   const measuredOnceRef = useRef(false);
-  const lastContainerWidthRef = useRef<number | null>(null);
+  const lastActiveKeyRef = useRef(activeKey);
   const [state, setState] = useState<IndicatorState>({
     x: 0,
     width: 0,
@@ -34,54 +35,78 @@ export function useSlidingIndicator<T extends HTMLElement = HTMLDivElement>(acti
     animated: false,
   });
 
-  const measure = useCallback((allowAnimate: boolean) => {
-    const container = containerRef.current;
-    if (!container) return;
-    const activeTab =
-      container.querySelector<HTMLElement>(ACTIVE_TAB_SELECTOR) ??
-      container.querySelector<HTMLElement>(
-        '[role="tab"][aria-selected="true"], [aria-pressed="true"], [data-selected]',
-      );
-    if (!activeTab) {
-      setState(prev => (prev.ready ? { ...prev, ready: false } : prev));
-      return;
-    }
-    const x = activeTab.offsetLeft;
-    const width = activeTab.offsetWidth;
-    if (width <= 0) return;
-    lastContainerWidthRef.current = container.offsetWidth;
-    const animated = allowAnimate && measuredOnceRef.current;
-    measuredOnceRef.current = true;
-    setState(prev => {
-      if (!allowAnimate && prev.ready && prev.x === x && prev.width === width) {
-        return prev;
+  const containerRef = useCallback((node: T | null) => {
+    setContainer(prev => {
+      if (prev !== node) {
+        measuredOnceRef.current = false;
       }
-      if (prev.x === x && prev.width === width && prev.ready && prev.animated === animated) {
-        return prev;
-      }
-      return { x, width, ready: true, animated };
+      return node;
     });
   }, []);
 
+  const measure = useCallback(
+    (allowAnimate: boolean) => {
+      if (!container) return;
+      const activeTab =
+        container.querySelector<HTMLElement>(ACTIVE_TAB_SELECTOR) ??
+        container.querySelector<HTMLElement>(
+          '[role="tab"][aria-selected="true"], [aria-pressed="true"], [data-selected]',
+        );
+      if (!activeTab) {
+        setState(prev => (prev.ready ? { ...prev, ready: false } : prev));
+        return;
+      }
+      const x = activeTab.offsetLeft;
+      const width = activeTab.offsetWidth;
+      if (width <= 0) return;
+      const animated = allowAnimate && measuredOnceRef.current;
+      measuredOnceRef.current = true;
+      setState(prev => {
+        if (!allowAnimate && prev.ready && prev.x === x && prev.width === width) {
+          return prev;
+        }
+        if (prev.x === x && prev.width === width && prev.ready && prev.animated === animated) {
+          return prev;
+        }
+        return { x, width, ready: true, animated };
+      });
+    },
+    [container],
+  );
+
   useLayoutEffect(() => {
-    measure(true);
+    const keyChanged = lastActiveKeyRef.current !== activeKey;
+    lastActiveKeyRef.current = activeKey;
+    measure(keyChanged);
   }, [activeKey, measure]);
 
   useEffect(() => {
-    const container = containerRef.current;
     if (!container) return;
-    const syncOnResize = () => {
-      const currentWidth = container.offsetWidth;
-      if (
-        lastContainerWidthRef.current !== null &&
-        currentWidth === lastContainerWidthRef.current
-      ) {
-        return;
-      }
-      measure(false);
+    let rafId = 0;
+    const scheduleSync = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        measure(false);
+      });
     };
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(syncOnResize) : null;
-    observer?.observe(container);
+    const resizeObserver =
+      typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleSync) : null;
+    if (resizeObserver) {
+      resizeObserver.observe(container);
+      for (const child of container.children) {
+        if (child instanceof HTMLElement && !child.hasAttribute('aria-hidden')) {
+          resizeObserver.observe(child);
+        }
+      }
+    }
+    const mutationObserver =
+      typeof MutationObserver === 'function' ? new MutationObserver(scheduleSync) : null;
+    mutationObserver?.observe(container, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
     let cancelled = false;
     document.fonts?.ready
       ?.then(() => {
@@ -90,9 +115,11 @@ export function useSlidingIndicator<T extends HTMLElement = HTMLDivElement>(acti
       .catch(() => {});
     return () => {
       cancelled = true;
-      observer?.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
     };
-  }, [measure]);
+  }, [container, measure]);
 
   const indicatorStyle = {
     '--indicator-x': `${state.x}px`,

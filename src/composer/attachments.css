@@ -103,6 +103,14 @@
 .message-attachments:empty {
   display: none;
 }
+.message-attachments .finance-context-attachment {
+  width: min(100%, 320px);
+  border: 0;
+  border-radius: 16px;
+  padding: 6px;
+  background: var(--hither-glass-card);
+  box-shadow: var(--hither-glass-rim-soft);
+}
 .message-image {
   width: 112px;
   height: 112px;

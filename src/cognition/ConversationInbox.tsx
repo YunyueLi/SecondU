@@ -12,7 +12,7 @@ import { Badge } from '@openai/apps-sdk-ui/components/Badge';
 import {
   Search,
   Group,
-  FileUpload,
+  Link,
   SidebarRight,
   CloseBold,
   ArrowLeft,
@@ -20,9 +20,7 @@ import {
 } from '@openai/apps-sdk-ui/components/Icon';
 import { Empty, Dialog, PageNavigation } from '../components';
 import { ThemeDecoration } from '../themes/ThemeDecoration';
-import { PortraitView } from './PortraitView';
 import { PersonForm, RelationshipForm } from './RecordForms';
-import { ConversationFileImport } from './ConversationFileImport';
 import { platformLabels } from './PlatformSelect';
 import { displayRole } from './display';
 import { PlatformIcon, PlatformOption } from './PlatformIcon';
@@ -112,12 +110,10 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
   const [contactId, setContactId] = useState<string>();
   const [editingPerson, setEditingPerson] = useState<Person>();
   const [editingRelationship, setEditingRelationship] = useState<Relationship>();
-  const [dialogView, setDialogView] = useState<'import' | 'connect' | null>(() =>
-    !data.profile.demo && location.hash === '#conversations/connect' ? 'connect' : null,
+  const [connectionsOpen, setConnectionsOpen] = useState(
+    () => !data.profile.demo && location.hash === '#conversations/connect',
   );
-  const [importOrigin, setImportOrigin] = useState(false);
   const [dialogBusy, setDialogBusy] = useState(false);
-  const [importTitle, setImportTitle] = useState(t('导入外部记录', 'Import records'));
   const [connectionRefresh, setConnectionRefresh] = useState(0);
   const [visibleCount, setVisibleCount] = useState(100);
   const root = useRef<HTMLDivElement>(null);
@@ -264,18 +260,12 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
     setSelected(id);
     setThreadOpen(true);
   }
-  function openImport() {
-    setImportOrigin(true);
-    setDialogView('import');
-  }
   async function openConnections() {
-    setImportOrigin(false);
-    setDialogView('connect');
+    setConnectionsOpen(true);
   }
-  function closeImportFlow() {
+  function closeConnections() {
     if (dialogBusy) return;
-    setDialogView(null);
-    setImportOrigin(false);
+    setConnectionsOpen(false);
     if (location.hash === '#conversations/connect') location.hash = 'conversations';
     setConnectionRefresh(value => value + 1);
   }
@@ -296,11 +286,11 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
             variant="ghost"
             uniform
             size="lg"
-            title={t('导入外部记录', 'Import records')}
-            aria-label={t('导入外部记录', 'Import records')}
-            onClick={() => openImport()}
+            title={t('通信工具', 'Messaging tools')}
+            aria-label={t('通信工具', 'Messaging tools')}
+            onClick={() => void openConnections()}
           >
-            <FileUpload />
+            <Link />
           </Button>
         </div>
         <div className="inbox-search">
@@ -395,15 +385,20 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
                   {t('清除筛选', 'Clear filters')}
                 </Button>
               ) : (
-                <Button color="secondary" variant="outline" size="sm" onClick={() => openImport()}>
-                  {t('导入记录', 'Import records')}
+                <Button
+                  color="secondary"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void openConnections()}
+                >
+                  {t('连接通信工具', 'Connect messaging')}
                 </Button>
               )}
             </div>
           )}
         </nav>
         <div className="inbox-list-footer">
-          <FileUpload />
+          <Link />
           <span>
             {data.conversations.some(item => item.demo)
               ? t('包含虚构示例记录', 'Includes fictional sample records')
@@ -548,8 +543,12 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
                 <Empty
                   title={t('暂无消息', 'No messages yet')}
                   action={
-                    <Button color="secondary" variant="outline" onClick={() => openImport()}>
-                      {t('导入记录', 'Import records')}
+                    <Button
+                      color="secondary"
+                      variant="outline"
+                      onClick={() => void openConnections()}
+                    >
+                      {t('连接通信工具', 'Connect messaging')}
                     </Button>
                   }
                 />
@@ -568,13 +567,13 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
             <Empty
               title={t('暂无聊天记录', 'No conversations yet')}
               description={t(
-                '导入微信、Slack、飞书等平台的导出文件，查看消息与联系人信息。',
-                'Import exported chat files to browse messages and contact profiles.',
+                '连接通信工具后，可查看同步的联系人会话与消息记录。',
+                'Connect a messaging tool to browse synced conversations and contact profiles.',
               )}
               action={
-                <Button color="primary" onClick={() => openImport()}>
-                  <FileUpload />
-                  {t('导入聊天记录', 'Import records')}
+                <Button color="primary" onClick={() => void openConnections()}>
+                  <Link />
+                  {t('连接通信工具', 'Connect messaging')}
                 </Button>
               }
             />
@@ -639,7 +638,6 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
                 {contact.description || t('尚未补充联系人背景。', 'No contact context added yet.')}
               </p>
               {refs(contact.sourceIds, true)}
-              <PortraitView person={contact} refs={refs} relationships={related} />
             </section>
           )}
           {related.length > 0 && (
@@ -694,54 +692,38 @@ export function ConversationInbox({ data, refs, onRefresh }: Props) {
               )}
             </div>
             {refs(sourceIds)}
-            <Button color="secondary" variant="outline" size="sm" onClick={() => openImport()}>
-              <FileUpload />
-              {t('导入更多记录', 'Import more records')}
+            <Button
+              color="secondary"
+              variant="outline"
+              size="sm"
+              onClick={() => void openConnections()}
+            >
+              <Link />
+              {t('管理通信工具', 'Manage messaging tools')}
             </Button>
           </section>
         </aside>
       )}
-      {dialogView && (
+      {connectionsOpen && (
         <Dialog
-          title={dialogView === 'connect' ? t('通信工具', 'Messaging tools') : importTitle}
-          className={dialogView === 'connect' ? 'im-connections-dialog' : 'chat-import-dialog'}
-          onClose={closeImportFlow}
+          title={t('通信工具', 'Messaging tools')}
+          className="im-connections-dialog"
+          onClose={closeConnections}
         >
-          {importOrigin && (
-            <ConversationFileImport
-              embedded
-              onBusyChange={setDialogBusy}
-              hidden={dialogView !== 'import'}
-              onTitleChange={setImportTitle}
-              onConnect={() => setDialogView('connect')}
-              onClose={closeImportFlow}
-              onSaved={onRefresh}
-              onImported={result => {
-                if (result.conversationIds[0]) {
-                  setQuery('');
-                  setPlatform('all');
-                  select(result.conversationIds[0]);
-                }
-              }}
-            />
-          )}
-          {dialogView === 'connect' && (
-            <ImConnections
-              embedded
-              onBusyChange={setDialogBusy}
-              onBack={importOrigin ? () => setDialogView('import') : undefined}
-              onClose={closeImportFlow}
-              onSaved={onRefresh}
-              onImported={result => {
-                if (result.conversationIds[0]) {
-                  setQuery('');
-                  setPlatform('all');
-                  select(result.conversationIds[0]);
-                }
-                setConnectionRefresh(value => value + 1);
-              }}
-            />
-          )}
+          <ImConnections
+            embedded
+            onBusyChange={setDialogBusy}
+            onClose={closeConnections}
+            onSaved={onRefresh}
+            onImported={result => {
+              if (result.conversationIds[0]) {
+                setQuery('');
+                setPlatform('all');
+                select(result.conversationIds[0]);
+              }
+              setConnectionRefresh(value => value + 1);
+            }}
+          />
         </Dialog>
       )}
       {editingRelationship && (

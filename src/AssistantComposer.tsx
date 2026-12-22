@@ -8,7 +8,7 @@ import { isTaskActivityRunning } from './design-system/taskActivityModel';
 import { SetupHint } from './design-system/SetupHint';
 import { ExampleExecutionNotice } from './ExampleExecutionNotice';
 import { ConnectorPicker } from './connectors/Connectors';
-import { ComposerTools, DigitalTwinMode, ComposerContextBar } from './composer/ComposerTools';
+import { ComposerTools, ComposerContextBar } from './composer/ComposerTools';
 import { AttachmentDrafts, type useAttachments } from './composer/attachments';
 import { pasteComposerLinks } from './composer/composerInput';
 import { ComputerContext } from './composer/ComputerContext';
@@ -88,7 +88,7 @@ export function AssistantComposer({
   error,
   exampleNotice,
   connectorIds,
-  digitalTwinEnabled,
+  digitalTwinEnabled: _digitalTwinEnabled,
   approvalMode,
   currentMode,
   currentConnectionId,
@@ -99,8 +99,8 @@ export function AssistantComposer({
   onReplacePrompt,
   onSetProjectId,
   onSetConnectorIds,
-  onSetDigitalTwinEnabled,
-  onSetAutomaticContext,
+  onSetDigitalTwinEnabled: _onSetDigitalTwinEnabled,
+  onSetAutomaticContext: _onSetAutomaticContext,
   onSetApprovalMode,
   onUpdateTaskConfig,
   onChooseConnection,
@@ -109,38 +109,20 @@ export function AssistantComposer({
   onStop,
 }: AssistantComposerProps) {
   const contextTools = (
-    <>
-      <ConnectorPicker
-        data={data}
-        value={task?.connectorIds || connectorIds}
-        onChange={
-          controlsLocked
-            ? undefined
-            : task
-              ? ids => {
-                  void onUpdateTaskConfig({ connectorIds: ids });
-                }
-              : onSetConnectorIds
-        }
-        disabled={controlsLocked}
-      />
-      <DigitalTwinMode
-        enabled={task ? task.digitalTwinEnabled !== false : digitalTwinEnabled}
-        onChange={
-          controlsLocked
-            ? undefined
-            : enabled => {
-                if (task) {
-                  void onUpdateTaskConfig({ digitalTwinEnabled: enabled });
-                } else {
-                  onSetDigitalTwinEnabled(enabled);
-                  onSetAutomaticContext(true);
-                }
+    <ConnectorPicker
+      data={data}
+      value={task?.connectorIds || connectorIds}
+      onChange={
+        controlsLocked
+          ? undefined
+          : task
+            ? ids => {
+                void onUpdateTaskConfig({ connectorIds: ids });
               }
-        }
-        disabled={controlsLocked}
-      />
-    </>
+            : onSetConnectorIds
+      }
+      disabled={controlsLocked}
+    />
   );
 
   const compactComposer =

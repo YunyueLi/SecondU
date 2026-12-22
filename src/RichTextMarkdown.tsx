@@ -9,6 +9,11 @@ const contentComponents = {
   a: ({ href, children }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <LinkChip href={href}>{children}</LinkChip>
   ),
+  table: ({ children, ...props }: React.TableHTMLAttributes<HTMLTableElement>) => (
+    <div className="rich-table-wrap">
+      <table {...props}>{children}</table>
+    </div>
+  ),
   img: ({ src, alt }: React.ImgHTMLAttributes<HTMLImageElement>) => (
     <TextLink
       as="a"

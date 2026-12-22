@@ -216,8 +216,6 @@ test('legacy exploration review keeps the original identity and metadata without
     source = (
       await f.api('sources', { title: '万叶的经历原文', kind: 'document', text: fixtureText })
     ).value;
-  source.memoryImport = { filename: '万叶经历.md', sha256: 'fixture-original-digest' };
-  f.app.store.put('sources', source);
   const response = await f.api(`twin-building/sources/${source.id}/explore`, {
     idempotencyKey: 'legacy-explore',
   });

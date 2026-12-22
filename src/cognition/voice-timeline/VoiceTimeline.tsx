@@ -9,6 +9,7 @@ import {
   CloseBold,
   FileUpload,
   Filter,
+  Lock,
   PlayTriangle,
   Reload,
   Search,
@@ -35,6 +36,7 @@ import {
 } from './VoiceAudioPlayer';
 import { VoiceParticipantEditor, type VoiceAnnotationPatch } from './VoiceParticipantEditor';
 import { AudayConfigDialog, VoiceImportDialog } from './VoiceTimelineDialogs';
+import { readHashParam, twinVaultApi, usePrivateUnlock } from '../vault/useTwinVault';
 import './voice-timeline.css';
 
 type FilterTab = 'all' | 'pending' | 'auday' | 'import';
@@ -55,6 +57,7 @@ function formatDayHeading(dateStr: string): string {
 
 function sourceLabel(source: VoiceTimelineEpisodeSummary['source']): string {
   if (source === 'auday') return 'Auday';
+  if (source === 'memo') return t('语音备忘录', 'Voice Memo');
   if (source === 'import') return t('导入', 'Import');
   return t('示例', 'Sample');
 }
@@ -228,29 +231,70 @@ export function VoiceTimeline({
     toastTimerRef.current = window.setTimeout(() => setToastMessage(''), 2400);
   }, []);
 
+  const { unlocked: privateUnlocked, setUnlocked: setPrivateUnlocked } = usePrivateUnlock();
+  const [ftsHitIds, setFtsHitIds] = useState<Set<string> | null>(null);
   const filterIndicator = useSlidingIndicator(filterTab);
   const detailIndicator = useSlidingIndicator(detailTab);
 
-  const loadSnapshot = useCallback(async (preferredId?: string) => {
-    setError('');
-    try {
-      const next = await api<VoiceTimelineSnapshot>('/voice-timeline');
-      setSnapshot(next);
-      setSelectedId(current => {
-        if (preferredId && next.episodes.some(ep => ep.id === preferredId)) return preferredId;
-        if (current && next.episodes.some(ep => ep.id === current)) return current;
-        return next.episodes[0]?.id || '';
-      });
-    } catch (err) {
-      setError(messageOf(err));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadSnapshot = useCallback(
+    async (preferredId?: string) => {
+      setError('');
+      try {
+        const query = privateUnlocked ? '?includePrivate=1' : '';
+        const next = await api<VoiceTimelineSnapshot>(`/voice-timeline${query}`);
+        setSnapshot(next);
+        const hashEpisode = readHashParam('episode');
+        const targetId = preferredId || hashEpisode;
+        setSelectedId(current => {
+          if (targetId && next.episodes.some(ep => ep.id === targetId)) return targetId;
+          if (current && next.episodes.some(ep => ep.id === current)) return current;
+          return next.episodes[0]?.id || '';
+        });
+      } catch (err) {
+        setError(messageOf(err));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [privateUnlocked],
+  );
 
   useEffect(() => {
     void loadSnapshot();
   }, [loadSnapshot]);
+
+  useEffect(() => {
+    const onHash = () => {
+      const target = readHashParam('episode');
+      if (target) setSelectedId(target);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    const q = search.trim();
+    if (q.length < 2) {
+      setFtsHitIds(null);
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      void twinVaultApi
+        .searchVoice(q, { limit: 40, includePrivate: privateUnlocked })
+        .then(res => {
+          if (!active) return;
+          setFtsHitIds(new Set((res.hits || []).map(h => h.episodeId)));
+        })
+        .catch(() => {
+          if (active) setFtsHitIds(null);
+        });
+    }, 240);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [search, privateUnlocked]);
 
   // Fetch episode detail whenever selectedId changes
   useEffect(() => {
@@ -295,6 +339,7 @@ export function VoiceTimeline({
   }, [selectedId]);
 
   const episodes = snapshot?.episodes ?? [];
+  const hasMemoEpisodes = useMemo(() => episodes.some(ep => ep.source === 'memo'), [episodes]);
   const pendingCount = useMemo(
     () => episodes.filter(ep => ep.status === 'pending').length,
     [episodes],
@@ -305,10 +350,15 @@ export function VoiceTimeline({
     return episodes.filter(ep => {
       if (filterTab === 'pending' && ep.status !== 'pending') return false;
       if (filterTab === 'auday' && ep.source !== 'auday') return false;
-      if (filterTab === 'import' && ep.source !== 'import') return false;
+      if (
+        filterTab === 'import' &&
+        (hasMemoEpisodes ? ep.source !== 'memo' : ep.source !== 'import')
+      )
+        return false;
       if (personFilter && !ep.people.includes(personFilter)) return false;
       if (yearFilter && !ep.date.startsWith(yearFilter)) return false;
       if (!q) return true;
+      if (ftsHitIds?.has(ep.id)) return true;
       const haystack = [
         ep.title,
         ep.summary,
@@ -323,7 +373,7 @@ export function VoiceTimeline({
         .toLocaleLowerCase();
       return haystack.includes(q);
     });
-  }, [episodes, filterTab, personFilter, yearFilter, search]);
+  }, [episodes, filterTab, hasMemoEpisodes, personFilter, yearFilter, search, ftsHitIds]);
 
   const groupedDays = useMemo(() => {
     const groups: Array<{ date: string; episodes: VoiceTimelineEpisodeSummary[] }> = [];
@@ -705,6 +755,29 @@ export function VoiceTimeline({
               <Filter />
               {hasActiveFacetFilter && <span className="vt-btn-dot" aria-hidden="true" />}
             </button>
+            {(Boolean(snapshot?.config.hiddenPrivateCount) || privateUnlocked) && (
+              <button
+                type="button"
+                className={`vt-glass-icon-btn lg-surface${privateUnlocked ? ' is-active' : ''}`}
+                title={
+                  privateUnlocked
+                    ? t('私密片段已解锁（点击重新隐藏）', 'Private unlocked (click to lock)')
+                    : t(
+                        `已隐藏 ${snapshot?.config.hiddenPrivateCount ?? 0} 条私密片段（点击临时解锁）`,
+                        `${snapshot?.config.hiddenPrivateCount ?? 0} private hidden (click to unlock)`,
+                      )
+                }
+                aria-pressed={privateUnlocked}
+                aria-label={
+                  privateUnlocked
+                    ? t('重新隐藏私密片段', 'Lock private recordings')
+                    : t('解锁私密片段', 'Unlock private recordings')
+                }
+                onClick={() => setPrivateUnlocked(!privateUnlocked)}
+              >
+                <Lock aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               className="vt-glass-icon-btn lg-surface"
@@ -806,7 +879,7 @@ export function VoiceTimeline({
             type="search"
             className="vt-search-input"
             value={search}
-            placeholder={t('搜索标题、摘要、人物…', 'Search titles, summaries, people…')}
+            placeholder={t('搜索标题、正文、人物…', 'Search titles, transcripts, people…')}
             aria-label={t('搜索语音时间线', 'Search voice timeline')}
             onChange={event => setSearch(event.target.value)}
           />
@@ -841,7 +914,11 @@ export function VoiceTimeline({
                   : undefined,
               },
               { id: 'auday', label: 'Auday', dot: false },
-              { id: 'import', label: t('导入', 'Import'), dot: false },
+              {
+                id: 'import',
+                label: hasMemoEpisodes ? t('备忘录', 'Memos') : t('导入', 'Import'),
+                dot: false,
+              },
             ] as const
           ).map(tab => (
             <button

@@ -4,6 +4,8 @@ const {
   dialog,
   shell,
   Menu,
+  Tray,
+  nativeImage,
   ipcMain,
   desktopCapturer,
   systemPreferences,
@@ -13,6 +15,7 @@ const {
 const { installScreenShare } = require('./screen-share.cjs');
 const { installDirectoryPicker } = require('./directory-picker.cjs');
 const { installWindowState } = require('./window-state.cjs');
+const { installTrayPopover } = require('../desktop/tray-popover.cjs');
 const { createAppUpdater } = require('./updater.cjs');
 const { createQuitCoordinator, QuitBlocked } = require('./quit-coordinator.cjs');
 const {
@@ -57,6 +60,7 @@ let port = 58645;
 let origin = `http://127.0.0.1:${port}`;
 let backend;
 let mainWindow;
+let trayPopover;
 let screenShare;
 let backendReady = false;
 let quitting = false;
@@ -443,6 +447,28 @@ else {
       });
       openWindow();
       void startWindow();
+      trayPopover = installTrayPopover({
+        Tray,
+        BrowserWindow,
+        nativeImage,
+        nativeTheme,
+        ipcMain,
+        screen,
+        getOrigin: () => origin,
+        openMainView: hash => {
+          if (!restoreMainWindow() && !quitAttempt && !quitting && !fatalQuitError) {
+            openWindow();
+            void startWindow();
+          }
+          if (hash && mainWindow && !mainWindow.isDestroyed()) {
+            const safeHash = String(hash).replace(/^#/, '');
+            mainWindow.webContents
+              .executeJavaScript(`location.hash = ${JSON.stringify(safeHash)};`)
+              .catch(() => {});
+          }
+        },
+        requestQuit,
+      });
       app.on('activate', () => {
         if (
           !quitAttempt &&
@@ -466,6 +492,8 @@ else {
   app.on('before-quit', event => {
     if (allowQuit) {
       quitting = true;
+      trayPopover?.destroy?.();
+      trayPopover = undefined;
       return;
     }
     event.preventDefault();

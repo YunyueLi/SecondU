@@ -37,7 +37,7 @@ export const getViewTitles = (): Record<string, string> => {
 };
 
 export function routeNow() {
-  const [raw, id] = location.hash.slice(1).split('/');
+  const [raw, id] = location.hash.slice(1).split('?')[0].split('/');
   return {
     view: getViewTitles()[raw] ? raw : 'assistant',
     id: raw === 'finance' ? financeSection(id) : id,

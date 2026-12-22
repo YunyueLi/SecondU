@@ -1,0 +1,31 @@
+.reply-reaction-dialog {
+  max-width: 480px;
+}
+.reply-reaction-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.reply-reaction-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.reply-reaction-reasons button {
+  font-size: var(--hither-font-caption);
+}
+.reply-reaction-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.reply-reaction-error {
+  font-size: var(--hither-font-caption);
+  color: var(--color-text-danger);
+  max-width: 260px;
+  line-height: 1.5;
+}
+.message-actions button[aria-pressed='true'],
+.ag-message-actions button[aria-pressed='true'] {
+  color: var(--color-text);
+}

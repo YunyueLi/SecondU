@@ -58,7 +58,7 @@ test('reply reactions switch, persist, and revoke without creating personal know
     task = f.task(),
     message = task.messages.at(-1),
     route = `tasks/${task.id}/reaction`;
-  const counts = ['facts', 'sources', 'taskFeedback'].map(name => f.app.store.list(name).length);
+  const counts = ['facts', 'sources'].map(name => f.app.store.list(name).length);
   let result = await f.api(route, { messageId: message.id, value: 'up' });
   assert.equal(result.status, 200);
   assert.equal(result.value.reaction.value, 'up');
@@ -81,7 +81,7 @@ test('reply reactions switch, persist, and revoke without creating personal know
     /private-rating-only|personal_context/,
   );
   assert.deepEqual(
-    ['facts', 'sources', 'taskFeedback'].map(name => f.app.store.list(name).length),
+    ['facts', 'sources'].map(name => f.app.store.list(name).length),
     counts,
   );
   result = await f.api(route, { messageId: message.id, value: null });

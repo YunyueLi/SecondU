@@ -1,0 +1,110 @@
+/* Project picker button and popover menu — loaded directly by ProjectPicker so Home/New Chat always has full styles. */
+.project-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 200px;
+  height: 32px;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  padding-inline: 8px;
+  border-radius: 8px;
+}
+
+.project-picker svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.project-picker svg:last-child {
+  width: 12px;
+  height: 12px;
+}
+
+.project-picker > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-picker > span > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-picker > span > svg:last-child {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 800px) {
+  .project-picker {
+    max-width: 160px;
+  }
+}
+
+.project-picker-option {
+  font-size: 13px;
+  min-height: 36px;
+}
+
+.project-picker-option > div {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Hide SDK default heavy radio bullseye; use crisp right-aligned checkmark matching ModelPicker & ExecutionControls. */
+.project-picker-option > div > div:first-child {
+  display: none !important;
+}
+
+.project-picker-option-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.project-picker-option-copy > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.project-picker-option-copy > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 20px;
+}
+
+.project-picker-option-check {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--color-text);
+}
+
+.project-picker-option-check svg {
+  width: 15px;
+  height: 15px;
+}

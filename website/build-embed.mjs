@@ -4,7 +4,6 @@ import ts from 'typescript';
 import path from 'node:path';
 import { mkdir, cp, readFile, readdir, lstat } from 'node:fs/promises';
 import { exportCanonicalExamples } from './export-examples.mjs';
-import { portableMemoryDomain, portableMemoryImport } from './browser-memory.mjs';
 import { portableFinanceDates } from './browser-finance.mjs';
 import { createCanonicalExampleModule, partitionCanonicalExampleData } from './example-module.mjs';
 
@@ -23,15 +22,8 @@ export async function buildEmbeddedProduct({ root, output, base, artwork }) {
   );
   const isolatedStorage = path.join(directory, 'src/embed/storage.ts');
   const serverStore = path.join(root, 'server/store.mjs');
-  const memoryModule = path.join(root, 'server/memory-import.mjs');
   const portableModules = new Set(
-    ['personal-context.mjs', 'room-reactions.mjs', 'memory-import.mjs'].map(file =>
-      path.join(root, 'server', file),
-    ),
-  );
-  const memoryDomain = portableMemoryDomain(
-    await readFile(path.join(root, 'server/domain.mjs'), 'utf8'),
-    path.join(directory, 'src/embed/runtime-store.mjs'),
+    ['personal-context.mjs', 'room-reactions.mjs'].map(file => path.join(root, 'server', file)),
   );
   const examples = await exportCanonicalExamples();
   const partitionedExamples = partitionCanonicalExampleData(examples);
@@ -98,13 +90,8 @@ export async function buildEmbeddedProduct({ root, output, base, artwork }) {
             return '\0secondu-canonical-examples';
           if (source === 'virtual:secondu-development-examples')
             return '\0secondu-development-examples';
-          if (
-            [memoryModule, financeArithmetic].includes(importer?.split('?')[0]) &&
-            source === 'node:crypto'
-          )
+          if (importer?.split('?')[0] === financeArithmetic && source === 'node:crypto')
             return path.join(directory, 'src/embed/runtime-hash.mjs');
-          if (importer?.split('?')[0] === memoryModule && source === './domain.mjs')
-            return '\0secondu-memory-domain';
           if (
             importer &&
             portableModules.has(importer.split('?')[0]) &&
@@ -126,7 +113,6 @@ export async function buildEmbeddedProduct({ root, output, base, artwork }) {
             return createCanonicalExampleModule(partitionedExamples.initial);
           if (id === '\0secondu-development-examples')
             return createCanonicalExampleModule(partitionedExamples.development);
-          if (id === '\0secondu-memory-domain') return memoryDomain;
           if (id === '\0secondu-finance-dates') return financeDates;
         },
         transform(code, id) {
@@ -136,7 +122,6 @@ export async function buildEmbeddedProduct({ root, output, base, artwork }) {
               artwork?.rewriteSource(code, {
                 avatar: file === path.join(productRoot, 'UserAvatar.tsx'),
               }) ?? code;
-          if (file === memoryModule) return portableMemoryImport(code);
           if (file === path.join(productRoot, 'finance/model.ts'))
             code = code.replace(
               "export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());",
@@ -147,51 +132,6 @@ export async function buildEmbeddedProduct({ root, output, base, artwork }) {
               `import {financeFetch as __website_financeFetch} from ${JSON.stringify(financeApiAdapter)};\n` +
               code;
             code = code.replaceAll('fetch(financeUrl(', '__website_financeFetch(financeUrl(');
-          }
-          if (file === path.join(productRoot, 'cognition/PersonalOverview.tsx'))
-            code = code.replace(
-              'action={!data.profile.demo&&<MemoryImportEntry',
-              'action={<MemoryImportEntry',
-            );
-          if (file === path.join(productRoot, 'cognition/MemoryImport.tsx')) {
-            code =
-              `import {memoryExample as __website_memoryExample} from ${JSON.stringify(path.join(directory, 'src/embed/memory-example.ts'))};\nimport {downloadExampleFile as __website_download} from ${JSON.stringify(apiAdapter)};\n` +
-              code;
-            code = code.replace(
-              "const [file,setFile]=useState<File>();const [content,setContent]=useState('');",
-              'const [file,setFile]=useState<File>();const [content,setContent]=useState(__website_memoryExample);',
-            );
-            code = code.replace(
-              "useState<SourceChoice>('chatgpt')",
-              "useState<SourceChoice>('file')",
-            );
-            code = code
-              .replace(
-                '仅在本机读取你选择的内容，最大 256 KiB。不会登录其他账号或自动调用模型。',
-                '预填的是虚构示例。粘贴或手动选择的文件仅在本页内存中处理，刷新后清空；不会上传或调用模型，最大 256 KiB。',
-              )
-              .replace(
-                'Selected content is processed locally, up to 256 KiB. No account access or automatic model calls.',
-                'The prefilled context is fictional. Pasted or manually selected files stay in this page’s memory and clear on refresh. No upload or model calls; up to 256 KiB.',
-              );
-            code = code
-              .replace(
-                '下一步可调整背景、模型与操作权限。只有点击发送，才会开始真实任务。',
-                '下一步会带入本页的对话草稿。官网示例不会执行任务；实际运行请使用桌面版。',
-              )
-              .replace(
-                'Adjust context, model and permissions in the next step. A live task begins only after you press Send.',
-                'Continue to a conversation draft in this page. The website does not execute tasks; use the desktop app for a live run.',
-              );
-            code = code
-              .replaceAll(
-                "window.location.href=apiUrl('/digital-twin/export?format=json');",
-                "__website_download('/digital-twin/export?format=json');",
-              )
-              .replaceAll(
-                "window.location.href=apiUrl('/digital-twin/export?format=markdown');",
-                "__website_download('/digital-twin/export?format=markdown');",
-              );
           }
           // Vite's JSON plugin receives this exact configuration before converting
           // it to JS, so runtime code uses the same reviewed, prefixed assets.

@@ -1,0 +1,811 @@
+/* Apple Photos / Google Photos–grade Visual Memory Workspace */
+
+.vp-page {
+  gap: 18px;
+}
+
+.vp-sticky-dock {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: -6px calc(var(--page-padding-inline, 48px) * -1) 0;
+  padding: 12px var(--page-padding-inline, 48px);
+  border-radius: 0;
+  border-bottom: 0.5px solid var(--hither-sep);
+  background: color-mix(in srgb, var(--hither-canvas-solid) 88%, transparent);
+  -webkit-backdrop-filter: var(--hither-blur-chrome, blur(28px) saturate(180%));
+  backdrop-filter: var(--hither-blur-chrome, blur(28px) saturate(180%));
+}
+
+.vp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vp-search {
+  flex: 1 1 360px;
+  min-width: 220px;
+  height: 42px;
+}
+
+.vp-discovery-toggles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* People Faces Ribbon */
+.vp-people-ribbon {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+  scrollbar-width: none;
+}
+
+.vp-people-ribbon::-webkit-scrollbar {
+  display: none;
+}
+
+.vp-person-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 64px;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--hither-ink-2);
+  transition:
+    color 160ms,
+    transform 180ms var(--ease-continuity);
+}
+
+.vp-person-chip:hover {
+  color: var(--hither-ink);
+  transform: translateY(-1px);
+}
+
+.vp-person-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--hither-fill);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
+  transition: box-shadow 180ms var(--ease-continuity);
+}
+
+.vp-person-fallback {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--hither-ink-2);
+}
+
+.vp-person-chip.is-active .vp-person-avatar {
+  box-shadow:
+    0 0 0 2px var(--hither-canvas-solid),
+    0 0 0 4px var(--hither-ink);
+}
+
+.vp-person-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vp-person-name {
+  width: 100%;
+  font-size: 11.5px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vp-person-chip.is-active .vp-person-name {
+  color: var(--hither-ink);
+  font-weight: 600;
+}
+
+/* Places & Months Bar */
+.vp-places-ribbon,
+.vp-months-bar,
+.vp-active-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vp-month-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--hither-fill);
+  color: var(--hither-ink-2);
+  font-size: 12.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.vp-month-pill small {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--hither-ink-3);
+}
+
+.vp-month-pill:hover {
+  background: var(--hither-fill-hover, var(--hither-surface-hover));
+  color: var(--hither-ink);
+}
+
+.vp-month-pill.is-active {
+  background: var(--hither-ink);
+  color: var(--hither-canvas-solid, #fff);
+}
+
+.vp-month-pill.is-active small {
+  color: inherit;
+  opacity: 0.72;
+}
+
+/* Stage: Photo Wall + Right-Edge Proportional Timeline Scrubber */
+.vp-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  gap: 14px;
+  align-items: start;
+}
+
+.vp-wall {
+  --photo-row-h: 214px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.vp-wall.is-compact {
+  --photo-row-h: 138px;
+  gap: 22px;
+}
+
+.vp-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
+.vp-day-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vp-day-header h2 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  font-variant-numeric: tabular-nums;
+  color: var(--hither-ink);
+}
+
+.vp-day-places {
+  font-size: 12.5px;
+  color: var(--hither-ink-3);
+}
+
+/* Apple Photos Library Edge-to-Edge Uniform Grid */
+.vp-justified-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 4px;
+}
+
+.vp-wall.is-compact .vp-justified-grid {
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 3px;
+}
+
+/* Google Photos–style Natural Aspect-Ratio Justified Waterfall Mode */
+.vp-wall.is-justified .vp-justified-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.vp-wall.is-justified .vp-justified-grid::after {
+  content: '';
+  flex: 999 0 auto;
+}
+
+.vp-wall.is-justified .vp-tile {
+  aspect-ratio: auto;
+  width: auto;
+  height: var(--photo-row-h, 214px);
+  flex-grow: calc(var(--tile-ratio, 1) * 100);
+  flex-basis: calc(var(--photo-row-h, 214px) * var(--tile-ratio, 1));
+  max-width: min(100%, calc(var(--photo-row-h, 214px) * var(--tile-ratio, 1) * 1.45));
+}
+
+.vp-tile {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--hither-fill);
+  cursor: pointer;
+}
+
+.vp-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition:
+    opacity 240ms var(--ease-continuity),
+    transform 280ms var(--ease-continuity);
+}
+
+.vp-tile.is-loaded img {
+  opacity: 1;
+}
+
+.vp-tile:hover img {
+  transform: scale(1.03);
+}
+
+.vp-video-badge {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.56);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-fav-badge {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.42);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.vp-fav-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.vp-sentinel {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+  font-size: 12.5px;
+  color: var(--hither-ink-3);
+}
+
+/* Right-Edge Google Photos / Immich Proportional Timeline Scrubber */
+.vp-scrubber-col {
+  position: sticky;
+  top: 86px;
+  height: min(560px, calc(100vh - 148px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+
+.vp-scrubber-reset {
+  border: 0;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: var(--hither-ink);
+  color: var(--hither-canvas-solid, #fff);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.vp-scrubber-rail {
+  position: relative;
+  width: 44px;
+  flex: 1;
+  min-height: 240px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.vp-scrubber-track {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: 4px;
+  width: 2px;
+  border-radius: 9999px;
+  background: var(--hither-sep);
+  transition:
+    background 150ms ease,
+    width 150ms ease;
+}
+
+.vp-scrubber-rail:hover .vp-scrubber-track,
+.vp-scrubber-rail.is-dragging .vp-scrubber-track {
+  width: 3px;
+  background: var(--hither-sep-strong, rgba(120, 120, 128, 0.32));
+}
+
+.vp-scrubber-thumb {
+  position: absolute;
+  right: 1px;
+  width: 8px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--hither-ink);
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: transform 80ms ease;
+}
+
+.vp-scrubber-tick {
+  position: absolute;
+  right: 13px;
+  transform: translateY(-50%);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--hither-ink-3);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.vp-scrubber-tick.is-active {
+  color: var(--hither-ink);
+  font-weight: 600;
+}
+
+.vp-scrubber-callout {
+  position: absolute;
+  right: 52px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(20, 21, 26, 0.88);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    0 8px 24px -8px rgba(0, 0, 0, 0.42);
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.vp-scrubber-callout strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-scrubber-callout small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Years & Months Seamless Drilldown Grids */
+.vp-years-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.vp-year-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--hither-glass-card);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
+  text-align: left;
+  color: var(--hither-ink);
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-continuity),
+    background 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.vp-year-card:hover {
+  transform: translateY(-2px);
+  background: var(--hither-surface-hover, var(--hither-fill));
+  box-shadow: var(--hither-glass-rim-soft), var(--hither-shadow-sm);
+}
+
+.vp-year-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vp-year-card-head strong {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-year-card-head span {
+  font-size: 12px;
+  color: var(--hither-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-year-spark {
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.vp-year-spark > i {
+  flex: 1;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--hither-sep);
+}
+
+.vp-year-spark > i.has-data {
+  background: color-mix(in srgb, var(--hither-ink) 56%, transparent);
+}
+
+.vp-year-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--hither-ink-3);
+}
+
+.vp-year-bar {
+  flex: 1;
+  max-width: 96px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--hither-sep);
+  overflow: hidden;
+  display: block;
+}
+
+.vp-year-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--hither-ink);
+}
+
+.vp-months-directory {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.vp-month-year-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vp-months-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 10px;
+}
+
+.vp-month-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--hither-glass-card);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
+  color: var(--hither-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-continuity),
+    background 150ms ease;
+}
+
+.vp-month-card:hover {
+  transform: translateY(-1px);
+  background: var(--hither-surface-hover, var(--hither-fill));
+}
+
+.vp-month-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.vp-month-card-top strong {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-month-card-top span {
+  font-size: 12px;
+  color: var(--hither-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-month-card .vp-year-bar {
+  max-width: none;
+  width: 100%;
+}
+
+/* Full-Surface Luminous Frosted Optical Glass Photographic Cover Cards */
+.vp-year-card.has-cover,
+.vp-month-card.has-cover {
+  position: relative;
+  overflow: hidden;
+  min-height: 176px;
+  justify-content: space-between;
+  color: #111318;
+  background: var(--hither-glass-card, rgba(255, 255, 255, 0.72));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    inset 0 0 0 0.5px rgba(15, 23, 42, 0.08),
+    0 10px 26px -16px rgba(15, 23, 42, 0.16);
+  transition:
+    transform 260ms var(--ease-continuity),
+    box-shadow 260ms var(--ease-continuity);
+}
+
+.vp-month-card.has-cover {
+  min-height: 112px;
+}
+
+.vp-year-card.has-cover:hover,
+.vp-month-card.has-cover:hover {
+  background: var(--hither-glass-card, rgba(255, 255, 255, 0.76));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 0.5px rgba(15, 23, 42, 0.12),
+    0 16px 32px -16px rgba(15, 23, 42, 0.22);
+}
+
+.vp-cover-photo {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  object-fit: cover;
+  filter: blur(8px) saturate(1.24) brightness(1.06) contrast(0.98);
+  opacity: 0.72;
+  display: block;
+  transform: scale(1.02);
+  transition:
+    transform 480ms var(--ease-continuity),
+    filter 400ms var(--ease-continuity),
+    opacity 360ms var(--ease-continuity);
+}
+
+.vp-year-card.has-cover:hover .vp-cover-photo,
+.vp-month-card.has-cover:hover .vp-cover-photo {
+  transform: scale(1.06);
+  filter: blur(4px) saturate(1.3) brightness(1.04) contrast(1.02);
+  opacity: 0.84;
+}
+
+.vp-cover-smoked-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(
+      120% 90% at 14% 0%,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.24) 44%,
+      rgba(255, 255, 255, 0.08) 72%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(252, 253, 255, 0.52) 56%,
+      rgba(246, 247, 250, 0.68) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -0.5px 0 rgba(15, 23, 42, 0.06);
+  pointer-events: none;
+  transition: background 320ms var(--ease-continuity);
+}
+
+.vp-year-card.has-cover > :not(.vp-cover-photo):not(.vp-cover-smoked-glass),
+.vp-month-card.has-cover > :not(.vp-cover-photo):not(.vp-cover-smoked-glass) {
+  position: relative;
+  z-index: 2;
+}
+
+.vp-year-card.has-cover .vp-year-card-head strong,
+.vp-month-card.has-cover .vp-month-card-top strong {
+  color: rgba(15, 17, 23, 0.94);
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.72);
+}
+
+.vp-year-card.has-cover .vp-year-card-head span,
+.vp-year-card.has-cover .vp-year-card-foot,
+.vp-month-card.has-cover .vp-month-card-top span {
+  color: rgba(15, 17, 23, 0.68);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.64);
+}
+
+.vp-year-card.has-cover .vp-year-spark > i {
+  background: rgba(15, 17, 23, 0.14);
+}
+
+.vp-year-card.has-cover .vp-year-spark > i.has-data {
+  background: rgba(15, 17, 23, 0.74);
+  box-shadow: 0 1px 4px rgba(255, 255, 255, 0.35);
+}
+
+.vp-year-card.has-cover .vp-year-bar,
+.vp-month-card.has-cover .vp-year-bar {
+  background: rgba(15, 17, 23, 0.14);
+}
+
+.vp-year-card.has-cover .vp-year-bar > i,
+.vp-month-card.has-cover .vp-year-bar > i {
+  background: rgba(15, 17, 23, 0.8);
+}
+
+/* Dark theme: translucent dark frosted optical glass */
+[data-theme='dark'] .vp-year-card.has-cover,
+[data-theme='dark'] .vp-month-card.has-cover {
+  color: #ffffff;
+  background: #14151b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12),
+    0 12px 28px -16px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme='dark'] .vp-year-card.has-cover:hover,
+[data-theme='dark'] .vp-month-card.has-cover:hover {
+  background: #14151b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    0 16px 34px -16px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme='dark'] .vp-cover-photo {
+  filter: blur(8px) saturate(1.12) brightness(0.76) contrast(1.04);
+  opacity: 0.78;
+}
+
+[data-theme='dark'] .vp-year-card.has-cover:hover .vp-cover-photo,
+[data-theme='dark'] .vp-month-card.has-cover:hover .vp-cover-photo {
+  filter: blur(4px) saturate(1.18) brightness(0.84) contrast(1.04);
+  opacity: 0.88;
+}
+
+[data-theme='dark'] .vp-cover-smoked-glass {
+  background:
+    radial-gradient(
+      120% 90% at 14% 0%,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 44%,
+      rgba(255, 255, 255, 0) 70%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(16, 18, 24, 0.36) 0%,
+      rgba(16, 18, 24, 0.48) 56%,
+      rgba(12, 13, 18, 0.68) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.3);
+}
+
+[data-theme='dark'] .vp-year-card.has-cover .vp-year-card-head strong,
+[data-theme='dark'] .vp-month-card.has-cover .vp-month-card-top strong {
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='dark'] .vp-year-card.has-cover .vp-year-card-head span,
+[data-theme='dark'] .vp-year-card.has-cover .vp-year-card-foot,
+[data-theme='dark'] .vp-month-card.has-cover .vp-month-card-top span {
+  color: rgba(255, 255, 255, 0.76);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.36);
+}
+
+[data-theme='dark'] .vp-year-card.has-cover .vp-year-spark > i,
+[data-theme='dark'] .vp-year-card.has-cover .vp-year-bar,
+[data-theme='dark'] .vp-month-card.has-cover .vp-year-bar {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme='dark'] .vp-year-card.has-cover .vp-year-spark > i.has-data,
+[data-theme='dark'] .vp-year-card.has-cover .vp-year-bar > i,
+[data-theme='dark'] .vp-month-card.has-cover .vp-year-bar > i {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.24);
+}
+
+@media (max-width: 860px) {
+  .vp-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vp-scrubber-col {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .vp-justified-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .vp-wall.is-compact .vp-justified-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+}

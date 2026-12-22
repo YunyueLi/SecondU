@@ -5,7 +5,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { Store } from '../server/store.mjs';
 import { createEntity, assertDeletable } from '../server/domain.mjs';
-import { parsePortraitDraft } from '../src/cognition/portrait.ts';
 import { createSeed } from '../server/seed.mjs';
 import { createDemoExpansion } from '../server/demo-expansion.mjs';
 import { createDemoLife } from '../server/demo-life.mjs';
@@ -109,53 +108,6 @@ test('client timestamps and version history cannot replace server-owned provenan
   assert.equal(person.portrait.version, 1);
   assert.equal(person.portrait.history.length, 1);
   assert.notEqual(person.portrait.entries[0].recordedAt, '1900-01-01');
-});
-
-test('JSON application rejects malformed optional fields before replacing the editable draft', () => {
-  const draft = body().portrait,
-    original = structuredClone(draft),
-    sources = [{ id: 'source-a' }];
-  for (const patch of [
-    { note: {} },
-    { note: 0 },
-    { validFrom: {} },
-    { validTo: false },
-    { note: 'a'.repeat(2001) },
-    { statement: 'a'.repeat(5001) },
-    { id: ' ' },
-    { unexpected: 'lost on save' },
-    { validFrom: '2026-02-30' },
-    { validFrom: '2026-06', validTo: '2026-01' },
-    { sourceIds: Array(51).fill('source-a') },
-  ]) {
-    assert.throws(() =>
-      parsePortraitDraft(JSON.stringify({ ...draft, entries: [entry(patch)] }), sources),
-    );
-  }
-  assert.throws(() =>
-    parsePortraitDraft(
-      JSON.stringify({ ...draft, entries: [entry(), entry({ id: ' entry-a ' })] }),
-      sources,
-    ),
-  );
-  assert.deepEqual(draft, original);
-  const parsed = parsePortraitDraft(
-    JSON.stringify({
-      ...draft,
-      entries: [
-        entry({
-          note: 'A specific observation',
-          validFrom: '2024-02-29',
-          validTo: '2026',
-          sourceIds: ['source-a', 'source-a'],
-        }),
-      ],
-    }),
-    sources,
-  );
-  assert.equal(parsed[0].note, 'A specific observation');
-  assert.equal(parsed[0].validFrom, '2024-02-29');
-  assert.deepEqual(parsed[0].sourceIds, ['source-a']);
 });
 
 test('invalid optional notes fail instead of being silently discarded by persistence', t => {

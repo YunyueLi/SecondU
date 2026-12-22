@@ -1,11 +1,6 @@
 import type { TaskStatus } from './tasks';
 
-export type {
-  ContextRequest,
-  ContextPurpose,
-  FeedbackScope,
-  TaskFeedbackRecord,
-} from '../cognition-context';
+export type { ContextRequest, ContextPurpose } from '../cognition-context';
 
 export type FactKind =
   'preference' | 'value' | 'capability' | 'constraint' | 'identity' | 'decision';
@@ -22,14 +17,6 @@ export interface Source {
   captureId?: string;
   attachmentIds?: string[];
   upstreamSourceId?: string;
-  memoryImport?: { schemaVersion: 1; filename: string; sha256: string; importedAt: string };
-  activityImport?: {
-    format: 'hither.activity.v1';
-    sourceId: string;
-    filename: string;
-    sha256: string;
-    importedAt: string;
-  };
   import?: {
     platform: ChatImportPlatform;
     accountId: string;
@@ -138,25 +125,6 @@ export interface DailyActivity {
   sourceUrl?: string;
   reference?: string;
   demo: boolean;
-}
-
-export interface ActivityImportPreview {
-  previewId: string;
-  filename: string;
-  sha256: string;
-  sourceId: string;
-  counts: { total: number; added: number; duplicates: number };
-  items: DailyActivity[];
-  expiresAt: string;
-}
-
-export interface ActivityImportResult {
-  importId: string;
-  sourceId: string;
-  activityIds: string[];
-  added: number;
-  duplicates: number;
-  alreadyImported: boolean;
 }
 
 export interface ConversationMessage {

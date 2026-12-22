@@ -1,4 +1,4 @@
-export type VoiceTimelineSource = 'auday' | 'import' | 'demo';
+export type VoiceTimelineSource = 'auday' | 'memo' | 'import' | 'demo';
 
 export type VoiceTimelineParticipantStatus = 'confirmed' | 'unconfirmed' | 'solo' | 'ambient';
 
@@ -64,6 +64,7 @@ export interface VoiceTimelineEpisodeSummary {
   lineCount: number;
   charCount: number;
   hasAudio: boolean;
+  isPrivate?: boolean;
   demo?: boolean;
   highlights: VoiceTimelineHighlight[];
 }
@@ -90,6 +91,8 @@ export interface VoiceTimelineConfig {
   readOnlyAuday: boolean;
   overridesPath: string;
   overridesMatchedCount: number;
+  hiddenPrivateCount?: number;
+  privateUnlocked?: boolean;
 }
 
 export interface VoiceTimelineSnapshot {

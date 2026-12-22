@@ -2,21 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Bootstrap, LifeEvent, Attachment } from '../../shared/contracts';
 import { timelineFeed, type TimelineItem } from '../../shared/timeline-feed.mjs';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
-import { SegmentedControl } from '@openai/apps-sdk-ui/components/SegmentedControl';
 import { PlatformFilter } from './PlatformFilter';
-import {
-  Plus,
-  Edit,
-  ChevronDown,
-  ArrowRight,
-  MapPin,
-  FileUpload,
-} from '@openai/apps-sdk-ui/components/Icon';
+import { Plus, Edit, ChevronDown, ArrowRight, MapPin } from '@openai/apps-sdk-ui/components/Icon';
 import { Empty, PageHeading, PageToolbar, TaskBadge } from '../components';
 import { t, getLocale } from '../i18n';
-import { useDeveloperMode } from '../developerMode';
-import { ActivityImportDialog, DailyActivities } from './DailyActivityPanel';
-import { ComputerActivityDemo } from './ComputerActivityDemo';
 import { PlatformIcon } from './PlatformIcon';
 import { EventForm } from './TimelineEventForm';
 import { TimelineImages, TimelinePhotoViewer } from './TimelineMedia';
@@ -207,21 +196,16 @@ export function LifeTimeline({
   data,
   refs,
   onRefresh,
-  onAsk,
 }: {
   data: Bootstrap;
   refs: (ids: string[], compact?: boolean) => React.ReactNode;
   onRefresh: () => Promise<void>;
-  onAsk: (prompt: string) => void | Promise<void>;
 }) {
-  const [developerMode] = useDeveloperMode();
   const [scope, setScope] = useState<'all' | 'milestone' | 'note'>('all'),
     [platform, setPlatform] = useState('all');
-  const [editing, setEditing] = useState<LifeEvent | 'new'>(),
-    [importing, setImporting] = useState(false),
-    [computer, setComputer] = useState<'demo' | 'saved'>();
+  const [editing, setEditing] = useState<LifeEvent | 'new'>();
   const { containerRef: scopeTabsRef, indicatorProps: scopeTabIndicator } =
-    useSlidingIndicator<HTMLDivElement>(`${computer ? 'c' : 't'}:${scope}`);
+    useSlidingIndicator<HTMLDivElement>(scope);
   const [photos, setPhotos] = useState<{ images: Attachment[]; index: number }>();
   const [yearLimits, setYearLimits] = useState<Record<string, number>>({});
   const yearStateKey = spaceStorageKey('hither.timeline.expanded-years');
@@ -286,247 +270,168 @@ export function LifeTimeline({
           </div>
         }
       />
-      {developerMode && (
-        <div className="timeline-view-switch">
-          <SegmentedControl
-            value={computer ? 'computer' : 'timeline'}
-            onChange={value => setComputer(value === 'computer' ? 'demo' : undefined)}
-            aria-label={t('时间轴视图', 'Timeline view')}
-          >
-            <SegmentedControl.Option value="timeline">
-              {t('时间轴', 'Timeline')}
-            </SegmentedControl.Option>
-            <SegmentedControl.Option value="computer">
-              <span className="timeline-computer-tab-label">
-                {t('电脑活动', 'Computer activity')}
-                <small>Dev</small>
-              </span>
-            </SegmentedControl.Option>
-          </SegmentedControl>
-        </div>
-      )}
-      {computer ? (
-        <div className="timeline-computer-view">
-          <div className="timeline-computer-toolbar">
-            {computer === 'saved' && (
-              <Button
-                color="secondary"
-                variant="ghost"
-                size="sm"
-                onClick={() => setComputer('demo')}
-              >
-                {t('电脑活动演示', 'Computer activity demo')}
-              </Button>
-            )}
-          </div>
-          {computer === 'demo' ? (
-            <ComputerActivityDemo
-              hideTitle
-              onAsk={onAsk}
-              onRecords={() => setComputer('saved')}
-              onImport={() => setImporting(true)}
-              onAddNote={() => setEditing('new')}
-            />
-          ) : (
-            <DailyActivities
-              items={data.dailyActivities || []}
-              filter="all"
-              refs={refs}
-              onEdit={id => {
-                const event = data.events.find(item => item.id === id);
-                if (event) setEditing(event);
+      <PageToolbar className="life-timeline-toolbar" label={t('时间轴筛选', 'Timeline filters')}>
+        <div
+          ref={scopeTabsRef}
+          className="life-timeline-tabs sliding-tabs"
+          aria-label={t('记录类型', 'Record types')}
+        >
+          <span
+            className="sliding-tab-indicator sliding-tab-indicator--pill"
+            {...scopeTabIndicator}
+          />
+          {(
+            [
+              { value: 'all', label: t('全部', 'All') },
+              { value: 'milestone', label: t('人生经历', 'Milestones') },
+              { value: 'note', label: t('日常片段', 'Everyday') },
+            ] as const
+          ).map(item => (
+            <Button
+              key={item.value}
+              color="secondary"
+              variant="ghost"
+              selected={scope === item.value}
+              size="sm"
+              onClick={() => {
+                setScope(item.value);
               }}
-            />
-          )}
-        </div>
-      ) : (
-        <>
-          <PageToolbar
-            className="life-timeline-toolbar"
-            label={t('时间轴筛选', 'Timeline filters')}
-          >
-            <div
-              ref={scopeTabsRef}
-              className="life-timeline-tabs sliding-tabs"
-              aria-label={t('记录类型', 'Record types')}
             >
-              <span
-                className="sliding-tab-indicator sliding-tab-indicator--pill"
-                {...scopeTabIndicator}
-              />
-              {(
-                [
-                  { value: 'all', label: t('全部', 'All') },
-                  { value: 'milestone', label: t('人生经历', 'Milestones') },
-                  { value: 'note', label: t('日常片段', 'Everyday') },
-                ] as const
-              ).map(item => (
-                <Button
-                  key={item.value}
-                  color="secondary"
-                  variant="ghost"
-                  selected={scope === item.value}
-                  size="sm"
-                  onClick={() => {
-                    setScope(item.value);
-                  }}
-                >
-                  {item.label}
-                </Button>
-              ))}
-            </div>
-            <div className="timeline-filter-actions">
-              <PlatformFilter
-                label={t('筛选来源', 'Filter sources')}
-                value={platform}
-                options={platformOptions}
-                align="end"
-                onChange={value => {
-                  setPlatform(value);
-                }}
-              />
-              <Button
-                color="secondary"
-                variant="ghost"
-                uniform
-                size="sm"
-                aria-label={t('导入已有活动记录', 'Import saved activity')}
-                title={t('导入已有活动记录', 'Import saved activity')}
-                onClick={() => setImporting(true)}
-              >
-                <FileUpload />
-              </Button>
-            </div>
-          </PageToolbar>
-          {(data.profile.demo || filtered.length > 0) && (
-            <p className="timeline-scope-note">
-              {data.profile.demo ? (
-                t(
-                  '示例数据为虚构内容，新增记录仅保存在当前空间。',
-                  'Demo records are fictional. New entries stay in this space.',
-                )
-              ) : (
-                <span />
-              )}
-              <span>{t(`${filtered.length} 条`, `${filtered.length} records`)}</span>
-            </p>
+              {item.label}
+            </Button>
+          ))}
+        </div>
+        <div className="timeline-filter-actions">
+          <PlatformFilter
+            label={t('筛选来源', 'Filter sources')}
+            value={platform}
+            options={platformOptions}
+            align="end"
+            onChange={value => {
+              setPlatform(value);
+            }}
+          />
+        </div>
+      </PageToolbar>
+      {(data.profile.demo || filtered.length > 0) && (
+        <p className="timeline-scope-note">
+          {data.profile.demo ? (
+            t(
+              '示例数据为虚构内容，新增记录仅保存在当前空间。',
+              'Demo records are fictional. New entries stay in this space.',
+            )
+          ) : (
+            <span />
           )}
-          <div className="timeline-stream">
-            {years.map(group => {
-              const expanded = timelineYearIsOpen(group.year, expandedYears, currentYear);
-              const yearLabel =
-                group.year === 'undated'
-                  ? t('日期未注明', 'Undated')
-                  : fullTimelineDate(group.year);
-              const limit = yearLimits[group.year] || 60;
-              const visible = group.items.slice(0, limit);
-              const dates = [...new Set(visible.map(item => item.date))];
-              return (
-                <section className="timeline-year-group" data-year={group.year} key={group.year}>
-                  <h2>
-                    <button
-                      type="button"
-                      className="timeline-year-toggle"
-                      aria-expanded={expanded}
-                      aria-controls={`timeline-year-${group.year}`}
-                      aria-label={
-                        expanded
-                          ? t(`收起${yearLabel}`, `Collapse ${yearLabel}`)
-                          : t(`展开${yearLabel}`, `Expand ${yearLabel}`)
-                      }
-                      onClick={() =>
-                        setExpandedYears(values => ({ ...values, [group.year]: !expanded }))
-                      }
-                    >
-                      <span className="timeline-year-label">{yearLabel}</span>
-                      <span className="timeline-year-overview">
-                        <span>
-                          {t(`${group.items.length} 条记录`, `${group.items.length} records`)}
-                        </span>
-                        <span className="timeline-year-preview">
-                          {group.titles.join(t('、', ', '))}
-                        </span>
-                      </span>
-                      <ChevronDown />
-                    </button>
-                  </h2>
-                  <div
-                    id={`timeline-year-${group.year}`}
-                    className="timeline-year-records"
-                    hidden={!expanded}
-                  >
-                    {expanded && (
-                      <>
-                        {dates.map(date => (
-                          <section
-                            className="timeline-date-group"
-                            key={date}
-                            aria-label={date ? fullTimelineDate(date) : yearLabel}
-                          >
-                            <h3 className="timeline-date">
-                              <time dateTime={date || undefined}>
-                                {date ? fullTimelineDate(date) : yearLabel}
-                              </time>
-                            </h3>
-                            <div className="timeline-date-moments">
-                              {visible
-                                .filter(item => item.date === date)
-                                .map(item => (
-                                  <Moment
-                                    key={item.id}
-                                    item={item}
-                                    data={data}
-                                    refs={refs}
-                                    onEdit={setEditing}
-                                    onPhotos={(images, index) => setPhotos({ images, index })}
-                                  />
-                                ))}
-                            </div>
-                          </section>
-                        ))}
-                        {group.items.length > limit && (
-                          <Button
-                            className="timeline-more"
-                            color="secondary"
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              setYearLimits(values => ({ ...values, [group.year]: limit + 60 }))
-                            }
-                          >
-                            {t(
-                              `展开这一年更早的 ${Math.min(60, group.items.length - limit)} 条`,
-                              `Show ${Math.min(60, group.items.length - limit)} earlier records from this year`,
-                            )}
-                            <ChevronDown />
-                          </Button>
+          <span>{t(`${filtered.length} 条`, `${filtered.length} records`)}</span>
+        </p>
+      )}
+      <div className="timeline-stream">
+        {years.map(group => {
+          const expanded = timelineYearIsOpen(group.year, expandedYears, currentYear);
+          const yearLabel =
+            group.year === 'undated' ? t('日期未注明', 'Undated') : fullTimelineDate(group.year);
+          const limit = yearLimits[group.year] || 60;
+          const visible = group.items.slice(0, limit);
+          const dates = [...new Set(visible.map(item => item.date))];
+          return (
+            <section className="timeline-year-group" data-year={group.year} key={group.year}>
+              <h2>
+                <button
+                  type="button"
+                  className="timeline-year-toggle"
+                  aria-expanded={expanded}
+                  aria-controls={`timeline-year-${group.year}`}
+                  aria-label={
+                    expanded
+                      ? t(`收起${yearLabel}`, `Collapse ${yearLabel}`)
+                      : t(`展开${yearLabel}`, `Expand ${yearLabel}`)
+                  }
+                  onClick={() =>
+                    setExpandedYears(values => ({ ...values, [group.year]: !expanded }))
+                  }
+                >
+                  <span className="timeline-year-label">{yearLabel}</span>
+                  <span className="timeline-year-overview">
+                    <span>
+                      {t(`${group.items.length} 条记录`, `${group.items.length} records`)}
+                    </span>
+                    <span className="timeline-year-preview">
+                      {group.titles.join(t('、', ', '))}
+                    </span>
+                  </span>
+                  <ChevronDown />
+                </button>
+              </h2>
+              <div
+                id={`timeline-year-${group.year}`}
+                className="timeline-year-records"
+                hidden={!expanded}
+              >
+                {expanded && (
+                  <>
+                    {dates.map(date => (
+                      <section
+                        className="timeline-date-group"
+                        key={date}
+                        aria-label={date ? fullTimelineDate(date) : yearLabel}
+                      >
+                        <h3 className="timeline-date">
+                          <time dateTime={date || undefined}>
+                            {date ? fullTimelineDate(date) : yearLabel}
+                          </time>
+                        </h3>
+                        <div className="timeline-date-moments">
+                          {visible
+                            .filter(item => item.date === date)
+                            .map(item => (
+                              <Moment
+                                key={item.id}
+                                item={item}
+                                data={data}
+                                refs={refs}
+                                onEdit={setEditing}
+                                onPhotos={(images, index) => setPhotos({ images, index })}
+                              />
+                            ))}
+                        </div>
+                      </section>
+                    ))}
+                    {group.items.length > limit && (
+                      <Button
+                        className="timeline-more"
+                        color="secondary"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setYearLimits(values => ({ ...values, [group.year]: limit + 60 }))
+                        }
+                      >
+                        {t(
+                          `展开这一年更早的 ${Math.min(60, group.items.length - limit)} 条`,
+                          `Show ${Math.min(60, group.items.length - limit)} earlier records from this year`,
                         )}
-                      </>
+                        <ChevronDown />
+                      </Button>
                     )}
-                  </div>
-                </section>
-              );
-            })}
-            {!filtered.length && (
-              <Empty
-                title={t('暂无记录', 'No records yet')}
-                description={t(
-                  '可添加生活事件、照片，或导入外部活动记录。',
-                  'Add events and photos, or import activity records.',
+                  </>
                 )}
-                action={
-                  <Button color="secondary" variant="outline" onClick={() => setEditing('new')}>
-                    {t('新建记录', 'New record')}
-                  </Button>
-                }
-              />
-            )}
-          </div>
-        </>
-      )}
-      {importing && (
-        <ActivityImportDialog onClose={() => setImporting(false)} onRefresh={onRefresh} />
-      )}
+              </div>
+            </section>
+          );
+        })}
+        {!filtered.length && (
+          <Empty
+            title={t('暂无记录', 'No records yet')}
+            description={t('可添加生活事件与照片记录。', 'Add life events and photo records.')}
+            action={
+              <Button color="secondary" variant="outline" onClick={() => setEditing('new')}>
+                {t('新建记录', 'New record')}
+              </Button>
+            }
+          />
+        )}
+      </div>
       {editing && (
         <EventForm
           event={editing === 'new' ? undefined : editing}

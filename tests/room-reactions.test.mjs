@@ -76,9 +76,7 @@ test('message reactions add, persist, coexist, and revoke idempotently without c
     room = f.room(),
     message = room.messages[1],
     route = `agent-rooms/${room.id}/reactions`;
-  const counts = ['tasks', 'facts', 'sources', 'taskFeedback'].map(
-    name => f.app.store.list(name).length,
-  );
+  const counts = ['tasks', 'facts', 'sources'].map(name => f.app.store.list(name).length);
   let response = await f.api(route, { messageId: message.id, emoji: '👍', active: true });
   assert.equal(response.status, 200);
   assert.deepEqual(
@@ -125,7 +123,7 @@ test('message reactions add, persist, coexist, and revoke idempotently without c
     200,
   );
   assert.deepEqual(
-    ['tasks', 'facts', 'sources', 'taskFeedback'].map(name => f.app.store.list(name).length),
+    ['tasks', 'facts', 'sources'].map(name => f.app.store.list(name).length),
     counts,
   );
   assert.equal(f.executions, 0);

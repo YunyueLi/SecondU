@@ -72,7 +72,6 @@ test('the desktop runtime allowlist covers all packaged source imports', async (
       visit(source);
     }
   assert.ok(dependencies.has('fast-xml-parser'));
-  assert.ok(dependencies.has('@modelcontextprotocol/server'));
 });
 
 test('packaged service starts and reads finance with only its copied production runtime', async t => {
@@ -133,10 +132,6 @@ test('packaged service starts and reads finance with only its copied production 
   assert.match(result.stdout, /Independent packaged service and XML runtime passed/);
   const top = await readdir(path.join(packaged, 'node_modules'));
   assert.ok(!top.includes('typescript') && !top.includes('react') && !top.includes('electron'));
-  assert.deepEqual(
-    (await readdir(path.join(packaged, 'node_modules', '@modelcontextprotocol'))).sort(),
-    ['core', 'server'],
-  );
 });
 
 test('runtime packaging rejects missing, changed, development and unreviewed dependencies before copying', async t => {

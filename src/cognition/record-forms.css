@@ -2,9 +2,6 @@
   width: min(540px, calc(100vw - 32px));
   padding: 24px;
 }
-.dialog-overlay .app-dialog.record-dialog.person-portrait-form {
-  width: min(740px, calc(100vw - 32px));
-}
 .record-dialog .record-form {
   gap: 18px;
 }

@@ -5,11 +5,6 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Store } from '../../server/store.mjs';
 import { createEntity } from '../../server/domain.mjs';
-import {
-  previewMemoryImport,
-  commitMemoryImport,
-  reviewMemoryImport,
-} from '../../server/memory-import.mjs';
 import { personalContextFor, contextSourceRecords } from '../../server/personal-context.mjs';
 import { evidenceFor } from '../../server/runner.mjs';
 import { CAPABILITIES, FORMAL_CASES, PILOT_CASES } from './v2-cases.mjs';
@@ -23,11 +18,20 @@ const sourceFiles = [
   'benchmarks/context/v2-cases.mjs',
   'benchmarks/context/suite-v2.mjs',
   'benchmarks/context/retrieval-v2.mjs',
-  'server/memory-import.mjs',
   'server/domain.mjs',
   'server/personal-context.mjs',
   'server/runner.mjs',
 ];
+const LAYER_KIND = {
+  facts: 'identity',
+  preferences: 'preference',
+  goals: 'preference',
+  constraints: 'constraint',
+  values: 'value',
+  capabilities: 'capability',
+  decisions: 'decision',
+  notes: 'preference',
+};
 // Replay authored event time through the unmodified synchronous production
 // functions. No historical timestamps are inferred from evaluator answers.
 function withFixtureClock(iso, callback) {
@@ -124,30 +128,37 @@ function materialize(spec) {
             ...(event.supersedes ? { supersedes: `${spec.id}:${event.supersedes}` } : {}),
           },
         };
-        const content = JSON.stringify(document),
-          preview = previewMemoryImport(store, {
-            filename: `${spec.id}-${event.key}.json`,
-            content,
-          });
-        if (preview.candidates.length !== 1)
-          throw new Error(`Expected one imported event: ${spec.id}:${event.key}`);
-        let imported;
+        const content = JSON.stringify(document);
+        const source = createEntity(store, 'sources', {
+          title: `${spec.id}-${event.key}.json`,
+          kind: 'document',
+          text: content,
+        });
+        source.id = `source-${sha(`${spec.id}:${event.key}:${content}`).slice(0, 16)}`;
+        store.put('sources', source);
+        const candidate = createEntity(store, 'facts', {
+          kind: LAYER_KIND[event.layer] ?? 'preference',
+          statement: event.statement,
+          status: 'candidate',
+          sourceIds: [source.id],
+        });
+        candidate.id = `fact-${sha(`${spec.id}:${event.key}:${event.statement}`).slice(0, 16)}`;
+        store.put('facts', candidate);
         if (event.status === 'confirmed' && !event.supersedes && !event.otherPerson) {
-          imported = reviewMemoryImport(store, {
-            previewId: preview.previewId,
-            confirmed: true,
-            entries: preview.candidates.map(row => ({
-              id: row.id,
-              layer: row.layer,
-              statement: row.statement,
-            })),
-          });
-          factByField.set(event.field, imported.factIds[0]);
-        } else
-          imported = commitMemoryImport(store, {
-            previewId: preview.previewId,
-            candidateIds: preview.candidates.map(row => row.id),
-          });
+          const confirmed = createEntity(
+            store,
+            'facts',
+            {
+              baseVersion: candidate.version,
+              status: 'confirmed',
+              reason: 'Synthetic subject confirmed this entry.',
+            },
+            candidate,
+          );
+          store.put('facts', confirmed);
+          factByField.set(event.field, confirmed.id);
+        }
+        const imported = { sourceId: source.id, factIds: [candidate.id] };
         eventSources[event.key] = imported.sourceId;
         records.push({ event, sourceId: imported.sourceId, document });
         if (event.supersedes) {

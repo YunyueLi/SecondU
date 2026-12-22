@@ -2,15 +2,7 @@ import { createHash } from 'node:crypto';
 import { HttpError } from '../store.mjs';
 import { publicConnector, saveConnector, deleteConnector } from '../connectors.mjs';
 import { previewChatImport, commitChatImport } from '../imports.mjs';
-import {
-  previewMemoryImport,
-  commitMemoryImport,
-  reviewMemoryImport,
-  digitalTwinPackage,
-  digitalTwinMarkdown,
-  digitalTwinContext,
-} from '../memory-import.mjs';
-import { dailyActivity, previewActivityImport, commitActivityImport } from '../daily-activity.mjs';
+import { dailyActivity } from '../daily-activity.mjs';
 import { respond } from '../http-utils.mjs';
 
 export async function handleFinanceCallback(ctx, { req, res, url, parts, method }) {
@@ -55,15 +47,38 @@ export async function handleIntegrationsRoutes(
     connectors,
     im,
     imSetup,
-    twinMcpGrants,
     finance,
     voiceTimeline,
+    twinVault,
     delegations,
     remoteComputers,
   } = ctx;
+  if (resource === 'twin-vault') {
+    const routePath = `/${parts.slice(1).join('/')}`;
+    if (await twinVault.handle(req, res, url, routePath, body)) return true;
+    throw new HttpError(404, '本地数字分身库接口不存在。', 'not_found');
+  }
   if (resource === 'voice-timeline') {
     if (parts.length === 2 && method === 'GET') {
-      respond(res, 200, voiceTimeline.snapshot());
+      respond(
+        res,
+        200,
+        await voiceTimeline.snapshot({
+          includePrivate: url.searchParams.get('includePrivate') === '1',
+        }),
+      );
+      return true;
+    }
+    if (key === 'search' && parts.length === 3 && method === 'GET') {
+      respond(
+        res,
+        200,
+        await voiceTimeline.searchTranscripts(
+          url.searchParams.get('q') || '',
+          Number(url.searchParams.get('limit') || 30),
+          { includePrivate: url.searchParams.get('includePrivate') === '1' },
+        ),
+      );
       return true;
     }
     if (key === 'audio' && parts.length === 3 && (method === 'GET' || method === 'HEAD')) {
@@ -71,11 +86,11 @@ export async function handleIntegrationsRoutes(
       return true;
     }
     if (key === 'episodes' && parts.length === 4 && method === 'GET') {
-      respond(res, 200, voiceTimeline.getEpisode(parts[3]));
+      respond(res, 200, await voiceTimeline.getEpisode(parts[3]));
       return true;
     }
     if (key === 'episodes' && parts.length === 5 && parts[4] === 'annotation' && method === 'PUT') {
-      respond(res, 200, voiceTimeline.annotate(parts[3], body));
+      respond(res, 200, await voiceTimeline.annotate(parts[3], body));
       return true;
     }
     if (key === 'episodes' && parts.length === 4 && method === 'DELETE') {
@@ -83,15 +98,15 @@ export async function handleIntegrationsRoutes(
       return true;
     }
     if (key === 'import' && parts.length === 3 && method === 'POST') {
-      respond(res, 201, voiceTimeline.importEpisode(body));
+      respond(res, 201, await voiceTimeline.importEpisode(body));
       return true;
     }
     if (key === 'import-annotations' && parts.length === 3 && method === 'POST') {
-      respond(res, 200, voiceTimeline.importAnnotations(body));
+      respond(res, 200, await voiceTimeline.importAnnotations(body));
       return true;
     }
     if (key === 'config' && parts.length === 3 && method === 'PUT') {
-      respond(res, 200, voiceTimeline.updateConfig(body));
+      respond(res, 200, await voiceTimeline.updateConfig(body));
       return true;
     }
     throw new HttpError(404, '语音时间线接口不存在。', 'not_found');
@@ -170,30 +185,6 @@ export async function handleIntegrationsRoutes(
     respond(res, 200, dailyActivity(store));
     return true;
   }
-  if (resource === 'imports' && key === 'memory' && method === 'POST' && parts.length === 4) {
-    if (action === 'preview') {
-      respond(res, 200, previewMemoryImport(store, body));
-      return true;
-    }
-    if (action === 'commit') {
-      respond(res, 200, commitMemoryImport(store, body));
-      return true;
-    }
-    if (action === 'review') {
-      respond(res, 200, reviewMemoryImport(store, body));
-      return true;
-    }
-  }
-  if (resource === 'imports' && key === 'activity' && method === 'POST') {
-    if (action === 'preview') {
-      respond(res, 200, previewActivityImport(store, body));
-      return true;
-    }
-    if (action === 'commit') {
-      respond(res, 200, commitActivityImport(store, body.previewId));
-      return true;
-    }
-  }
   if (resource === 'imports' && key === 'chat' && method === 'POST') {
     if (action === 'preview') {
       respond(res, 200, previewChatImport(store, body));
@@ -211,43 +202,6 @@ export async function handleIntegrationsRoutes(
     const result = await imSetup.handle({ method, key, action, body });
     respond(res, result.status, result.data);
     return true;
-  }
-  if (resource === 'digital-twin' && key === 'mcp-grants') {
-    if (method === 'GET' && parts.length === 3) {
-      respond(res, 200, policy === 'showcase' ? [] : twinMcpGrants.list());
-      return true;
-    }
-    if (policy === 'showcase')
-      throw new HttpError(403, '请在个人空间中创建外部 AI 授权。', 'showcase_read_only');
-    if (method === 'POST' && parts.length === 3) {
-      respond(res, 201, twinMcpGrants.create(body));
-      return true;
-    }
-    if (method === 'PUT' && parts.length === 4) {
-      respond(res, 200, twinMcpGrants.setEnabled(action, body));
-      return true;
-    }
-    throw new HttpError(405, '授权不支持该操作。', 'mcp_grant_method');
-  }
-  if (resource === 'digital-twin' && parts.length === 3) {
-    if (key === 'export' && method === 'GET') {
-      const format = url.searchParams.get('format') ?? 'json';
-      if (!['json', 'markdown'].includes(format))
-        throw new HttpError(400, '导出格式须为 json 或 markdown。', 'memory_export_format');
-      const data = digitalTwinPackage(store);
-      respond(res, 200, format === 'markdown' ? digitalTwinMarkdown(data) : data, {
-        'Content-Type':
-          format === 'markdown'
-            ? 'text/markdown; charset=utf-8'
-            : 'application/json; charset=utf-8',
-        'Content-Disposition': `attachment; filename="secondu-digital-twin.${format === 'markdown' ? 'md' : 'json'}"`,
-      });
-      return true;
-    }
-    if (key === 'context' && method === 'POST') {
-      respond(res, 200, digitalTwinContext(store, body));
-      return true;
-    }
   }
   if (resource === 'im-connections') {
     if (method === 'GET' && !key) {

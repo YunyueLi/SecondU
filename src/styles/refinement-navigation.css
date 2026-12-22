@@ -302,6 +302,7 @@
 
 /* The shell moves as one continuous panel; dragging still follows the pointer. */
 .app-sidebar {
+  overflow-x: clip;
   transition:
     width var(--dur-continuity-panel, 220ms) var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)),
     padding var(--dur-continuity-panel, 220ms)

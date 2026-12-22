@@ -4,7 +4,6 @@ import { Button } from '@openai/apps-sdk-ui/components/Button';
 import { SegmentedControl } from '@openai/apps-sdk-ui/components/SegmentedControl';
 import { ArrowRight, CloseBold, Edit } from '@openai/apps-sdk-ui/components/Icon';
 import { t } from '../i18n';
-import { PortraitView } from './PortraitView';
 import { displayRole } from './display';
 import { UserAvatar } from '../UserAvatar';
 
@@ -90,18 +89,8 @@ function PersonContent({
   const [tab, setTab] = useState('overview');
   const [expanded, setExpanded] = useState(false);
   const related = relationships.filter(r => r.from === person.id || r.to === person.id);
-  const normalize = (text: string) => text.replace(/\s+/g, '').trim();
-  const entries = person.portrait?.entries || [];
-  // When the same text has a structured status and source, keep that version.
-  const duplicateBio = entries.some(
-    entry => normalize(entry.statement) === normalize(person.description || ''),
-  );
   const sourceIds = [
-    ...new Set([
-      ...person.sourceIds,
-      ...entries.flatMap(entry => entry.sourceIds),
-      ...related.flatMap(relation => relation.sourceIds),
-    ]),
+    ...new Set([...person.sourceIds, ...related.flatMap(relation => relation.sourceIds)]),
   ];
   return (
     <>
@@ -165,7 +154,7 @@ function PersonContent({
       <div className="person-inspector-content" key={tab}>
         {tab === 'overview' ? (
           <>
-            {person.description && !duplicateBio && (
+            {person.description ? (
               <section className="person-inspector-intro">
                 <h3>{t('简介', 'About')}</h3>
                 <p className={`person-inspector-bio ${expanded ? 'is-expanded' : ''}`}>
@@ -181,11 +170,7 @@ function PersonContent({
                   </button>
                 )}
               </section>
-            )}
-            {entries.length > 0 && (
-              <PortraitView person={person} refs={refs} relationships={related} compact />
-            )}
-            {!person.description && !entries.length && (
+            ) : (
               <p className="person-inspector-empty">
                 {t('还没有人物简介。', 'No profile notes yet.')}
               </p>

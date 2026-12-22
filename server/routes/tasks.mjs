@@ -3,7 +3,6 @@ import { programArguments } from '../workflow-program.mjs';
 import { reviseTaskMessage } from '../message-revisions.mjs';
 import { approvalMode } from '../execution-settings.mjs';
 import { normalizeContextRequest, personalContextFor } from '../personal-context.mjs';
-import { feedbackRecord, taskFeedback, saveTaskFeedback } from '../task-learning.mjs';
 import { connectorSelection } from '../connectors.mjs';
 import { HttpError, collections, now } from '../store.mjs';
 import { publicProject, listProjectFiles } from '../projects.mjs';
@@ -81,10 +80,6 @@ export async function handleTasksRoutes(
     }
     throw new HttpError(405, '会话历史保留，不支持该操作。');
   }
-  if (resource === 'task-feedback' && key && method === 'GET') {
-    respond(res, 200, feedbackRecord(store, key));
-    return true;
-  }
   if (resource === 'tasks') {
     if (key && store.get('tasks', key)?.remoteExecution) {
       if (method === 'GET' && action === 'remote') {
@@ -108,14 +103,6 @@ export async function handleTasksRoutes(
     }
     if (method === 'GET' && action === 'context') {
       respond(res, 200, personalContextFor(store, store.require('tasks', key)));
-      return true;
-    }
-    if (method === 'GET' && action === 'feedback') {
-      respond(res, 200, taskFeedback(store, key));
-      return true;
-    }
-    if (method === 'POST' && action === 'feedback') {
-      respond(res, 201, saveTaskFeedback(store, key, body));
       return true;
     }
     if (method === 'PUT' && action === 'reaction') {

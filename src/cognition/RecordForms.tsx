@@ -9,8 +9,6 @@ import { Dialog, ErrorNotice, Field } from '../components';
 import { write, messageOf } from '../api';
 import type { Bootstrap, Person, Relationship } from '../../shared/contracts';
 import { displayRole } from './display';
-import { PortraitEditor } from './PortraitEditor';
-import { portraitDraft } from './portrait';
 import { SourceSelectField } from './SourceSelectField';
 import './record-forms.css';
 
@@ -29,26 +27,24 @@ export function PersonForm({
     [role, setRole] = useState(person?.role || ''),
     [description, setDescription] = useState(person?.description || ''),
     [sources, setSources] = useState(person?.sourceIds || []),
-    [entries, setEntries] = useState(person?.portrait?.entries || []),
-    [jsonEditing, setJsonEditing] = useState(false),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
-  const snapshot = JSON.stringify([name, role, description, sources, entries]);
+  const snapshot = JSON.stringify([name, role, description, sources]);
   const [baseline, setBaseline] = useState(snapshot);
   useUnsavedChanges({ unsaved: snapshot !== baseline, busy });
   return (
     <Dialog
-      title={person ? t('编辑人物画像', 'Edit person profile') : t('添加人物', 'Add person')}
+      title={person ? t('编辑人物资料', 'Edit person profile') : t('添加人物', 'Add person')}
       onClose={() => {
         if (!busy) onClose();
       }}
-      className="record-dialog person-portrait-form"
+      className="record-dialog"
     >
       <form
         className="cog-stack record-form"
         onSubmit={async event => {
           event.preventDefault();
-          if (jsonEditing || busy) return;
+          if (busy) return;
           setBusy(true);
           setError('');
           try {
@@ -59,8 +55,6 @@ export function PersonForm({
                 role,
                 description,
                 sourceIds: sources,
-                portrait: portraitDraft(entries),
-                basePortraitVersion: person?.portrait?.version ?? 0,
               },
               person ? 'PUT' : 'POST',
             );
@@ -112,26 +106,13 @@ export function PersonForm({
             sources={data.sources}
             onChange={setSources}
           />
-          <PortraitEditor
-            entries={entries}
-            onChange={setEntries}
-            sources={data.sources}
-            disabled={busy}
-            onJsonEditing={setJsonEditing}
-          />
-          <p className="portrait-editor-note">
-            {t(
-              '人物关系在关系图谱中单独维护，个人画像信息保存在本地。',
-              'Relationships are managed in the relationship graph. Profile details are stored locally.',
-            )}
-          </p>
         </fieldset>
         <ErrorNotice error={error} />
         <div className="record-actions">
           <Button type="button" color="secondary" variant="ghost" disabled={busy} onClick={onClose}>
             {t('取消', 'Cancel')}
           </Button>
-          <Button type="submit" color="primary" disabled={busy || jsonEditing} loading={busy}>
+          <Button type="submit" color="primary" disabled={busy} loading={busy}>
             {t('保存人物', 'Save person')}
           </Button>
         </div>

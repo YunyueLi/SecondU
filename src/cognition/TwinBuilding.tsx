@@ -43,7 +43,7 @@ export function TwinBuilding({
   const [showAll, setShowAll] = useState(false),
     [recordsOpen, setRecordsOpen] = useState(false);
   const [entryMode, setEntryMode] = useState<'write' | null>(null);
-  const [importMode, setImportMode] = useState<'chat' | 'memory' | 'text' | 'media' | null>(null);
+  const [importMode, setImportMode] = useState<'text' | 'media' | null>(null);
   const composer = useRef<HTMLTextAreaElement>(null),
     detail = useRef<HTMLDivElement>(null);
   const attachments = useAttachments({ contextKey: 'twin-building', maxFiles: 6 });
@@ -93,6 +93,10 @@ export function TwinBuilding({
       location.hash = 'artifacts';
       return;
     }
+    if (id === 'chat') {
+      location.hash = 'conversations';
+      return;
+    }
     if (id === 'connector') {
       location.hash = 'settings/connectors';
       return;
@@ -102,7 +106,7 @@ export function TwinBuilding({
       requestAnimationFrame(() => composer.current?.focus());
       return;
     }
-    setImportMode(id as 'chat' | 'memory' | 'text' | 'media');
+    setImportMode(id as 'text' | 'media');
   };
   const select = (id: string) => {
     setSelectedId(id);
@@ -276,8 +280,6 @@ export function TwinBuilding({
         onCloseSource={closeSource}
         onRefresh={onRefresh}
         onReadSource={readSource}
-        onCreateTask={onCreateTask}
-        onNotice={state.setNotice}
         onExploreSource={source => void state.exploreSource(source)}
       />
     </section>

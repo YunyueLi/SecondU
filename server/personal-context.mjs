@@ -126,13 +126,6 @@ function purposeFor(prompt) {
     return 'relationship';
   return 'assistance';
 }
-function learningApplies(record, domain, purpose, projectId) {
-  const scope = record.scope || {};
-  if (scope.projectId && scope.projectId !== projectId) return false;
-  if (scope.domain && scope.domain !== 'any' && scope.domain !== domain) return false;
-  if (scope.purpose && scope.purpose !== 'any' && scope.purpose !== purpose) return false;
-  return true;
-}
 function periodIsCurrent(entry, at) {
   const date = at.slice(0, 10);
   const end =
@@ -181,7 +174,6 @@ export function personalContextFor(
     sourceById = new Map(store.list('sources').map(source => [source.id, source]));
   const project = task.projectId ? store.get('projects', task.projectId) : undefined,
     projectTokens = tokens(project?.name || '');
-  const learningByFact = new Map(store.list('taskFeedback').map(value => [value.factId, value]));
   const all = {
     facts: store.list('facts'),
     people: store.list('people'),
@@ -217,7 +209,6 @@ export function personalContextFor(
     relationships: [],
     events: [],
     goals: [],
-    learnings: [],
     unconfirmed: [],
     ...(project
       ? {
@@ -242,7 +233,6 @@ export function personalContextFor(
         relationships: 0,
         events: 0,
         goals: 0,
-        learnings: 0,
         unconfirmed: 0,
       },
       omittedIds: [],
@@ -263,7 +253,6 @@ export function personalContextFor(
     relationships: 12,
     events: 8,
     goals: 10,
-    learnings: 8,
     unconfirmed: 6,
   };
   const append = (kind, value) => {
@@ -284,33 +273,22 @@ export function personalContextFor(
         fact.status === 'confirmed' &&
         ((fact.kind === 'identity' && domain === 'personal') ||
           (fact.kind === 'preference' &&
-            (domain === 'personal' || fact.preferenceDomain !== 'taste'))) &&
-        !learningByFact.has(fact.id),
+            (domain === 'personal' || fact.preferenceDomain !== 'taste'))),
     )
     .slice(0, 4)
     .map(fact => fact.id);
   const requestedFacts = new Set(task.contextFactIds || []);
   const rankedFacts = all.facts
     .map((fact, index) => {
-      const learning = learningByFact.get(fact.id);
-      if (learning && !learningApplies(learning, domain, purpose, task.projectId)) return undefined;
       const direct = score(fact.statement, queryTokens),
-        base = baseline.includes(fact.id),
-        globalLearning = learning?.scope?.domain === 'any' && !learning?.scope?.purpose;
-      const applicability =
-        learning &&
-        (globalLearning ||
-          learning.scope?.purpose === purpose ||
-          (learning.scope?.projectId === task.projectId && task.projectId));
-      if (!direct && !base && !applicability && !requestedFacts.has(fact.id) && !aboutSelf)
-        return undefined;
+        base = baseline.includes(fact.id);
+      if (!direct && !base && !requestedFacts.has(fact.id) && !aboutSelf) return undefined;
       return {
         fact,
         index,
         score:
           direct * 4 +
           (requestedFacts.has(fact.id) ? 30 : 0) +
-          (applicability ? 12 : 0) +
           (base ? 2 : 0) +
           (projectMatch(fact) ? 2 : 0),
       };
@@ -331,20 +309,6 @@ export function personalContextFor(
     if (fact.status === 'confirmed') append('facts', snapshot);
     else if (verification && ['candidate', 'inferred'].includes(fact.status))
       append('unconfirmed', { ...snapshot, recordType: 'fact' });
-  }
-  for (const fact of result.facts) {
-    const learning = learningByFact.get(fact.id);
-    if (learning)
-      append('learnings', {
-        id: learning.id,
-        factId: fact.id,
-        factVersion: fact.version,
-        statement: fact.statement,
-        status: 'confirmed',
-        scope: learning.scope,
-        sourceIds: [learning.sourceId].filter(id => sourceById.has(id)),
-        originalTaskId: learning.taskId,
-      });
   }
   const mentionedPeople = all.people.filter(
     person => person.id !== selfId && nameMentioned(person.name, prompt),
@@ -502,15 +466,7 @@ export function personalContextFor(
     JSON.stringify(result).length + 5 > result.budget.structuredMaxChars
   )
     result.budget.omittedIds.pop();
-  for (const kind of [
-    'unconfirmed',
-    'learnings',
-    'goals',
-    'events',
-    'relationships',
-    'people',
-    'facts',
-  ])
+  for (const kind of ['unconfirmed', 'goals', 'events', 'relationships', 'people', 'facts'])
     while (
       result[kind].length &&
       JSON.stringify(result).length + 5 > result.budget.structuredMaxChars
@@ -535,7 +491,6 @@ export function contextSourceRecords(bundle) {
     ...bundle.relationships,
     ...bundle.events,
     ...bundle.goals,
-    ...bundle.learnings,
     ...bundle.unconfirmed,
   ];
 }

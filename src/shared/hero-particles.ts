@@ -35,7 +35,7 @@ export async function createHeroParticles(
   if (signal.aborted) return null;
   const mobile = matchMedia('(max-width:700px)').matches;
   const sample = document.createElement('canvas');
-  sample.width = mobile ? 180 : 300;
+  sample.width = mobile ? 200 : 360;
   sample.height = Math.round((sample.width * image.naturalHeight) / image.naturalWidth);
   const context = sample.getContext('2d', { willReadFrequently: true });
   if (!context) throw new Error('Artwork sampling unavailable');
@@ -90,7 +90,7 @@ export async function createHeroParticles(
     powerPreference: 'low-power',
     premultipliedAlpha: true,
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.35 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.6 : 2));
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.NoToneMapping;
   renderer.setClearColor(0, 0);
@@ -109,7 +109,7 @@ export async function createHeroParticles(
   host.append(renderer.domElement);
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(34, 1, 0.1, 40);
-  camera.position.z = 8.7;
+  camera.position.z = 8.05;
   const group = new T.Group();
   scene.add(group);
   const texture = new T.Texture(image);

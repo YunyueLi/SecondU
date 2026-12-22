@@ -30,39 +30,66 @@
     box-shadow: var(--hither-workspace-shadow);
     overflow: hidden;
   }
-  /* Tahoe floating two-island split: let Voice Timeline & Inbox panes float directly on the ambient desktop. */
+  /* Tahoe floating two-island split: let Voice Timeline, Inbox & Vault split panes float directly on the ambient desktop. */
   .app-shell:not(.desktop-mode)
-    > .app-workspace:has(.vt-workspace:not(.is-mobile), .inbox-workspace:not(.is-compact)) {
+    > .app-workspace:has(
+      .vt-workspace:not(.is-mobile),
+      .inbox-workspace:not(.is-compact),
+      .vault-split
+    ) {
     background: transparent;
     border-radius: 0;
     box-shadow: none;
     overflow: visible;
   }
+  .app-shell:not(.desktop-mode)
+    > .app-workspace:has(
+      .vt-workspace:not(.is-mobile),
+      .inbox-workspace:not(.is-compact),
+      .vault-split
+    )
+    > .immersive-main {
+    overflow: visible;
+  }
   .app-shell.desktop-mode > .app-workspace {
-    margin: 0 12px 12px 0;
-    border-radius: 14px 0 22px 22px;
+    margin: 10px 10px 10px 0;
+    border-radius: var(--hither-radius-canvas, 22px);
     border: 0;
     box-shadow: var(--hither-workspace-shadow);
     overflow: hidden;
   }
   .app-shell.desktop-mode
-    > .app-workspace:has(.vt-workspace:not(.is-mobile), .inbox-workspace:not(.is-compact)) {
+    > .app-workspace:has(
+      .vt-workspace:not(.is-mobile),
+      .inbox-workspace:not(.is-compact),
+      .vault-split
+    ) {
+    margin: 10px 10px 10px 0;
     background: transparent;
     border-radius: 0;
     box-shadow: none;
     overflow: visible;
   }
+  .app-shell.desktop-mode
+    > .app-workspace:has(
+      .vt-workspace:not(.is-mobile),
+      .inbox-workspace:not(.is-compact),
+      .vault-split
+    )
+    > .immersive-main {
+    overflow: visible;
+  }
   .app-shell.desktop-mode.sidebar-collapsed > .app-workspace {
-    margin: 0 8px 8px;
-    border-radius: 0 0 14px 14px;
+    margin: 10px;
+    border-radius: var(--hither-radius-canvas, 22px);
   }
   .app-shell.desktop-mode[data-window-fullscreen='true'] > .app-workspace {
-    margin: 8px 8px 8px 0;
-    border-radius: 14px;
-    border-top: 1px solid var(--hither-workspace-border);
+    margin: 10px 10px 10px 0;
+    border-radius: var(--hither-radius-canvas, 22px);
+    border-top: 0;
   }
   .app-shell.desktop-mode[data-window-fullscreen='true'].sidebar-collapsed > .app-workspace {
-    margin: 8px;
+    margin: 10px;
   }
 }
 .app-sidebar {
@@ -240,4 +267,101 @@
 }
 .computer-indicator svg {
   width: 12px;
+}
+
+/* Prevent @openai/apps-sdk-ui Slider numeric inputs from clipping 3-digit values (e.g. 100%) in CJK/SF Pro */
+[class*='SliderValue'] {
+  overflow: visible !important;
+}
+[class*='SliderValue'] input {
+  min-width: 3.4ch;
+  text-align: right !important;
+  box-sizing: content-box;
+  padding-right: 1px;
+}
+
+/* Collapsible memory provenance citations beneath assistant replies */
+.reply-citations {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.reply-citations-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--hither-fill);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
+  color: var(--hither-ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 150ms var(--ease-continuity),
+    color 150ms var(--ease-continuity);
+}
+
+.reply-citations-toggle:hover {
+  background: var(--hither-fill-hover, var(--hither-surface-hover));
+  color: var(--hither-ink);
+}
+
+.reply-citations-toggle svg {
+  width: 12.5px;
+  height: 12.5px;
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+.reply-citations-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.reply-citation-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: min(100%, 280px);
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--hither-glass-card, var(--hither-fill));
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
+  color: var(--hither-ink-2);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition:
+    background 150ms var(--ease-continuity),
+    color 150ms var(--ease-continuity),
+    transform 150ms var(--ease-continuity);
+}
+
+.reply-citation-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reply-citation-chip svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.reply-citation-chip:hover {
+  background: var(--hither-fill-hover, var(--hither-surface-hover));
+  color: var(--hither-ink);
+  transform: translateY(-0.5px);
 }

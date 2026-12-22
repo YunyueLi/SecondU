@@ -2,6 +2,16 @@
 
 User-visible changes are recorded here. Product decisions and implementation history are available in [Development](docs/DEVELOPMENT.md) and [Iteration](docs/ITERATION.md).
 
+## 0.5.0 — 2026-12-22
+
+- Introduce the pluggable local memory vault protocol (`shared/contracts/twin-vault.ts`, `server/twin-vault/service.mjs`) and retire legacy memory import / demo activity / MCP fragments while keeping the public repo and demo spaces strictly fictional.
+- Unify all eight Digital Twin workspaces around a locked `56px` frosted titlebar with container-query multilingual and multi-viewport responsiveness (`@container` + `minmax(max-content, 1fr)` + `scrollbar-gutter: stable`) for zero-jump tab switching and zero overlap across Chinese and English layouts.
+- Upgrade Visual Memory (`#photos`) with luminous frosted-glass real-photo Year/Month covers (adapting natively to Light and Dark themes), proportional timeline scrubber, square/natural-aspect masonry toggle, and an HTTP `206` range video lightbox with Finder reveal.
+- Refine Twin Building (3D particle portrait + 9 Risograph fine-art arc cards), Editorial Chronicle Timeline, Direct/Groups/Moments Conversations with inline media and deep links from Relationships, Voice Timeline transcript/audio playback, Obsidian-style Relationship Graph controls, and Dark Mode glass surfaces.
+- Add a native macOS menu bar Liquid Glass popover synced with the app's Light/Dark theme (equal-width dock controls, 0% idle CPU when hidden), default-on digital twin context without a redundant home toggle, collapsible reply memory citations, and automatic gzip compression (`>= 8 KB`) with backend cache prewarming.
+
+[Release notes / 完整版本说明](docs/releases/v0.5.0.md).
+
 ## 0.4.0 — 2026-12-22
 
 - Add the Voice Timeline workspace under Digital Twin with read-only local Auday database integration, audio streaming (`Range` 206) and `.caf` transcode caching, manual audio/transcript import (text, SRT, VTT, JSON), external annotation linking and JSON import, synced lyric-style transcript follow, and inline participant/speaker/tag/note annotation.

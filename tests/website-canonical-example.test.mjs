@@ -9,7 +9,6 @@ import { replaceExampleRoute } from '../website/src/embed/navigation.mjs';
 import { reconcileAppearanceLoad } from '../src/appearanceState.ts';
 import { defaultAppearance } from '../server/local-appearance.mjs';
 import { createHash } from 'node:crypto';
-import { portableMemoryDomain } from '../website/browser-memory.mjs';
 import { createDecisionExample } from '../server/demo-decision.mjs';
 import { partitionCanonicalExampleData } from '../website/example-module.mjs';
 
@@ -103,13 +102,12 @@ test('initial example data omits deferred and unreachable responses without chan
     assert.ok(
       !Object.keys(initial[language].responses).some(
         route =>
-          route.startsWith('/development/') ||
-          /^\/tasks\/[^/]+\/(?:context|trace|feedback)$/.test(route),
+          route.startsWith('/development/') || /^\/tasks\/[^/]+\/(?:context|trace)$/.test(route),
       ),
     );
     const compareTasks = () => {
       for (const task of complete.data.tasks)
-        for (const action of ['context', 'trace', 'feedback'])
+        for (const action of ['context', 'trace'])
           assert.deepEqual(
             first.response(`/tasks/${task.id}/${action}`),
             complete.response(`/tasks/${task.id}/${action}`),
@@ -126,12 +124,6 @@ test('initial example data omits deferred and unreachable responses without chan
         id: 'synthetic-review-event',
         type: 'note',
         title: 'Synthetic observation',
-        createdAt: '2026-10-02T00:00:00.000Z',
-      });
-      store.put('taskFeedback', {
-        id: 'synthetic-live-feedback',
-        taskId: task.id,
-        factId: fact.id,
         createdAt: '2026-10-02T00:00:00.000Z',
       });
     }
@@ -243,132 +235,6 @@ test(
       );
   },
 );
-
-test('isolated browser fact validation preserves canonical revisions', async () => {
-  const module = portableMemoryDomain(
-    readFileSync(new URL('../server/domain.mjs', import.meta.url), 'utf8'),
-    new URL('../website/src/embed/runtime-store.mjs', import.meta.url).href,
-  );
-  assert.doesNotMatch(module, /capabilityService/);
-  const changed = readFileSync(new URL('../server/domain.mjs', import.meta.url), 'utf8').replace(
-    /switch\s*\(\s*collection\s*\)\s*\{/,
-    "if (collection === 'facts') entity.unreviewed = true;\n  switch (collection) {",
-  );
-  assert.throws(() => portableMemoryDomain(changed, './store.mjs'), /Review changed createEntity/);
-  const { createEntity } = await import(
-    `data:text/javascript;base64,${Buffer.from(module).toString('base64')}`
-  );
-  const runtime = new ExampleRuntime(examples.zh),
-    source = runtime.data.sources[0];
-  const candidate = createEntity(runtime, 'facts', {
-    statement: 'Synthetic reviewed preference',
-    sourceIds: [source.id],
-  });
-  const confirmed = createEntity(
-    runtime,
-    'facts',
-    { baseVersion: 1, statement: 'Synthetic revised preference', status: 'confirmed' },
-    candidate,
-  );
-  assert.equal(confirmed.version, 2);
-  assert.equal(confirmed.history[0].status, 'candidate');
-  assert.equal(confirmed.history[1].status, 'confirmed');
-  assert.throws(() => createEntity(runtime, 'tasks', {}), /only create facts/);
-  assert.throws(
-    () => createEntity(runtime, 'facts', { baseVersion: 1, statement: 'Stale' }, confirmed),
-    error => error.code === 'version_conflict',
-  );
-});
-
-test('website memory review saves edited selections only, exports current evidence, and never executes a task', () => {
-  const fetch = globalThis.fetch;
-  globalThis.fetch = () => {
-    throw new Error('Memory import attempted network access');
-  };
-  try {
-    const runtime = new ExampleRuntime(examples.zh),
-      original = structuredClone(runtime.data);
-    const layers = [
-      'facts',
-      'preferences',
-      'goals',
-      'constraints',
-      'values',
-      'capabilities',
-      'decisions',
-      'notes',
-    ];
-    const entries = layers.map(layer => ({ layer, statement: `Synthetic memory ${layer}` }));
-    const input = {
-      filename: 'synthetic-memory.json',
-      content: JSON.stringify({ schema: 'secondu.memory', schemaVersion: 1, entries }),
-    };
-    const preview = runtime.response('/imports/memory/preview', 'POST', input);
-    assert.deepEqual(runtime.data, original);
-    const review = {
-      previewId: preview.previewId,
-      confirmed: true,
-      entries: preview.candidates
-        .slice(0, 7)
-        .map(({ id, statement, layer }) => ({ id, statement: statement + ' reviewed', layer })),
-    };
-    const result = runtime.response('/imports/memory/review', 'POST', review);
-    assert.equal(result.added, 7);
-    assert.ok(result.facts.every(fact => fact.status === 'confirmed' && fact.version === 2));
-    assert.deepEqual(runtime.data.tasks, original.tasks);
-    const again = runtime.response('/imports/memory/review', 'POST', review);
-    assert.equal(again.added, 0);
-    assert.equal(again.alreadyImported, true);
-    const exported = runtime.response('/digital-twin/export?format=json');
-    assert.equal(exported.schema, 'secondu.digital-twin');
-    const imported = exported.entries.filter(item => result.factIds.includes(item.id));
-    assert.deepEqual(new Set(imported.map(item => item.layer)), new Set(layers.slice(0, 7)));
-    assert.ok(
-      imported.every(item => item.statement.endsWith(' reviewed') && item.evidence[0].pointer),
-    );
-    assert.ok(!exported.entries.some(item => item.id === preview.candidates[7].id));
-    assert.ok(!JSON.stringify(exported).includes(input.content));
-    assert.match(
-      runtime.response('/digital-twin/export?format=markdown'),
-      /Synthetic memory preferences reviewed/,
-    );
-    const draft = runtime.response('/tasks', 'POST', {
-      prompt: 'Use the reviewed photography preferences',
-      contextFactIds: result.factIds,
-      digitalTwinEnabled: true,
-    });
-    assert.equal(draft.status, 'queued');
-    assert.equal(draft.messages.length, 1);
-    assert.equal(draft.events.length, 0);
-    assert.throws(
-      () => runtime.response(`/tasks/${draft.id}/run`, 'POST', {}),
-      error => error.code === 'showcase_read_only',
-    );
-    assert.equal(new ExampleRuntime(examples.zh).data.facts.length, original.facts.length);
-    const fresh = runtime.response('/imports/memory/preview', 'POST', {
-      filename: 'rollback.md',
-      content: '# Preferences\n- Synthetic rollback only.',
-    });
-    const before = structuredClone(runtime.data),
-      put = runtime.put;
-    runtime.put = function (collection, value) {
-      if (collection === 'memoryImportReviews') throw new Error('Synthetic late failure');
-      return put.call(this, collection, value);
-    };
-    assert.throws(
-      () =>
-        runtime.response('/imports/memory/review', 'POST', {
-          previewId: fresh.previewId,
-          confirmed: true,
-          entries: fresh.candidates.map(({ id, statement, layer }) => ({ id, statement, layer })),
-        }),
-      /Synthetic late failure/,
-    );
-    assert.deepEqual(runtime.data, before);
-  } finally {
-    globalThis.fetch = fetch;
-  }
-});
 
 test('initial conversation scrolling stays inside the product viewport', () => {
   const calls = [],
@@ -667,48 +533,4 @@ test('a revised historical room keeps the task roster after the current room mem
   });
   assert.deepEqual(result.room.agentIds, task.agentIds);
   assert.equal(runtime.require('agentRooms', source.id).agentIds.length, 2);
-});
-
-test('task feedback preserves its original answer and creates only a candidate fact until confirmation', async () => {
-  const runtime = new ExampleRuntime(examples.zh);
-  const task = runtime.data.tasks.find(
-    task =>
-      task.status === 'completed' && task.messages.some(message => message.role === 'assistant'),
-  );
-  const message = task.messages.find(message => message.role === 'assistant');
-  const body = {
-    requestId: 'feedback-request-001',
-    messageId: message.id,
-    feedback: 'Leave more time between the planned activities.',
-    statement: 'Prefers some time between activities.',
-    kind: 'preference',
-  };
-  const [first, retry] = await Promise.all([
-    runtime.response(`/tasks/${task.id}/feedback`, 'POST', body),
-    runtime.response(`/tasks/${task.id}/feedback`, 'POST', body),
-  ]);
-  assert.equal(first.id, retry.id);
-  assert.equal(runtime.list('taskFeedback').length, 1);
-  assert.equal(first.original.message.content, message.content);
-  assert.match(first.original.message.sha256, /^[a-f0-9]{64}$/);
-  assert.equal(first.factStatus, 'candidate');
-  assert.equal(runtime.require('facts', first.factId).status, 'candidate');
-  runtime.response(`/facts/${first.factId}`, 'PUT', {
-    baseVersion: first.factVersion,
-    status: 'confirmed',
-    reason: 'Confirmed in this example',
-  });
-  assert.equal(runtime.response(`/task-feedback/${first.id}`).factStatus, 'confirmed');
-  assert.equal(
-    runtime.require('tasks', task.id).messages.find(item => item.id === message.id).content,
-    message.content,
-  );
-  assert.throws(
-    () =>
-      runtime.response(`/tasks/${task.id}/feedback`, 'POST', {
-        ...body,
-        statement: 'A different claim',
-      }),
-    error => error.code === 'feedback_request_conflict',
-  );
 });

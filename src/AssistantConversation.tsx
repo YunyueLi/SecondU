@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import type {
   AgentProfile,
   Artifact,
@@ -20,7 +20,7 @@ import { WelcomeLettering } from './WelcomeLettering';
 import { TaskActivity } from './design-system/TaskActivity';
 import { TaskApproval } from './design-system/TaskApproval';
 import { ArtifactCard } from './design-system/ArtifactCard';
-import { FeedbackAction } from './cognition/TaskFeedback';
+import { ReplyReactionActions } from './ReplyReactions';
 import { TaskResources, TaskChatActions } from './TaskResourceMenu';
 import { type WorkbenchTab } from './TaskWorkbench';
 import { RichText } from './components';
@@ -31,7 +31,9 @@ import { Button, ButtonLink, CopyButton } from '@openai/apps-sdk-ui/components/B
 import {
   Agent,
   ArrowRight,
+  ChevronDown,
   ChevronRight,
+  Document,
   Folder,
   Warning,
 } from '@openai/apps-sdk-ui/components/Icon';
@@ -150,7 +152,6 @@ type AssistantMessageBubbleProps = {
   task: Task;
   attachments?: Attachment[];
   agents: AgentProfile[];
-  taskArtifacts: Artifact[];
   turnEvents?: TaskEvent[];
   turnStatus?: TaskStatus;
   busy: boolean;
@@ -161,12 +162,80 @@ type AssistantMessageBubbleProps = {
   onReviseReply: (messageContent: string) => void;
 };
 
+type ReplyMemoryCitation = {
+  id: string;
+  title: string;
+  kind: string;
+  hash?: string;
+};
+
+function resolveCitationHash(id: string, kind: string): string | undefined {
+  const key = `${id} ${kind}`.toLowerCase();
+  if (key.includes('voice') || key.includes('auday') || key.includes('memo')) {
+    return 'voice-timeline';
+  }
+  if (key.includes('wechat') || key.includes('conversation') || key.includes('chat')) {
+    return 'conversations';
+  }
+  if (key.includes('photo') || key.includes('immich') || key.includes('media')) {
+    return 'photos';
+  }
+  if (key.includes('person') || key.includes('people') || key.includes('relation')) {
+    return 'relationships';
+  }
+  if (key.includes('todo') || key.includes('reminder')) {
+    return 'life';
+  }
+  if (key.includes('activity') || key.includes('timeline') || key.includes('moment')) {
+    return 'timeline';
+  }
+  if (key.includes('vault') || key.includes('profile') || key.includes('document')) {
+    return 'self';
+  }
+  return undefined;
+}
+
+function extractTurnCitations(
+  message: TaskMessage,
+  task: Task,
+  turnEvents?: TaskEvent[],
+): { citations: ReplyMemoryCitation[]; evidenceEvent?: TaskEvent } {
+  const evidenceId = message.contextEventIds?.evidence;
+  const evidenceEvent =
+    (evidenceId ? task.events.find(e => e.id === evidenceId) : undefined) ||
+    [...(turnEvents || [])].reverse().find(e => e.type === 'evidence');
+  if (!evidenceEvent?.detail) return { citations: [], evidenceEvent };
+  try {
+    const parsed = JSON.parse(evidenceEvent.detail) as {
+      sources?: Array<{ id?: string; title?: string; kind?: string }>;
+    };
+    const seen = new Set<string>();
+    const citations: ReplyMemoryCitation[] = [];
+    for (const src of parsed.sources || []) {
+      const id = String(src?.id || '').trim();
+      const title = String(src?.title || '').trim();
+      const kind = String(src?.kind || 'document').trim();
+      if (!title || seen.has(id || title)) continue;
+      seen.add(id || title);
+      citations.push({
+        id: id || title,
+        title,
+        kind,
+        hash: resolveCitationHash(id, kind),
+      });
+      if (citations.length >= 10) break;
+    }
+    return { citations, evidenceEvent };
+  } catch {
+    return { citations: [], evidenceEvent };
+  }
+}
+
 const AssistantMessageBubble = memo(function AssistantMessageBubble({
   message,
   task,
   attachments,
   agents,
-  taskArtifacts,
   turnEvents,
   turnStatus,
   busy,
@@ -195,6 +264,14 @@ const AssistantMessageBubble = memo(function AssistantMessageBubble({
       turnEvents && turnStatus ? { ...task, events: turnEvents, status: turnStatus } : undefined,
     [task, turnEvents, turnStatus],
   );
+  const { citations: memoryCitations, evidenceEvent } = useMemo(
+    () =>
+      message.role === 'assistant' && !applicationNotice
+        ? extractTurnCitations(message, task, turnEvents)
+        : { citations: [] as ReplyMemoryCitation[], evidenceEvent: undefined },
+    [applicationNotice, message, task, turnEvents],
+  );
+  const [citationsOpen, setCitationsOpen] = useState(false);
   return (
     <div className={`message message-${message.role}`}>
       {turnTask && !applicationNotice && (
@@ -242,6 +319,47 @@ const AssistantMessageBubble = memo(function AssistantMessageBubble({
       )}
       {message.role === 'assistant' && (
         <div className="message-footer">
+          {memoryCitations.length > 0 && (
+            <div className="reply-citations">
+              <button
+                type="button"
+                className="reply-citations-toggle"
+                aria-expanded={citationsOpen}
+                onClick={() => setCitationsOpen(prev => !prev)}
+              >
+                <Document />
+                <span>
+                  {t(
+                    `参考了 ${memoryCitations.length} 条记忆`,
+                    `Used ${memoryCitations.length} memory ${memoryCitations.length === 1 ? 'source' : 'sources'}`,
+                  )}
+                </span>
+                {citationsOpen ? <ChevronDown /> : <ChevronRight />}
+              </button>
+              {citationsOpen && (
+                <div className="reply-citations-list">
+                  {memoryCitations.map(item => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="reply-citation-chip"
+                      title={item.title}
+                      onClick={() => {
+                        if (item.hash) {
+                          location.hash = item.hash;
+                        } else if (evidenceEvent) {
+                          onOpenEvent(evidenceEvent);
+                        }
+                      }}
+                    >
+                      <span>{item.title}</span>
+                      <ArrowRight />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <div
             className="message-actions"
             aria-label={
@@ -270,10 +388,9 @@ const AssistantMessageBubble = memo(function AssistantMessageBubble({
               />
             )}
             {!example && !applicationNotice && !financeReport && (
-              <FeedbackAction
+              <ReplyReactionActions
                 task={task}
                 messageId={message.id}
-                artifacts={taskArtifacts}
                 onRefresh={onRefresh}
                 onRevise={() => onReviseReply(message.content)}
               />
@@ -393,7 +510,6 @@ const AssistantTaskThreadBody = memo(function AssistantTaskThreadBody({
                   task={task}
                   attachments={data.attachments}
                   agents={data.agents}
-                  taskArtifacts={taskArtifacts}
                   turnEvents={message.id === firstReply ? turn.events : undefined}
                   turnStatus={message.id === firstReply ? turn.status : undefined}
                   busy={busy}

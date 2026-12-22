@@ -7,7 +7,7 @@ import { t } from '../i18n';
 import { write } from '../api';
 import { MessageAttachments } from '../composer/attachments';
 import { MessageRevision, RevisionNavigation } from '../composer/MessageRevision';
-import { FeedbackAction } from '../cognition/TaskFeedback';
+import { ReplyReactionActions } from '../ReplyReactions';
 import { TaskApproval } from '../design-system/TaskApproval';
 import { ArtifactCard } from '../design-system/ArtifactCard';
 import { type WorkbenchTab } from '../TaskWorkbench';
@@ -403,12 +403,9 @@ export function AgentRoomThread({
                                   messageTask &&
                                   message.taskMessageId &&
                                   !example && (
-                                    <FeedbackAction
+                                    <ReplyReactionActions
                                       task={messageTask}
                                       messageId={message.taskMessageId}
-                                      artifacts={data.artifacts.filter(
-                                        item => item.taskId === messageTask.id,
-                                      )}
                                       onRefresh={onRefresh}
                                     />
                                   )}

@@ -3,8 +3,8 @@
   "baselineCommit": "e9a89928abda00a737b148c5c29b48575edba89c",
   "title": "SecondU 的产品判断、实现与验证",
   "titleEn": "SecondU: product decisions, implementation and evidence",
-  "summary": "v0.4.0 新增语音时间线、单色光学液态玻璃与经典简约双材质、连续性动效、全站文案与性能重构，并完成 MIT + No Anthropic 开源合规交付。",
-  "summaryEn": "v0.4.0 ships the Voice Timeline workspace, Monochrome Optical Liquid Glass and Classic surface modes, continuity motion, UI copy and performance overhauls, and MIT + No-Anthropic open-source compliance.",
+  "summary": "v0.5.0：可插拔本地记忆库协议、全站统一 56px 吸顶顶栏与容器查询多语种多宽度零跳动适配、孔版画风分身画廊、双栏编年史时间轴、清透毛玻璃实景封面视觉记忆与视频灯箱、Obsidian 风格关系图谱与 macOS 菜单栏液态玻璃弹窗。",
+  "summaryEn": "v0.5.0: pluggable local memory vault protocol, unified sticky 56px titlebars with container-query multilingual/responsive zero-jump layout, risograph twin gallery, two-column journal timeline, frosted-glass Visual Memory with video lightbox, Obsidian-style relationship graph controls, and macOS menu bar Liquid Glass popover.",
   "stages": [
     {
       "id": "research",
@@ -55,21 +55,20 @@
       "id": "current-review",
       "title": "完善当前体验",
       "titleEn": "Refine the current experience",
-      "summary": "v0.4.0 完成语音时间线、双界面材质、连续性动效、全站文案清理与全仓性能优化核验。",
-      "summaryEn": "v0.4.0 verified the Voice Timeline, dual surface modes, continuity motion, UI copy cleanup, and full-stack performance overhaul.",
+      "summary": "完成本地记忆库直连、全站统一顶栏与多屏宽适配、视觉记忆实景封面与视频灯箱、macOS 菜单栏液态玻璃弹窗及答复记忆溯源胶囊核验。",
+      "summaryEn": "Verified local vault integration, unified responsive topbars, Visual Memory cover cards and video lightbox, macOS menu bar Liquid Glass popover, and collapsible reply memory citations.",
       "status": "verified",
-      "document": "DEVELOPMENT.md",
-      "section": "v0.4.0：语音时间线、光学液态玻璃与体验重构"
+      "document": "ITERATION.md",
+      "section": "v0.5.0 迭代：本地记忆库直连、全站统一顶栏与桌面液态玻璃体验升级"
     },
     {
       "id": "delivery",
       "title": "验证并交付本机版本",
       "titleEn": "Verify and deliver",
-      "summary": "v0.4.0 源码、macOS 桌面包、更新源与官网统一交付，公开结果单独核验。",
-      "summaryEn": "v0.4.0 brings source, macOS desktop archive, update feed, and website into one release, with public delivery checked separately.",
+      "summary": "v0.5.0 源码、macOS 桌面包与发布说明统一交付，并在本机完成覆盖安装与验证。",
+      "summaryEn": "v0.5.0 brings source, macOS desktop app bundle, and release notes into one verified release.",
       "status": "verified",
-      "document": "DEVELOPMENT.md",
-      "section": "v0.4.0：语音时间线、光学液态玻璃与体验重构"
+      "document": "releases/v0.5.0.md"
     }
   ],
   "iterations": [

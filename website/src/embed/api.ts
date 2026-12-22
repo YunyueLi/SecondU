@@ -156,16 +156,12 @@ export function apiUrl(path: string): string {
   const url = new URL(path, 'https://website.example');
   if (url.origin !== 'https://website.example') return 'about:blank';
   let bytes: BlobPart, name: string, mime: string, key: string;
-  if (url.pathname === '/export' || url.pathname === '/digital-twin/export') {
-    const twin = url.pathname === '/digital-twin/export',
-      markdown = twin && url.searchParams.get('format') === 'markdown';
-    const value = twin ? runtime().response(path) : { exportVersion: 1, ...runtime().data };
-    const content = markdown ? String(value) : JSON.stringify(value, null, 2);
-    name = twin
-      ? `secondu-digital-twin.${markdown ? 'md' : 'json'}`
-      : `${runtime().data.profile.name}-example.json`;
-    mime = markdown ? 'text/markdown' : 'application/json';
-    key = `${language()}:${twin ? 'digital-twin' : 'export'}:${markdown ? 'md' : 'json'}`;
+  if (url.pathname === '/export') {
+    const value = { exportVersion: 1, ...runtime().data };
+    const content = JSON.stringify(value, null, 2);
+    name = `${runtime().data.profile.name}-example.json`;
+    mime = 'application/json';
+    key = `${language()}:export:json`;
     if (exportContents.get(key) !== content) {
       const previous = downloads.get(key);
       if (previous) {

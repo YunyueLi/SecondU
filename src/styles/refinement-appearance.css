@@ -186,6 +186,7 @@
 }
 .atmosphere-plain {
   background: var(--color-surface-secondary);
+  color: var(--hither-ink);
 }
 .atmosphere-pencil {
   background: #f7f4ed url('/art/pencil-garden.png') center/cover;

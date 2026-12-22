@@ -1,6 +1,6 @@
 {
   "name": "hither-desktop",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "LicenseRef-MIT-No-Anthropic",
   "private": true,
   "type": "module",
@@ -19,8 +19,7 @@
     "start": "node server/index.mjs",
     "test": "node --test tests/*.test.mjs",
     "desktop": "electron desktop/main.cjs",
-    "desktop:package": "npm run build && node desktop/package.mjs",
-    "twin:mcp": "node scripts/twin-mcp.mjs"
+    "desktop:package": "npm run build && node desktop/package.mjs"
   },
   "dependencies": {
     "@deepseek-ai/libreoffice-kit": "0.2.2",
