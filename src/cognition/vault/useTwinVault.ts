@@ -19,7 +19,29 @@ import type {
 } from '../../../shared/contracts';
 
 const statusListeners = new Set<(status: TwinVaultStatus | null) => void>();
-let cachedStatus: TwinVaultStatus | null = null;
+const STATUS_SESSION_KEY = 'secondu.twinVault.status.v1';
+
+function readSessionStatus(): TwinVaultStatus | null {
+  try {
+    const raw = sessionStorage.getItem(STATUS_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as TwinVaultStatus;
+    return parsed && typeof parsed.connected === 'boolean' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionStatus(status: TwinVaultStatus | null) {
+  try {
+    if (status) sessionStorage.setItem(STATUS_SESSION_KEY, JSON.stringify(status));
+    else sessionStorage.removeItem(STATUS_SESSION_KEY);
+  } catch {
+    /* ignore storage restrictions */
+  }
+}
+
+let cachedStatus: TwinVaultStatus | null = readSessionStatus();
 let statusPromise: Promise<TwinVaultStatus | null> | null = null;
 
 // Session-only private unlock flag (NEVER persisted to localStorage/disk).
@@ -48,11 +70,13 @@ export async function fetchTwinVaultStatus(force = false): Promise<TwinVaultStat
   statusPromise = api<TwinVaultStatus>('/twin-vault/status')
     .then(res => {
       cachedStatus = res;
+      writeSessionStatus(res);
       for (const fn of statusListeners) fn(res);
       return res;
     })
     .catch(() => {
       cachedStatus = null;
+      writeSessionStatus(null);
       return null;
     })
     .finally(() => {
@@ -113,6 +137,7 @@ export const twinVaultApi = {
   updateConfig: (body: { adapterPath?: string; vaultRoot?: string }) =>
     write<TwinVaultStatus>('/twin-vault/config', body, 'PUT').then(res => {
       cachedStatus = res;
+      writeSessionStatus(res);
       for (const fn of statusListeners) fn(res);
       return res;
     }),
@@ -240,6 +265,8 @@ export const twinVaultApi = {
       person?: string;
       personId?: string;
       city?: string;
+      state?: string;
+      country?: string;
       year?: string;
       month?: string;
       favorites?: boolean;
@@ -253,6 +280,8 @@ export const twinVaultApi = {
     if (params.person) sp.set('person', params.person);
     if (params.personId) sp.set('personId', params.personId);
     if (params.city) sp.set('city', params.city);
+    if (params.state) sp.set('state', params.state);
+    if (params.country) sp.set('country', params.country);
     if (params.year && params.year !== 'all') sp.set('year', params.year);
     if (params.month && params.month !== 'all') sp.set('month', params.month);
     if (params.favorites) sp.set('favorites', '1');

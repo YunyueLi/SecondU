@@ -23,7 +23,15 @@ import {
   reducedMotion,
   type ColorGroup,
   type Gesture,
+  type GraphClusterAnchor,
 } from './relationshipGraphLayout';
+
+export function shortenClusterLabel(raw: string): string {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const stripped = s.includes('：') ? s.slice(s.lastIndexOf('：') + 1).trim() : s;
+  return stripped.length > 8 ? `${stripped.slice(0, 7)}…` : stripped;
+}
 
 export function useRelationshipGraphSimulation({
   allPeople,
@@ -43,6 +51,9 @@ export function useRelationshipGraphSimulation({
   forces,
   groups,
   nodeColors,
+  nodeWeights,
+  nodeClusters,
+  clusterColors,
   isSelf,
   onSelect,
   onClearSelection,
@@ -65,11 +76,19 @@ export function useRelationshipGraphSimulation({
   forces: GraphForces;
   groups: ColorGroup[];
   nodeColors: Map<string, string | undefined>;
+  nodeWeights?: Map<string, number>;
+  nodeClusters?: Map<string, string>;
+  clusterColors?: Map<string, string>;
   isSelf: (id: string) => boolean;
   onSelect: (id: string) => void;
   onClearSelection: () => void;
   onHover: (id?: string) => void;
 }) {
+  const [stageEl, setStageEl] = useState<HTMLDivElement | null>(null);
+  const stageRef = useCallback((el: HTMLDivElement | null) => {
+    stage.current = el;
+    setStageEl(el);
+  }, []);
   const [settling, setSettling] = useState(true);
   const [nodes, setNodes] = useState<GraphNode[]>([]);
   const [viewport, setViewport] = useState<GraphViewport>({ x: 0, y: 0, k: 1 });
@@ -82,10 +101,11 @@ export function useRelationshipGraphSimulation({
   const gesture = useRef<Gesture | null>(null);
   const manualViewport = useRef(false);
   const viewportRef = useRef(viewport);
-  viewportRef.current = viewport;
   const visibleRef = useRef(visibleIds);
   visibleRef.current = visibleIds;
-  const canvasMode = visibleIds.size > 120;
+  const hoveredRef = useRef(hovered);
+  hoveredRef.current = hovered;
+  const canvasMode = visibleIds.size > 40 || Boolean(nodeClusters && nodeClusters.size > 0);
   const drawCanvas = useRef<() => void>(() => {});
   const drawFrame = useRef(0);
   const stageRect = useRef<DOMRect | null>(null);
@@ -112,6 +132,18 @@ export function useRelationshipGraphSimulation({
         drawCanvas.current();
       });
   }, []);
+  const applyViewport = useCallback(
+    (next: GraphViewport | ((current: GraphViewport) => GraphViewport)) => {
+      const resolved = typeof next === 'function' ? next(viewportRef.current) : next;
+      viewportRef.current = resolved;
+      if (canvasMode) {
+        scheduleDraw();
+      } else {
+        setViewport(resolved);
+      }
+    },
+    [canvasMode, scheduleDraw],
+  );
   const publish = useCallback(() => {
     if (canvasMode) scheduleDraw();
     else setNodes([...nodeMap.current.values()]);
@@ -143,7 +175,7 @@ export function useRelationshipGraphSimulation({
   const radiusOf = (node: GraphNode, zoom = viewportRef.current.k) =>
     Math.max(
       visibleIds.size <= 60 ? 4 : visibleIds.size <= 250 ? 2.5 : 1.5,
-      graphScreenRadius(node.degree, zoom, nodeSize, isSelf(node.id)),
+      graphScreenRadius(node.degree, zoom, nodeSize, isSelf(node.id), node.weight || 0),
     );
   const labelOpacity = (zoom: number, active = false) =>
     graphLabelOpacity(
@@ -178,14 +210,40 @@ export function useRelationshipGraphSimulation({
     const area = stage.current;
     if (!area || !area.clientWidth || !area.clientHeight) return;
     manualViewport.current = false;
-    setViewport(
+    applyViewport(
       fitGraphViewport(
         [...nodeMap.current.values()].filter(node => visibleRef.current.has(node.id)),
         area.clientWidth,
         area.clientHeight,
       ),
     );
-  }, []);
+  }, [applyViewport]);
+
+  const clusterAnchors = useMemo<GraphClusterAnchor[]>(() => {
+    if (!nodeClusters || nodeClusters.size === 0) return [];
+    const counts = new Map<string, number>();
+    for (const id of visibleIds) {
+      if (isSelf(id)) continue;
+      const cname = nodeClusters.get(id);
+      if (!cname) continue;
+      counts.set(cname, (counts.get(cname) || 0) + 1);
+    }
+    const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    if (entries.length <= 1) return [];
+    const ringR = visibleIds.size > 100 ? 340 : 250;
+    return entries.map(([name, count], idx) => {
+      const angle = (idx / entries.length) * Math.PI * 2 - Math.PI / 2;
+      return {
+        name,
+        shortName: shortenClusterLabel(name),
+        x: Math.cos(angle) * ringR,
+        y: Math.sin(angle) * ringR,
+        radius: Math.max(76, Math.min(165, 58 + Math.sqrt(count) * 18)),
+        color: clusterColors?.get(name) || '#8b6dcc',
+        count,
+      };
+    });
+  }, [nodeClusters, visibleIds, isSelf, clusterColors]);
 
   useLayoutEffect(() => {
     const degrees = new Map<string, number>();
@@ -194,19 +252,55 @@ export function useRelationshipGraphSimulation({
       degrees.set(relation.from, (degrees.get(relation.from) || 0) + 1);
       degrees.set(relation.to, (degrees.get(relation.to) || 0) + 1);
     }
+    const anchorByName = new Map(clusterAnchors.map(c => [c.name, c]));
+    let maxLogW = 1;
+    if (nodeWeights) {
+      for (const id of visibleIds) {
+        const lw = Math.log10(1 + (nodeWeights.get(id) || 0));
+        if (lw > maxLogW) maxLogW = lw;
+      }
+    }
     const nextNodes: GraphNode[] = allPeople
       .filter(person => visibleIds.has(person.id))
-      .map(person => ({
-        ...nodeMap.current.get(person.id),
-        id: person.id,
-        degree: degrees.get(person.id) || 0,
-        fx: null,
-        fy: null,
-      }));
+      .map(person => {
+        const selfNode = isSelf(person.id);
+        const weight = nodeWeights?.get(person.id) || 0;
+        const clusterName = selfNode ? undefined : nodeClusters?.get(person.id);
+        const anchor = clusterName ? anchorByName.get(clusterName) : undefined;
+        // High-weight stars sit closer to the center along their circle's sector axis; weak ties sit further out
+        const normWeight = maxLogW > 0 ? Math.log10(1 + weight) / maxLogW : 0;
+        const radialScale = 1.24 - normWeight * 0.56; // 0.68 (inner core) -> 1.24 (outer halo)
+        const clusterX = selfNode ? 0 : anchor ? anchor.x * radialScale : undefined;
+        const clusterY = selfNode ? 0 : anchor ? anchor.y * radialScale : undefined;
+        const targetDistance = selfNode ? 0 : Math.round(115 + (1 - normWeight) * 240);
+        return {
+          ...nodeMap.current.get(person.id),
+          id: person.id,
+          degree: degrees.get(person.id) || 0,
+          weight,
+          cluster: clusterName,
+          clusterX,
+          clusterY,
+          targetDistance,
+          fx: null,
+          fy: null,
+        };
+      });
     nodeMap.current = new Map(nextNodes.map(node => [node.id, node]));
     const links: GraphLink[] = visibleRelations
       .filter(relation => nodeMap.current.has(relation.from) && nodeMap.current.has(relation.to))
-      .map(relation => ({ id: relation.id, source: relation.from, target: relation.to }));
+      .map(relation => {
+        const isHubLink = isSelf(relation.from) || isSelf(relation.to);
+        const otherId = isSelf(relation.from) ? relation.to : relation.from;
+        const other = nodeMap.current.get(otherId);
+        return {
+          id: relation.id,
+          source: relation.from,
+          target: relation.to,
+          isHubLink,
+          targetDistance: isHubLink ? other?.targetDistance : 64,
+        };
+      });
     const current = settingsRef.current;
     const force = createGraphSimulation(nextNodes, links, current.forces, current.nodeSize);
     simulation.current = force;
@@ -265,17 +359,19 @@ export function useRelationshipGraphSimulation({
   }, [visibleKey, fit]);
 
   useLayoutEffect(() => {
-    const area = stage.current;
+    const area = stageEl;
     if (!area) return;
     let previous = { width: area.clientWidth, height: area.clientHeight };
     stageRect.current = area.getBoundingClientRect();
+    if (!manualViewport.current) fit();
+    scheduleDraw();
     const observer = new ResizeObserver(() => {
       stageRect.current = area.getBoundingClientRect();
       const next = { width: area.clientWidth, height: area.clientHeight };
       if (!next.width || !next.height) return;
       if (!manualViewport.current) fit();
       else
-        setViewport(current => ({
+        applyViewport(current => ({
           ...current,
           x: current.x + (next.width - previous.width) / 2,
           y: current.y + (next.height - previous.height) / 2,
@@ -291,33 +387,57 @@ export function useRelationshipGraphSimulation({
       window.removeEventListener('resize', refreshStageRect);
       window.removeEventListener('scroll', refreshStageRect, true);
     };
-  }, [fit, scheduleDraw, refreshStageRect]);
+  }, [stageEl, fit, applyViewport, scheduleDraw, refreshStageRect]);
 
   useEffect(() => {
-    const surface = canvasMode ? canvas.current : svg.current;
-    if (!surface) return;
+    const area = stageEl;
+    if (!area) return;
     const wheel = (event: Event) => {
       if (!(event instanceof WheelEvent)) return;
       event.preventDefault();
+      event.stopPropagation();
       if (gesture.current) return;
       manualViewport.current = true;
-      const rect =
-        stageRect.current && stageRect.current.width
-          ? stageRect.current
-          : surface.getBoundingClientRect();
-      const factor = Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.04 : 0.002));
-      setViewport(current =>
+      const rect = area.getBoundingClientRect();
+      stageRect.current = rect;
+      if (!rect.width || !rect.height) return;
+      const absX = Math.abs(event.deltaX);
+      const absY = Math.abs(event.deltaY);
+      // Horizontal two-finger trackpad pan or Shift+wheel pan (unless pinching with ctrlKey)
+      if (!event.ctrlKey && (event.shiftKey || (absX > 2 && absX > absY * 1.35))) {
+        const dx = event.shiftKey && absX === 0 ? event.deltaY : event.deltaX;
+        const dy = event.shiftKey && absX === 0 ? 0 : event.deltaY;
+        applyViewport(current => ({
+          ...current,
+          x: current.x - dx,
+          y: current.y - dy,
+        }));
+        return;
+      }
+      // Cursor-anchored smooth zoom: crisp sensitivity for macOS trackpad pinch (ctrlKey) and mouse/trackpad scroll
+      const rawDelta = event.deltaMode === 1 ? event.deltaY * 18 : event.deltaY;
+      const clamped = Math.max(-160, Math.min(160, rawDelta));
+      const sensitivity = event.ctrlKey ? 0.011 : 0.0024;
+      const factor = Math.exp(-clamped * sensitivity);
+      applyViewport(current =>
         zoomGraphAt(current, factor, event.clientX - rect.left, event.clientY - rect.top),
       );
     };
-    surface.addEventListener('wheel', wheel, { passive: false });
-    surface.addEventListener('pointerleave', cancelPendingHover);
+    const preventGesture = (event: Event) => {
+      event.preventDefault();
+    };
+    area.addEventListener('wheel', wheel, { passive: false });
+    area.addEventListener('gesturestart', preventGesture, { passive: false });
+    area.addEventListener('gesturechange', preventGesture, { passive: false });
+    area.addEventListener('pointerleave', cancelPendingHover);
     return () => {
-      surface.removeEventListener('wheel', wheel);
-      surface.removeEventListener('pointerleave', cancelPendingHover);
+      area.removeEventListener('wheel', wheel);
+      area.removeEventListener('gesturestart', preventGesture);
+      area.removeEventListener('gesturechange', preventGesture);
+      area.removeEventListener('pointerleave', cancelPendingHover);
       cancelPendingHover();
     };
-  }, [canvasMode, nodes.length > 0, cancelPendingHover]);
+  }, [stageEl, applyViewport, cancelPendingHover]);
 
   drawCanvas.current = () => {
     if (!canvasMode || !canvas.current || !stage.current) return;
@@ -340,6 +460,8 @@ export function useRelationshipGraphSimulation({
       radiusOf,
       labelOpacity,
       labelVisibility,
+      clusters: clusterAnchors,
+      isSelf,
     });
   };
 
@@ -412,7 +534,11 @@ export function useRelationshipGraphSimulation({
     if (!canvasMode || gesture.current || !hoverPoint.current) return;
     const { x, y } = hoverPoint.current;
     hoverPoint.current = null;
-    onHover(hitNode(x, y)?.id);
+    const nextId = hitNode(x, y)?.id;
+    if (nextId !== hoveredRef.current) {
+      hoveredRef.current = nextId;
+      onHover(nextId);
+    }
   };
 
   function centerNode(id: string) {
@@ -420,7 +546,7 @@ export function useRelationshipGraphSimulation({
       area = stage.current;
     if (node && area) {
       manualViewport.current = true;
-      setViewport(current => ({
+      applyViewport(current => ({
         ...current,
         x: area.clientWidth / 2 - (node.x || 0) * current.k,
         y: area.clientHeight / 2 - (node.y || 0) * current.k,
@@ -486,7 +612,11 @@ export function useRelationshipGraphSimulation({
       }
       publish();
     } else
-      setViewport({ ...current.viewport, x: current.viewport.x + dx, y: current.viewport.y + dy });
+      applyViewport({
+        ...current.viewport,
+        x: current.viewport.x + dx,
+        y: current.viewport.y + dy,
+      });
   }
 
   function endGesture(event: ReactPointerEvent<SVGSVGElement | HTMLCanvasElement>) {
@@ -513,7 +643,7 @@ export function useRelationshipGraphSimulation({
     const area = stage.current;
     if (!area) return;
     manualViewport.current = true;
-    setViewport(current =>
+    applyViewport(current =>
       zoomGraphAt(current, factor, area.clientWidth / 2, area.clientHeight / 2),
     );
   }
@@ -552,7 +682,7 @@ export function useRelationshipGraphSimulation({
     } else if (event.key.startsWith('Arrow')) {
       manualViewport.current = true;
       const step = event.shiftKey ? 120 : 40;
-      setViewport(current => ({
+      applyViewport(current => ({
         ...current,
         x: current.x + (event.key === 'ArrowLeft' ? step : event.key === 'ArrowRight' ? -step : 0),
         y: current.y + (event.key === 'ArrowUp' ? step : event.key === 'ArrowDown' ? -step : 0),
@@ -561,7 +691,8 @@ export function useRelationshipGraphSimulation({
   }
 
   return {
-    stage,
+    stage: stageRef,
+    stageRef: stage,
     svg,
     canvas,
     palette,

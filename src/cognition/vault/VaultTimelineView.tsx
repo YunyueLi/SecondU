@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Popover } from '@openai/apps-sdk-ui/components/Popover';
 import {
+  Check,
   ChevronDown,
   Desktop,
   Document,
@@ -54,6 +56,7 @@ export function VaultTimelineView() {
 
   const [kind, setKind] = useState<TimelineKind>('all');
   const [year, setYear] = useState<string>('all');
+  const [yearMenuOpen, setYearMenuOpen] = useState(false);
   const [years, setYears] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -219,20 +222,69 @@ export function VaultTimelineView() {
             )}
           </div>
 
-          <select
-            aria-label={t('按年份筛选', 'Filter by year')}
-            className="vault-pill-btn vault-pill-select"
-            value={year}
-            onChange={e => setYear(e.target.value)}
-          >
-            <option value="all">{t('全部年份', 'All years')}</option>
-            {years.map(y => (
-              <option key={y} value={y}>
-                {y}
-                {t('年', '')}
-              </option>
-            ))}
-          </select>
+          <Popover open={yearMenuOpen} onOpenChange={setYearMenuOpen}>
+            <Popover.Trigger>
+              <button
+                type="button"
+                aria-label={t('按年份筛选', 'Filter by year')}
+                aria-expanded={yearMenuOpen}
+                className={`vault-pill-btn${year !== 'all' ? ' is-active' : ''}`}
+              >
+                <span>{year === 'all' ? t('全部年份', 'All years') : `${year}${t('年', '')}`}</span>
+                <ChevronDown style={{ width: 13, height: 13, opacity: 0.7 }} />
+              </button>
+            </Popover.Trigger>
+            <Popover.Content
+              align="end"
+              sideOffset={6}
+              minWidth="auto"
+              width={156}
+              translucent={true}
+              className="vault-glass-popover-content"
+            >
+              <div
+                className="vault-glass-menu is-compact"
+                role="listbox"
+                aria-label={t('年份列表', 'Years')}
+              >
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={year === 'all'}
+                  className={`vault-glass-menu-item${year === 'all' ? ' is-selected' : ''}`}
+                  onClick={() => {
+                    setYear('all');
+                    setYearMenuOpen(false);
+                  }}
+                >
+                  <span>{t('全部年份', 'All years')}</span>
+                  {year === 'all' && <Check />}
+                </button>
+                {years.map(y => {
+                  const isSel = year === y;
+                  return (
+                    <button
+                      key={y}
+                      type="button"
+                      role="option"
+                      aria-selected={isSel}
+                      className={`vault-glass-menu-item${isSel ? ' is-selected' : ''}`}
+                      onClick={() => {
+                        setYear(y);
+                        setYearMenuOpen(false);
+                      }}
+                    >
+                      <span>
+                        {y}
+                        {t('年', '')}
+                      </span>
+                      {isSel && <Check />}
+                    </button>
+                  );
+                })}
+              </div>
+            </Popover.Content>
+          </Popover>
 
           <button
             type="button"

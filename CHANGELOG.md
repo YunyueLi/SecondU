@@ -2,6 +2,16 @@
 
 User-visible changes are recorded here. Product decisions and implementation history are available in [Development](docs/DEVELOPMENT.md) and [Iteration](docs/ITERATION.md).
 
+## 0.5.1 — 2026-12-24
+
+- Upgrade Visual Memory (`#photos`) Places with an offline Three.js WebGL2 **3D Globe ↔ 2D 4K Monochrome Topographic Relief Atlas** (`VaultPhotoPlaces.tsx`, `src/cognition/vault/atlas/`) featuring 78k land stipple particles, dynamic Apple Photos–style photo-thumbnail cluster pins, region jump presets, and localized destination cover cards synced live to `country`/`state`/`city` photo filtering.
+- Redesign the Photos topbar around Apple Photos conventions: centered `Years / Months / All` segmented control, click-to-expand frosted semantic search overlay, native aspect-ratio toggle icon, favorites toggle, and 3-step `− / +` grid zoom stepper with zero horizontal layout shift across laptop viewports.
+- Rebuild the right-edge photo timeline scrubber with precision horizontal year/month ruler marks, live viewport scroll-sync, optical cursor laser hairline, floating Monochrome Liquid Glass date callout, keyboard stepping, and zero vertical shift on jump.
+- Add zero-dependency CLDR Chinese pinyin-initial search (`zhSearch.ts`) across People, Voice Timeline, and Conversations; optimize Relationship Graph pan/zoom to 60fps via direct `viewportRef` canvas updates; add independent 2D/3D graph toggling, live birthday-based age computation in person dossiers, and zero-flash Twin Vault startup caching.
+- Replace remaining native `<select>` controls with monochrome translucent popovers, refine Hub arc gallery card masking and Local Vault Settings modal 8pt spacing, align topbar and content margins on a shared `24px` vertical grid, unify sticky vault headers on canonical `--hither-glass-pop` tokens, and fix Classic mode's `1px` workspace outer border continuity.
+
+[Release notes / 完整版本说明](docs/releases/v0.5.1.md).
+
 ## 0.5.0 — 2026-12-22
 
 - Introduce the pluggable local memory vault protocol (`shared/contracts/twin-vault.ts`, `server/twin-vault/service.mjs`) and retire legacy memory import / demo activity / MCP fragments while keeping the public repo and demo spaces strictly fictional.

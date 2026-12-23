@@ -189,6 +189,17 @@ export function VoiceAudioPlayer({
     setSegmentIndex(clampedIdx);
     setCurrentSec(clampedOffset);
     setDurationSec(segments[clampedIdx]?.durationSeconds || 0);
+    // Notify parent immediately so transcript highlight and wall clock lock onto the seek target on frame 0
+    lastNotifiedRef.current = {
+      segmentIndex: clampedIdx,
+      wholeSec: Math.floor(clampedOffset),
+      playing: Boolean(seekTarget.autoplay || playing),
+    };
+    onPlaybackChange?.({
+      segmentIndex: clampedIdx,
+      currentSec: clampedOffset,
+      playing: Boolean(seekTarget.autoplay || playing),
+    });
   }, [seekTarget, segments]);
 
   const togglePlay = useCallback(() => {
@@ -404,6 +415,12 @@ export function VoiceAudioPlayer({
                         setCurrentSec(0);
                         setDurationSec(item.durationSeconds || 0);
                         setMenuOpen(false);
+                        lastNotifiedRef.current = {
+                          segmentIndex: idx,
+                          wholeSec: 0,
+                          playing,
+                        };
+                        onPlaybackChange?.({ segmentIndex: idx, currentSec: 0, playing });
                       }}
                     >
                       <span className="vt-segment-option-index">

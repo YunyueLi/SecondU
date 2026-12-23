@@ -16,6 +16,15 @@ export type Gesture = {
 };
 
 export type ColorGroup = { id: number; query: string; color: string };
+export type GraphClusterAnchor = {
+  name: string;
+  shortName: string;
+  x: number;
+  y: number;
+  radius: number;
+  color: string;
+  count: number;
+};
 
 export const reducedMotion = () =>
   document.documentElement.dataset.motion === 'reduced' ||
@@ -28,7 +37,15 @@ export const initialGroups: ColorGroup[] = [
   { id: 3, query: '同学|朋友', color: '#4eaa59' },
 ];
 
-export const groupColors = ['#9b78d0', '#639b88', '#ce9568', '#648fbd', '#c57491'];
+export const groupColors = [
+  '#ce9568',
+  '#c57491',
+  '#648fbd',
+  '#639b88',
+  '#8b76c8',
+  '#5a9cb2',
+  '#8c919b',
+];
 
 export function savedGroups(fallback: ColorGroup[], readOnly: boolean): ColorGroup[] {
   if (readOnly) return fallback;
@@ -133,12 +150,51 @@ export function computeLabelVisibility({
       radius: radiusOf(node, view.k),
       text: people.get(node.id)?.name || '',
       fontSize: active ? 13 : 12,
-      forced: hovered === node.id,
+      forced: hovered === node.id || selected === node.id,
       priority:
-        (active ? 1000 : neighbors.has(node.id) ? 100 : isSelf(node.id) ? 80 : 0) + node.degree,
+        (active ? 2000 : neighbors.has(node.id) ? 300 : isSelf(node.id) ? 500 : 0) +
+        Math.log10(1 + (node.weight || 0)) * 45 +
+        node.degree * 6,
     });
   }
   return visibleGraphLabels(candidates);
+}
+
+const canvasPaletteCache = new WeakMap<
+  HTMLCanvasElement,
+  {
+    themeKey: string;
+    font: string;
+    primary: string;
+    secondary: string;
+    edge: string;
+    accent: string;
+    background: string;
+  }
+>();
+
+function readCanvasPalette(surface: HTMLCanvasElement, palette: HTMLDivElement | null) {
+  const themeKey =
+    typeof document !== 'undefined'
+      ? `${document.documentElement.dataset.theme || ''}:${document.documentElement.className}`
+      : 'default';
+  const hit = canvasPaletteCache.get(surface);
+  if (hit && hit.themeKey === themeKey) return hit;
+  const color = (name: string, fallback: string) => {
+    const element = palette?.querySelector(`.${name}`);
+    return element ? getComputedStyle(element).color : fallback;
+  };
+  const next = {
+    themeKey,
+    font: getComputedStyle(surface).fontFamily,
+    primary: color('primary', '#1a1a1a'),
+    secondary: color('secondary', '#929292'),
+    edge: color('edge', '#d3d3d3'),
+    accent: color('accent', '#8b6dcc'),
+    background: color('background', '#fff'),
+  };
+  canvasPaletteCache.set(surface, next);
+  return next;
 }
 
 export function drawGraphCanvas({
@@ -160,6 +216,8 @@ export function drawGraphCanvas({
   radiusOf,
   labelOpacity,
   labelVisibility,
+  clusters,
+  isSelf,
 }: {
   surface: HTMLCanvasElement;
   area: HTMLDivElement;
@@ -179,12 +237,14 @@ export function drawGraphCanvas({
   radiusOf: (node: GraphNode, zoom?: number) => number;
   labelOpacity: (zoom: number, active?: boolean) => number;
   labelVisibility: (view: GraphViewport) => Set<string>;
+  clusters?: GraphClusterAnchor[];
+  isSelf?: (id: string) => boolean;
 }) {
   const ctx = surface.getContext('2d');
   if (!ctx) return;
   const width = area.clientWidth,
     height = area.clientHeight,
-    ratio = window.devicePixelRatio || 1;
+    ratio = Math.min(window.devicePixelRatio || 1, 2);
   if (
     surface.width !== Math.round(width * ratio) ||
     surface.height !== Math.round(height * ratio)
@@ -192,47 +252,131 @@ export function drawGraphCanvas({
     surface.width = Math.round(width * ratio);
     surface.height = Math.round(height * ratio);
   }
-  const color = (name: string, fallback: string) => {
-    const element = palette?.querySelector(`.${name}`);
-    return element ? getComputedStyle(element).color : fallback;
-  };
-  const secondary = color('secondary', '#929292'),
-    edge = color('edge', '#d3d3d3'),
-    accent = color('accent', '#8b6dcc'),
-    background = color('background', '#fff');
+  const { font, primary, secondary, edge, accent, background } = readCanvasPalette(
+    surface,
+    palette,
+  );
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
   ctx.translate(view.x, view.y);
   ctx.scale(view.k, view.k);
+  const labelScale = view.k;
   const focusId = highlighted || selected;
-  const idleEdgeAlpha =
-    visibleRelations.length > 100 ? 0.16 : visibleRelations.length > 40 ? 0.26 : 0.44;
-  for (const active of [false, true]) {
+
+  // 1. Subtle nebula cluster halos & editorial sector labels (only when clustered)
+  if (clusters && clusters.length > 1) {
+    const clusterAlpha = focusId ? 0.35 : 1;
+    for (const c of clusters) {
+      const grad = ctx.createRadialGradient(c.x, c.y, 4, c.x, c.y, c.radius);
+      grad.addColorStop(0, c.color);
+      grad.addColorStop(1, 'transparent');
+      ctx.save();
+      ctx.globalAlpha = 0.055 * clusterAlpha;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // Place sector labels radially outside each cluster to avoid colliding with inner stars; fade out on deep zoom
+    const zoomFade = labelScale > 1.75 ? Math.max(0, 1 - (labelScale - 1.75) * 1.4) : 1;
+    if (zoomFade > 0.05) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const clusterFontPx = Math.max(
+        10,
+        Math.min(11.5, 11 / Math.sqrt(Math.max(0.45, labelScale))),
+      );
+      const fontWorld = clusterFontPx / labelScale;
+      ctx.font = `600 ${fontWorld}px ${font}`;
+      for (const c of clusters) {
+        if (c.count < 2) continue;
+        const dist = Math.hypot(c.x, c.y) || 1;
+        const ux = c.x / dist;
+        const uy = c.y / dist;
+        const lx = c.x + ux * (c.radius * 1.14);
+        const ly = c.y + uy * (c.radius * 1.14);
+        const label = `${c.shortName} ${c.count}`;
+        const tw = ctx.measureText(label).width;
+        const padX = 7 / labelScale;
+        const padY = 4 / labelScale;
+        const pillW = tw + padX * 2;
+        const pillH = fontWorld + padY * 2;
+        ctx.globalAlpha = 0.86 * clusterAlpha * zoomFade;
+        ctx.fillStyle = background;
+        ctx.beginPath();
+        ctx.roundRect(lx - pillW / 2, ly - pillH / 2, pillW, pillH, pillH / 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.22 * clusterAlpha * zoomFade;
+        ctx.strokeStyle = c.color;
+        ctx.lineWidth = 0.8 / labelScale;
+        ctx.stroke();
+        ctx.globalAlpha = 0.82 * clusterAlpha * zoomFade;
+        ctx.fillStyle = c.color;
+        ctx.fillText(label, lx, ly);
+      }
+      ctx.restore();
+    }
+  }
+
+  // 2. Curved de-cluttered edges: whisper-quiet radial hub arcs, crisp peer edges, bright focus highlights
+  const isSelfId = (id: string) => (isSelf ? isSelf(id) : id === 'self');
+  const drawEdgeCurve = (a: GraphNode, b: GraphNode, subtleCurve: boolean) => {
+    const ax = a.x || 0,
+      ay = a.y || 0,
+      bx = b.x || 0,
+      by = b.y || 0;
+    ctx.moveTo(ax, ay);
+    if (!subtleCurve) {
+      ctx.lineTo(bx, by);
+      return;
+    }
+    const mx = (ax + bx) / 2,
+      my = (ay + by) / 2;
+    const dx = bx - ax,
+      dy = by - ay;
+    const curve = 0.08;
+    ctx.quadraticCurveTo(mx - dy * curve, my + dx * curve, bx, by);
+  };
+
+  const idleHubAlpha = visibleRelations.length > 100 ? 0.065 : 0.12;
+  const idlePeerAlpha = visibleRelations.length > 100 ? 0.24 : 0.34;
+  for (const pass of ['hub-idle', 'peer-idle', 'active'] as const) {
     ctx.beginPath();
     for (const relation of visibleRelations) {
       const isFocusedEdge =
         Boolean(focusId) && (relation.from === focusId || relation.to === focusId);
-      if (isFocusedEdge !== active) continue;
+      const isHub = isSelfId(relation.from) || isSelfId(relation.to);
+      if (pass === 'active' && !isFocusedEdge) continue;
+      if (pass === 'hub-idle' && (isFocusedEdge || !isHub)) continue;
+      if (pass === 'peer-idle' && (isFocusedEdge || isHub)) continue;
       const a = nodeMap.get(relation.from),
         b = nodeMap.get(relation.to);
       if (!a || !b) continue;
-      ctx.moveTo(a.x || 0, a.y || 0);
-      ctx.lineTo(b.x || 0, b.y || 0);
+      drawEdgeCurve(a, b, isHub && Boolean(clusters && clusters.length > 1));
     }
-    ctx.strokeStyle = active ? accent : edge;
-    ctx.lineWidth = (linkWidth * (active ? 1.3 : 0.65)) / view.k;
-    ctx.globalAlpha = active ? 0.85 : focusId ? 0.06 : idleEdgeAlpha;
+    ctx.strokeStyle = pass === 'active' ? accent : edge;
+    ctx.lineWidth =
+      (linkWidth * (pass === 'active' ? 1.45 : pass === 'peer-idle' ? 0.9 : 0.55)) / view.k;
+    ctx.globalAlpha =
+      pass === 'active'
+        ? 0.86
+        : focusId
+          ? 0.035
+          : pass === 'peer-idle'
+            ? idlePeerAlpha
+            : idleHubAlpha;
     ctx.stroke();
   }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.lineJoin = 'round';
-  const font = getComputedStyle(surface).fontFamily,
-    labelScale = view.k,
-    labelIds = labelVisibility(view);
+  const labelIds = labelVisibility(view);
   for (const relation of visibleRelations) {
     const active = relation.from === highlighted || relation.to === highlighted;
     if (!showLabels && !active) continue;
+    if (showLabels && !active && (isSelfId(relation.from) || isSelfId(relation.to))) continue;
     const a = nodeMap.get(relation.from),
       b = nodeMap.get(relation.to);
     if (!a || !b) continue;
@@ -254,23 +398,45 @@ export function drawGraphCanvas({
       screenY = y * view.k + view.y;
     if (screenX < -100 || screenX > width + 100 || screenY < -60 || screenY > height + 60) continue;
     const radius = radiusOf(node, view.k) / view.k,
-      muted = !!highlighted && !neighbors.has(node.id),
-      active = selected === node.id || hovered === node.id;
+      muted = !!focusId && !neighbors.has(node.id) && node.id !== focusId,
+      active = selected === node.id || hovered === node.id,
+      selfNode = isSelfId(node.id),
+      fill = active ? accent : selfNode ? primary : nodeColors.get(node.id) || secondary;
     ctx.globalAlpha = muted ? 0.16 : 1;
+    // Soft outer halo on self and high-weight core stars
+    if (selfNode || active || (node.weight || 0) >= 12_000) {
+      ctx.save();
+      ctx.globalAlpha = muted ? 0.05 : selfNode || active ? 0.22 : 0.14;
+      ctx.beginPath();
+      ctx.arc(x, y, radius + (selfNode || active ? 4.5 : 3) / labelScale, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = active ? accent : nodeColors.get(node.id) || secondary;
+    ctx.fillStyle = fill;
     ctx.fill();
-    const opacity = labelOpacity(view.k, neighbors.has(node.id) || selected === node.id);
+    if (selfNode) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius + 1.5 / labelScale, 0, Math.PI * 2);
+      ctx.strokeStyle = background;
+      ctx.lineWidth = 1.5 / labelScale;
+      ctx.stroke();
+    }
+    const opacity = labelOpacity(
+      view.k,
+      neighbors.has(node.id) || selected === node.id || selfNode,
+    );
     if (labelIds.has(node.id)) {
       ctx.globalAlpha = opacity * (muted ? 0.16 : 1);
       const name = people.get(node.id)?.name || '',
         labelY = y + radius + 14 / labelScale;
-      ctx.font = `${active ? 500 : 400} ${(active ? 13 : 12) / labelScale}px ${font}`;
+      ctx.font = `${active || selfNode ? 600 : 450} ${(active || selfNode ? 13 : 11.5) / labelScale}px ${font}`;
       ctx.lineWidth = 4 / labelScale;
       ctx.strokeStyle = background;
       ctx.strokeText(name, x, labelY);
-      ctx.fillStyle = active ? accent : secondary;
+      ctx.fillStyle = active ? accent : selfNode ? primary : secondary;
       ctx.fillText(name, x, labelY);
     }
   }

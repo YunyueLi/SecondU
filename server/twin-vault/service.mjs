@@ -444,6 +444,8 @@ export class TwinVaultService {
           person: url.searchParams.get('person') || '',
           personId: url.searchParams.get('personId') || '',
           city: url.searchParams.get('city') || '',
+          state: url.searchParams.get('state') || '',
+          country: url.searchParams.get('country') || '',
           year: url.searchParams.get('year') || '',
           month: url.searchParams.get('month') || '',
           favorites: url.searchParams.get('favorites') === '1',

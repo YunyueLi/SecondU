@@ -65,6 +65,8 @@
   min-height: 0;
   position: relative;
   overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
   background: var(--hither-canvas-solid);
 }
 .network-canvas {

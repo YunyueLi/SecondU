@@ -29,6 +29,7 @@ import { api, messageOf, write } from '../../api';
 import { Busy, Empty, ErrorNotice, PageNavigation } from '../../components';
 import { useSlidingIndicator } from '../../design-system/useSlidingIndicator';
 import { getLocale, t } from '../../i18n';
+import { matchesZhQuery } from '../vault/zhSearch';
 import {
   VoiceAudioPlayer,
   type VoicePlaybackState,
@@ -148,7 +149,7 @@ function findActiveLineId(
     const currentMs = Number(seg.startMs) + playback.currentSec * 1000;
     let activeId: string | null = null;
     for (const line of lines) {
-      if (Number.isFinite(line.startMs) && Number(line.startMs) <= currentMs + 800) {
+      if (Number.isFinite(line.startMs) && Number(line.startMs) <= currentMs + 250) {
         activeId = line.id;
       }
     }
@@ -371,7 +372,7 @@ export function VoiceTimeline({
       ]
         .join(' ')
         .toLocaleLowerCase();
-      return haystack.includes(q);
+      return haystack.includes(q) || matchesZhQuery(q, ep.people, ep.title);
     });
   }, [episodes, filterTab, hasMemoEpisodes, personFilter, yearFilter, search, ftsHitIds]);
 
@@ -668,9 +669,9 @@ export function VoiceTimeline({
     container.scrollTo({ top: nextTop, behavior: smooth ? 'smooth' : 'auto' });
   }, []);
 
-  // Auto-follow playing line inside transcript
+  // Auto-follow active line inside transcript (both while playing and when scrubbing/switching segments)
   useEffect(() => {
-    if (!activeLineId || !playback?.playing || detailTab !== 'transcript' || !autoFollow) return;
+    if (!activeLineId || detailTab !== 'transcript' || !autoFollow) return;
     const el = lineRefs.current.get(activeLineId);
     const container = detailScrollRef.current;
     if (!el || !container) return;

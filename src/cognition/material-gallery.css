@@ -18,7 +18,7 @@
   position: relative;
   width: 100%;
   height: calc(var(--arc-tile) * 1.76);
-  padding: 6px 0 30px;
+  padding: 8px 0 32px;
   display: grid;
   place-items: center;
   overflow-x: clip;
@@ -26,8 +26,14 @@
   touch-action: pan-y;
   user-select: none;
   cursor: grab;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 2.5%,
+    #000 97.5%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(90deg, transparent 0%, #000 2.5%, #000 97.5%, transparent 100%);
 }
 
 .material-gallery-stage:active {
@@ -76,65 +82,90 @@
   transform: translate(var(--arc-x), var(--arc-y)) rotate(var(--arc-r)) scale(var(--arc-scale));
   opacity: var(--arc-opacity);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
-    0 18px 34px -14px rgba(15, 20, 38, 0.32),
-    0 4px 10px -2px rgba(15, 20, 38, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.16),
+    0 20px 42px -18px rgba(12, 16, 32, 0.34),
+    0 6px 14px -4px rgba(12, 16, 32, 0.14);
   transition:
     transform var(--arc-period) var(--arc-slide),
     opacity 360ms ease,
+    filter 380ms ease,
     visibility var(--arc-period),
-    box-shadow 300ms ease;
+    box-shadow 320ms ease;
 }
 
-/* Inverted-arch slots matching Auday's clean non-overlapping geometry */
+/* Subtle diagonal optical silk glass glaze for museum book-edition depth */
+.material-gallery-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.03) 34%,
+    rgba(255, 255, 255, 0) 56%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+}
+
+/* Inverted-arch slots matching Auday's clean non-overlapping geometry with spotlight depth */
 .material-gallery-cover[data-slot='0'] {
   --arc-x: 0%;
-  --arc-y: 1%;
+  --arc-y: 0%;
   --arc-r: 0deg;
-  --arc-scale: 1;
+  --arc-scale: 1.02;
   --arc-opacity: 1;
   z-index: 5;
+  filter: saturate(1.06) contrast(1.03);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.2),
-    0 24px 46px -14px rgba(15, 20, 38, 0.38),
-    0 6px 14px -4px rgba(15, 20, 38, 0.16);
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.22),
+    0 32px 64px -22px rgba(10, 14, 28, 0.46),
+    0 12px 24px -10px rgba(10, 14, 28, 0.22);
 }
 
 .material-gallery-cover[data-slot='-1'] {
-  --arc-x: -107%;
+  --arc-x: -104%;
   --arc-y: -2%;
-  --arc-r: 5deg;
+  --arc-r: 4.5deg;
   --arc-scale: 0.875;
   --arc-opacity: 0.92;
+  filter: saturate(0.84) brightness(0.95);
   z-index: 4;
 }
 
 .material-gallery-cover[data-slot='1'] {
-  --arc-x: 107%;
+  --arc-x: 104%;
   --arc-y: -2%;
-  --arc-r: -5deg;
+  --arc-r: -4.5deg;
   --arc-scale: 0.875;
   --arc-opacity: 0.92;
+  filter: saturate(0.84) brightness(0.95);
   z-index: 4;
 }
 
 .material-gallery-cover[data-slot='-2'] {
-  --arc-x: -206%;
-  --arc-y: -11%;
-  --arc-r: 9.5deg;
-  --arc-scale: 0.82;
-  --arc-opacity: 0.82;
+  --arc-x: -196%;
+  --arc-y: -10%;
+  --arc-r: 8.5deg;
+  --arc-scale: 0.81;
+  --arc-opacity: 0.84;
+  filter: saturate(0.72) brightness(0.91);
   z-index: 3;
 }
 
 .material-gallery-cover[data-slot='2'] {
-  --arc-x: 206%;
-  --arc-y: -11%;
-  --arc-r: -9.5deg;
-  --arc-scale: 0.82;
-  --arc-opacity: 0.82;
+  --arc-x: 196%;
+  --arc-y: -10%;
+  --arc-r: -8.5deg;
+  --arc-scale: 0.81;
+  --arc-opacity: 0.84;
+  filter: saturate(0.72) brightness(0.91);
   z-index: 3;
 }
 
@@ -455,24 +486,32 @@
 .material-arc-cta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 13px;
+  gap: 6px;
+  height: 32px;
+  padding: 0 16px;
   border: 0;
   border-radius: 9999px;
-  background: var(--hither-fill);
-  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
-  color: var(--hither-ink);
+  background: var(--hither-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 22px -8px rgba(15, 23, 42, 0.32);
+  color: var(--hither-canvas-solid);
   font-size: 12.5px;
   font-weight: 500;
+  letter-spacing: -0.01em;
   cursor: pointer;
   transition:
-    background 160ms var(--ease-continuity),
-    transform 160ms var(--ease-continuity);
+    opacity 160ms var(--ease-continuity),
+    transform 180ms var(--ease-continuity),
+    box-shadow 180ms var(--ease-continuity);
 }
 
 .material-arc-cta:hover {
-  background: var(--hither-fill-hover, var(--hither-surface-hover));
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 28px -8px rgba(15, 23, 42, 0.38);
 }
 
 .material-arc-cta:active {

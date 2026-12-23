@@ -904,6 +904,7 @@ export function VaultHubView({
         >
           <VaultSettingsCard
             status={status}
+            embedded
             onUpdated={() => {
               onRefreshStatus();
               void loadBento();

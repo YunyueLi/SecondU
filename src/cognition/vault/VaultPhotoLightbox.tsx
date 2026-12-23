@@ -13,6 +13,7 @@ import {
   X,
 } from '@openai/apps-sdk-ui/components/Icon';
 import type { TwinVaultPhotoItem } from '../../../shared/contracts';
+import { OpticsGlassScene, OpticsGlassSurface } from '../../design-system/LiquidGlassOptics';
 import { t } from '../../i18n';
 import { navigateToVaultPerson, twinVaultApi } from './useTwinVault';
 import './VaultStyles.css';
@@ -155,9 +156,23 @@ export function VaultPhotoLightbox({
   const stripEnd = Math.min(photos.length, stripStart + 13);
   const filmstrip = photos.slice(stripStart, stripEnd);
 
-  const takenLabel = photo.takenAt
-    ? photo.takenAt.replace('T', ' ').slice(0, 16)
-    : photo.date || '';
+  const takenLabel = (() => {
+    const raw = String(photo.takenAt || '').trim();
+    if (!raw) return photo.date || '';
+    // If takenAt carries an explicit timezone (Z or ±HH:MM), convert to the user's local timezone.
+    if (/(?:Z|[+-]\d{2}:?\d{2})$/u.test(raw)) {
+      const parsed = new Date(raw);
+      if (!Number.isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        const hh = String(parsed.getHours()).padStart(2, '0');
+        const mm = String(parsed.getMinutes()).padStart(2, '0');
+        return `${y}-${m}-${d} ${hh}:${mm}`;
+      }
+    }
+    return raw.replace('T', ' ').slice(0, 16);
+  })();
 
   return createPortal(
     <div
@@ -171,74 +186,99 @@ export function VaultPhotoLightbox({
         className={`vault-lightbox-shell${infoOpen ? ' has-info' : ''}`}
         onClick={e => e.stopPropagation()}
       >
-        <div className="vault-lightbox-main">
+        <OpticsGlassScene
+          className="vault-lightbox-main is-optics-scene"
+          appearance="dark"
+          material="clear"
+          backdrop="#090a0e"
+          adaptive={true}
+          specular={true}
+        >
           <header className="vault-lightbox-bar">
-            <div className="vault-lightbox-meta">
-              <strong>{takenLabel}</strong>
-              {photo.city && <span>{photo.city}</span>}
-              {photo.people && photo.people.length > 0 && <span>{photo.people.join('、')}</span>}
-              <span className="vault-lightbox-counter">
-                {index + 1} / {photos.length}
-              </span>
-            </div>
-            <div className="vault-lightbox-bar-actions">
-              {photo.type !== 'video' && (
+            <OpticsGlassSurface
+              className="vault-lightbox-optics-pill"
+              radius="capsule"
+              material="clear"
+              appearance="dark"
+              floating={true}
+              specular={true}
+            >
+              <div className="vault-lightbox-meta">
+                <strong>{takenLabel}</strong>
+                {photo.city && <span>{photo.city}</span>}
+                {photo.people && photo.people.length > 0 && <span>{photo.people.join('、')}</span>}
+                <span className="vault-lightbox-counter">
+                  {index + 1} / {photos.length}
+                </span>
+              </div>
+            </OpticsGlassSurface>
+            <OpticsGlassSurface
+              className="vault-lightbox-optics-actions"
+              radius="capsule"
+              material="clear"
+              appearance="dark"
+              floating={true}
+              specular={true}
+            >
+              <div className="vault-lightbox-bar-actions">
+                {photo.type !== 'video' && (
+                  <button
+                    type="button"
+                    className="vault-lightbox-zoom-pill"
+                    title={t('切换缩放（+ / - / 双击图片）', 'Toggle zoom (+ / - / double-click)')}
+                    onClick={() => setZoom(z => (z > 1 ? 1 : 2))}
+                  >
+                    {zoom === 1 ? '1×' : `${zoom.toFixed(1).replace(/\.0$/, '')}×`}
+                  </button>
+                )}
+                {photo.originalUrl && (
+                  <button
+                    type="button"
+                    className="vault-lightbox-close"
+                    title={
+                      revealState === 'revealed'
+                        ? t('已在访达中显示', 'Revealed in Finder')
+                        : t('在访达中显示或查看原图', 'Reveal in Finder or open original')
+                    }
+                    aria-label={t('在访达中显示或查看原图', 'Reveal in Finder or open original')}
+                    onClick={() => void handleRevealOrOpenOriginal()}
+                  >
+                    <Folder />
+                  </button>
+                )}
+                {photo.originalUrl && (
+                  <a
+                    className="vault-lightbox-close"
+                    href={photo.originalUrl}
+                    download={photo.fileName || true}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={t('下载原图', 'Download original')}
+                    aria-label={t('下载原图', 'Download original')}
+                  >
+                    <Download />
+                  </a>
+                )}
                 <button
                   type="button"
-                  className="vault-lightbox-zoom-pill"
-                  title={t('切换缩放（+ / - / 双击图片）', 'Toggle zoom (+ / - / double-click)')}
-                  onClick={() => setZoom(z => (z > 1 ? 1 : 2))}
+                  className={`vault-lightbox-close${infoOpen ? ' is-active' : ''}`}
+                  aria-label={t('照片信息', 'Photo info')}
+                  aria-pressed={infoOpen}
+                  title={t('照片信息（I）', 'Photo info (I)')}
+                  onClick={() => setInfoOpen(prev => !prev)}
                 >
-                  {zoom === 1 ? '1×' : `${zoom.toFixed(1).replace(/\.0$/, '')}×`}
+                  <InfoCircle />
                 </button>
-              )}
-              {photo.originalUrl && (
                 <button
                   type="button"
                   className="vault-lightbox-close"
-                  title={
-                    revealState === 'revealed'
-                      ? t('已在访达中显示', 'Revealed in Finder')
-                      : t('在访达中显示或查看原图', 'Reveal in Finder or open original')
-                  }
-                  aria-label={t('在访达中显示或查看原图', 'Reveal in Finder or open original')}
-                  onClick={() => void handleRevealOrOpenOriginal()}
+                  aria-label={t('关闭预览', 'Close preview')}
+                  onClick={onClose}
                 >
-                  <Folder />
+                  <X />
                 </button>
-              )}
-              {photo.originalUrl && (
-                <a
-                  className="vault-lightbox-close"
-                  href={photo.originalUrl}
-                  download={photo.fileName || true}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={t('下载原图', 'Download original')}
-                  aria-label={t('下载原图', 'Download original')}
-                >
-                  <Download />
-                </a>
-              )}
-              <button
-                type="button"
-                className={`vault-lightbox-close${infoOpen ? ' is-active' : ''}`}
-                aria-label={t('照片信息', 'Photo info')}
-                aria-pressed={infoOpen}
-                title={t('照片信息（I）', 'Photo info (I)')}
-                onClick={() => setInfoOpen(prev => !prev)}
-              >
-                <InfoCircle />
-              </button>
-              <button
-                type="button"
-                className="vault-lightbox-close"
-                aria-label={t('关闭预览', 'Close preview')}
-                onClick={onClose}
-              >
-                <X />
-              </button>
-            </div>
+              </div>
+            </OpticsGlassSurface>
           </header>
 
           <div
@@ -332,27 +372,39 @@ export function VaultPhotoLightbox({
             {photo.description && <p className="vault-lightbox-caption">{photo.description}</p>}
 
             {photos.length > 1 && (
-              <div className="vault-lightbox-filmstrip" aria-label={t('快速切换照片', 'Filmstrip')}>
-                {filmstrip.map((item, offset) => {
-                  const targetIdx = stripStart + offset;
-                  const active = targetIdx === index;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`vault-filmstrip-thumb${active ? ' is-active' : ''}`}
-                      aria-label={`${targetIdx + 1}`}
-                      aria-current={active ? 'true' : undefined}
-                      onClick={() => onChangeIndex(targetIdx)}
-                    >
-                      <img src={item.thumbnailUrl} alt="" loading="lazy" />
-                    </button>
-                  );
-                })}
-              </div>
+              <OpticsGlassSurface
+                className="vault-lightbox-optics-filmstrip"
+                radius={18}
+                material="clear"
+                appearance="dark"
+                floating={true}
+                specular={true}
+              >
+                <div
+                  className="vault-lightbox-filmstrip"
+                  aria-label={t('快速切换照片', 'Filmstrip')}
+                >
+                  {filmstrip.map((item, offset) => {
+                    const targetIdx = stripStart + offset;
+                    const active = targetIdx === index;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`vault-filmstrip-thumb${active ? ' is-active' : ''}`}
+                        aria-label={`${targetIdx + 1}`}
+                        aria-current={active ? 'true' : undefined}
+                        onClick={() => onChangeIndex(targetIdx)}
+                      >
+                        <img src={item.thumbnailUrl} alt="" loading="lazy" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </OpticsGlassSurface>
             )}
           </footer>
-        </div>
+        </OpticsGlassScene>
 
         {infoOpen && (
           <aside className="vault-lightbox-info" aria-label={t('照片详情', 'Photo details')}>

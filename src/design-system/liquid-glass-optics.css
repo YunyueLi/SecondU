@@ -1,0 +1,49 @@
+/* Scoped WebGL2 Liquid Glass Optics styling (strictly opt-in under Liquid Glass surface) */
+
+/* Lightbox floating optics capsules over full-bleed photography */
+.vault-lightbox-optics-scene {
+  display: contents;
+}
+
+.vault-lightbox-main.is-optics-scene {
+  position: relative;
+}
+
+.vault-lightbox-optics-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 9999px;
+}
+
+.vault-lightbox-optics-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px;
+  border-radius: 9999px;
+}
+
+.vault-lightbox-optics-actions .vault-lightbox-close,
+.vault-lightbox-optics-actions .vault-lightbox-zoom-pill {
+  background: transparent;
+  box-shadow: none;
+}
+
+.vault-lightbox-optics-actions .vault-lightbox-close:hover,
+.vault-lightbox-optics-actions .vault-lightbox-zoom-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.vault-lightbox-optics-filmstrip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 18px;
+}
+
+.vault-lightbox-optics-actions:not(.secondu-optics-surface) .vault-lightbox-close,
+.vault-lightbox-optics-actions:not(.secondu-optics-surface) .vault-lightbox-zoom-pill {
+  background: rgba(255, 255, 255, 0.12);
+}

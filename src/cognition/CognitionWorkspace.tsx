@@ -114,8 +114,13 @@ export function CognitionWorkspace({
 }: Props) {
   const [taskError, setTaskError] = useState('');
   const [sourceId, setSourceId] = useState<string>();
-  const { status: vaultStatus, refresh: refreshVault } = useTwinVaultStatus(!data.profile.demo);
+  const {
+    status: vaultStatus,
+    loading: vaultLoading,
+    refresh: refreshVault,
+  } = useTwinVaultStatus(!data.profile.demo);
   const vaultConnected = Boolean(!data.profile.demo && vaultStatus?.connected);
+  const awaitingVaultStatus = Boolean(!data.profile.demo && vaultLoading && !vaultStatus);
   const createTask: Props['onCreateTask'] = async (...args) => {
     setTaskError('');
     try {
@@ -146,7 +151,9 @@ export function CognitionWorkspace({
     >
       <ErrorNotice error={taskError} />
       <Suspense fallback={null}>
-        {view === 'building' ? (
+        {awaitingVaultStatus && view !== 'voice-timeline' && view !== 'sources' ? (
+          <div style={{ flex: 1, minHeight: 240 }} aria-busy="true" />
+        ) : view === 'building' ? (
           vaultConnected && vaultStatus ? (
             <VaultHubView
               status={vaultStatus}
@@ -187,7 +194,7 @@ export function CognitionWorkspace({
           )
         ) : view === 'relationships' ? (
           vaultConnected && vaultStatus?.capabilities.people ? (
-            <VaultPeopleView />
+            <VaultPeopleView onCreateTask={createTask} />
           ) : (
             <RelationshipGraph data={data} refs={refs} onRefresh={onRefresh} />
           )

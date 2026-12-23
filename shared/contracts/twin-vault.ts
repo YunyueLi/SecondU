@@ -74,6 +74,8 @@ export interface TwinVaultPersonNode {
   name: string;
   aliases: string[];
   circle: string;
+  macroCircle?: string;
+  tier?: 'core' | 'active' | 'standard';
   relation: string;
   summary: string;
   avatarUrl?: string;
@@ -95,7 +97,8 @@ export interface TwinVaultPeopleGraph {
   selfName: string;
   nodes: TwinVaultPersonNode[];
   edges: TwinVaultPersonEdge[];
-  circles: Array<{ name: string; count: number }>;
+  circles: Array<{ name: string; count: number; macroCircle?: string }>;
+  macroCircles?: Array<{ name: string; count: number; groups: string[] }>;
   total: number;
 }
 
@@ -191,6 +194,38 @@ export interface TwinVaultPhotoItem {
   originalUrl?: string;
 }
 
+export interface TwinVaultPhotoPlace {
+  id?: string;
+  city: string;
+  label?: string;
+  country?: string;
+  countryLabel?: string;
+  state?: string;
+  filterKind?: 'country' | 'state' | 'city';
+  filterValue?: string;
+  count: number;
+  lat?: number;
+  lon?: number;
+  coverUrl?: string;
+  latestDate?: string;
+}
+
+export interface TwinVaultPhotoSpot {
+  id: string;
+  lat: number;
+  lon: number;
+  city: string;
+  state: string;
+  country: string;
+  label: string;
+  placeLabel?: string;
+  countryLabel: string;
+  filterKind?: 'country' | 'state' | 'city';
+  filterValue?: string;
+  coverUrl: string;
+  takenAt?: string;
+}
+
 export interface TwinVaultPhotoOverview {
   available: boolean;
   total: number;
@@ -206,10 +241,8 @@ export interface TwinVaultPhotoOverview {
     name: string;
     avatarUrl: string;
   }>;
-  places: Array<{
-    city: string;
-    count: number;
-  }>;
+  places: TwinVaultPhotoPlace[];
+  placeSpots?: TwinVaultPhotoSpot[];
 }
 
 export interface TwinVaultPersonDetail {
@@ -231,6 +264,22 @@ export interface TwinVaultPersonDetail {
     source: string;
   }>;
   recentPhotos: TwinVaultPhotoItem[];
+  interactionSpan?: {
+    firstAt?: string;
+    lastAt?: string;
+    yearlyCounts?: Array<{ year: string; count: number }>;
+  };
+  documentMentions?: Array<{
+    path: string;
+    title: string;
+    snippet: string;
+  }>;
+  relatedPeople?: Array<{
+    name: string;
+    circle: string;
+    reason: string;
+    avatarUrl?: string;
+  }>;
 }
 
 export interface TwinVaultTimelineDay {

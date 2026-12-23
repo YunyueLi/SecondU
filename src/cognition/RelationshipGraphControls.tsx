@@ -525,6 +525,7 @@ export function RelationshipGraphMapControls({
   visiblePeopleCount,
   totalPeopleCount,
   visibleRelationsCount,
+  hideCaption = false,
   onZoomIn,
   onZoomOut,
   onFit,
@@ -532,6 +533,7 @@ export function RelationshipGraphMapControls({
   visiblePeopleCount: number;
   totalPeopleCount: number;
   visibleRelationsCount: number;
+  hideCaption?: boolean;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFit: () => void;
@@ -573,18 +575,20 @@ export function RelationshipGraphMapControls({
           <Expand />
         </Button>
       </div>
-      <div className="network-map-caption">
-        <span>
-          {t(
-            `显示 ${visiblePeopleCount.toLocaleString()} / ${totalPeopleCount.toLocaleString()} 位人物`,
-            `${visiblePeopleCount.toLocaleString()} / ${totalPeopleCount.toLocaleString()} people`,
-          )}
-        </span>
-        <span>
-          {t(`${visibleRelationsCount} 段关系`, `${visibleRelationsCount} relationships`)}
-        </span>
-        <span>{t('双击人物查看局部图谱', 'Double-click a person for a local graph')}</span>
-      </div>
+      {!hideCaption && (
+        <div className="network-map-caption">
+          <span>
+            {t(
+              `显示 ${visiblePeopleCount.toLocaleString()} / ${totalPeopleCount.toLocaleString()} 位人物`,
+              `${visiblePeopleCount.toLocaleString()} / ${totalPeopleCount.toLocaleString()} people`,
+            )}
+          </span>
+          <span>
+            {t(`${visibleRelationsCount} 段关系`, `${visibleRelationsCount} relationships`)}
+          </span>
+          <span>{t('双击人物查看局部图谱', 'Double-click a person for a local graph')}</span>
+        </div>
+      )}
     </>
   );
 }

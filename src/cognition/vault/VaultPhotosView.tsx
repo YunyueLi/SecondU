@@ -7,17 +7,54 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Heart, MapPin, Search, Users, X } from '@openai/apps-sdk-ui/components/Icon';
+import { Heart, MapPin, Minus, Plus, Search, Users, X } from '@openai/apps-sdk-ui/components/Icon';
 import type { TwinVaultPhotoItem, TwinVaultPhotoOverview } from '../../../shared/contracts';
 import { Busy, Empty, ErrorNotice } from '../../components';
 import { useSlidingIndicator } from '../../design-system/useSlidingIndicator';
 import { t, useLocale } from '../../i18n';
 import { twinVaultApi, useInfiniteSentinel } from './useTwinVault';
 import { VaultPhotoLightbox } from './VaultPhotoLightbox';
+import { VaultPhotoPlaces, type ActivePlaceFilter } from './VaultPhotoPlaces';
 import './VaultStyles.css';
 import './VaultPhotos.css';
 
-type TimeScale = 'years' | 'months' | 'days' | 'compact' | 'favorites';
+type TimeScale = 'years' | 'months' | 'all';
+type GridZoom = 0 | 1 | 2;
+
+/** Apple Photos iOS/macOS aspect-ratio toggle glyph (outward arrows = expand to aspect, inward = crop to square). */
+function PhotoAspectIcon({ mode }: { mode: 'grid' | 'justified' }) {
+  const isAspect = mode === 'justified';
+  return (
+    <svg
+      className={`vp-aspect-icon${isAspect ? ' is-aspect' : ''}`}
+      width="17"
+      height="17"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        className="vp-aspect-arrow-top"
+        d={isAspect ? 'M10 5.3L7.6 2.3H12.4L10 5.3Z' : 'M10 2L12.4 5H7.6L10 2Z'}
+        fill="currentColor"
+      />
+      <rect
+        x="4.5"
+        y="6.8"
+        width="11"
+        height="6.4"
+        rx="1.8"
+        stroke="currentColor"
+        strokeWidth="1.65"
+      />
+      <path
+        className="vp-aspect-arrow-bottom"
+        d={isAspect ? 'M10 14.7L12.4 17.7H7.6L10 14.7Z' : 'M10 18L7.6 15H12.4L10 18Z'}
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
 
 const PAGE_SIZE = 60;
 const ZH_WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -75,17 +112,19 @@ function PersonFaceChip({
   );
 }
 
-/** Google Photos / Immich-grade proportional timeline scrubber rail along right edge. */
+/** Swiss-watch / Immich-grade proportional timeline scrubber along right edge. */
 function PhotoTimelineScrubber({
   years,
   activeYear,
   activeMonth,
+  visibleYm,
   onJumpMonth,
   onClearTime,
 }: {
   years: TwinVaultPhotoOverview['years'];
   activeYear: string;
   activeMonth: string;
+  visibleYm: string;
   onJumpMonth: (year: string, ym: string) => void;
   onClearTime: () => void;
 }) {
@@ -98,8 +137,8 @@ function PhotoTimelineScrubber({
   } | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  // Build proportional month slots weighted slightly by sqrt(count) so sparse older years remain reachable
-  const { slots, yearTicks, totalWeight } = useMemo(() => {
+  // Build proportional month slots weighted by pow(count, 0.45) so both dense recent years and older years stay navigable
+  const { slots, yearTicks, minorNotches, totalWeight } = useMemo(() => {
     const flat: Array<{
       ym: string;
       year: string;
@@ -112,23 +151,39 @@ function PhotoTimelineScrubber({
     for (const y of years) {
       if (!yStart.has(y.year)) yStart.set(y.year, acc);
       for (const m of y.months) {
-        const w = Math.max(1, Math.pow(m.count, 0.52));
+        const w = Math.max(1.2, Math.pow(m.count, 0.45));
         flat.push({ ym: m.ym, year: y.year, count: m.count, start: acc, end: acc + w });
         acc += w;
       }
     }
     const denom = Math.max(1, acc);
-    // Thin out year labels so ticks stay spacious (>= 7.5% rail gap between labels)
     const ticks: Array<{ year: string; ratio: number }> = [];
     let lastRatio = -1;
-    for (const [year, pos] of yStart.entries()) {
+    const entries = [...yStart.entries()];
+    entries.forEach(([year, pos], idx) => {
       const ratio = pos / denom;
-      if (ticks.length === 0 || ratio - lastRatio >= 0.085) {
+      const isLast = idx === entries.length - 1;
+      if (ticks.length === 0 || ratio - lastRatio >= 0.088) {
         ticks.push({ year, ratio });
         lastRatio = ratio;
+      } else if (isLast && ticks.length > 1 && ratio - ticks[ticks.length - 2].ratio >= 0.088) {
+        // Prefer showing the earliest year anchor at the bottom of the rail
+        ticks[ticks.length - 1] = { year, ratio };
+        lastRatio = ratio;
+      }
+    });
+
+    // Subtle precision micro-notches between year marks (cap ~28 evenly distributed dots)
+    const notches: number[] = [];
+    const notchCount = 26;
+    for (let i = 1; i < notchCount; i++) {
+      const r = i / notchCount;
+      if (!ticks.some(tk => Math.abs(tk.ratio - r) < 0.022)) {
+        notches.push(r);
       }
     }
-    return { slots: flat, yearTicks: ticks, totalWeight: denom };
+
+    return { slots: flat, yearTicks: ticks, minorNotches: notches, totalWeight: denom };
   }, [years]);
 
   const resolveAtClientY = useCallback(
@@ -150,11 +205,15 @@ function PhotoTimelineScrubber({
     [slots, totalWeight],
   );
 
-  // Active thumb position on rail
+  // Active indicator position: tracks explicit time jump OR live scrolled viewport month
+  const effectiveYm = activeMonth !== 'all' ? activeMonth : visibleYm;
+  const effectiveYear =
+    activeYear !== 'all' ? activeYear : visibleYm ? visibleYm.slice(0, 4) : years[0]?.year || '';
+
   const activeRatio = useMemo(() => {
     if (!slots.length) return 0;
-    if (activeMonth !== 'all') {
-      const hit = slots.find(s => s.ym === activeMonth);
+    if (effectiveYm) {
+      const hit = slots.find(s => s.ym === effectiveYm);
       if (hit) return (hit.start + hit.end) / 2 / totalWeight;
     }
     if (activeYear !== 'all') {
@@ -162,7 +221,7 @@ function PhotoTimelineScrubber({
       if (hit) return hit.start / totalWeight;
     }
     return 0;
-  }, [slots, activeYear, activeMonth, totalWeight]);
+  }, [slots, effectiveYm, activeYear, totalWeight]);
 
   function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
     e.preventDefault();
@@ -188,62 +247,104 @@ function PhotoTimelineScrubber({
     }
   }
 
+  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (!slots.length) return;
+    if (e.key === 'Home') {
+      e.preventDefault();
+      onClearTime();
+      return;
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      const last = slots[slots.length - 1];
+      onJumpMonth(last.year, last.ym);
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const curIdx = Math.max(
+        0,
+        slots.findIndex(s => s.ym === effectiveYm),
+      );
+      const nextIdx =
+        e.key === 'ArrowDown' ? Math.min(slots.length - 1, curIdx + 1) : Math.max(0, curIdx - 1);
+      const next = slots[nextIdx];
+      onJumpMonth(next.year, next.ym);
+    }
+  }
+
   if (slots.length === 0) return null;
 
-  const displayRatio = hoverInfo ? hoverInfo.ratio : activeRatio;
+  const clampedHoverRatio = hoverInfo ? Math.max(0.02, Math.min(0.98, hoverInfo.ratio)) : 0;
 
   return (
     <aside className="vp-scrubber-col" aria-label={t('时间轴快速定位', 'Timeline scrubber')}>
-      {(activeYear !== 'all' || activeMonth !== 'all') && (
-        <button
-          type="button"
-          className="vp-scrubber-reset"
-          title={t('回到最新照片', 'Back to latest')}
-          onClick={onClearTime}
-        >
-          {t('最新', 'Now')}
-        </button>
-      )}
       <div
         ref={railRef}
-        className={`vp-scrubber-rail${dragging ? ' is-dragging' : ''}`}
+        className={`vp-scrubber-rail${dragging ? ' is-dragging' : ''}${hoverInfo ? ' is-hovering' : ''}`}
         role="slider"
         tabIndex={0}
         aria-label={t('拖动快速跳转年月', 'Scrub photo timeline by year and month')}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(displayRatio * 100)}
+        aria-valuenow={Math.round((hoverInfo ? hoverInfo.ratio : activeRatio) * 100)}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onKeyDown={handleKeyDown}
         onPointerLeave={() => {
           if (!dragging) setHoverInfo(null);
         }}
       >
-        <span className="vp-scrubber-track" aria-hidden="true" />
-        <span
-          className="vp-scrubber-thumb"
-          style={{ top: `${(displayRatio * 100).toFixed(2)}%` }}
-          aria-hidden="true"
-        />
-        {yearTicks.map(tick => (
+        {/* Subtle precision month cadence micro-notches */}
+        {minorNotches.map((r, i) => (
           <span
-            key={tick.year}
-            className={`vp-scrubber-tick${activeYear === tick.year ? ' is-active' : ''}`}
-            style={{ top: `${(tick.ratio * 100).toFixed(2)}%` }}
-          >
-            {tick.year}
-          </span>
+            key={i}
+            className="vp-scrubber-notch"
+            style={{ top: `${(r * 100).toFixed(2)}%` }}
+            aria-hidden="true"
+          />
         ))}
 
+        {/* Major year ticks + labels */}
+        {yearTicks.map(tick => {
+          const isCurrent = effectiveYear === tick.year;
+          const isNearCursor = hoverInfo !== null && Math.abs(tick.ratio - hoverInfo.ratio) < 0.055;
+          return (
+            <span
+              key={tick.year}
+              className={`vp-scrubber-tick${isCurrent ? ' is-active' : ''}${isNearCursor ? ' is-dimmed' : ''}`}
+              style={{ top: `${(tick.ratio * 100).toFixed(2)}%` }}
+            >
+              <span className="vp-scrubber-tick-label">{tick.year}</span>
+              <i className="vp-scrubber-tick-mark" aria-hidden="true" />
+            </span>
+          );
+        })}
+
+        {/* Current viewport / active month indicator bar */}
+        <span
+          className="vp-scrubber-now"
+          style={{ top: `${(activeRatio * 100).toFixed(2)}%` }}
+          aria-hidden="true"
+        />
+
+        {/* Live hover/scrub optical laser hairline + Liquid Glass callout */}
         {hoverInfo && (
-          <div
-            className="vp-scrubber-callout"
-            style={{ top: `${(hoverInfo.ratio * 100).toFixed(2)}%` }}
-          >
-            <strong>{formatYearMonth(hoverInfo.ym)}</strong>
-            <small>{hoverInfo.count.toLocaleString()} 张</small>
-          </div>
+          <>
+            <span
+              className="vp-scrubber-cursor-line"
+              style={{ top: `${(hoverInfo.ratio * 100).toFixed(2)}%` }}
+              aria-hidden="true"
+            />
+            <div
+              className="vp-scrubber-callout"
+              style={{ top: `${(clampedHoverRatio * 100).toFixed(2)}%` }}
+            >
+              <strong>{formatYearMonth(hoverInfo.ym)}</strong>
+              <small>{hoverInfo.count.toLocaleString()} 张</small>
+            </div>
+          </>
         )}
       </div>
     </aside>
@@ -266,13 +367,16 @@ export function VaultPhotosView({
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
 
-  const [scale, setScale] = useState<TimeScale>('days');
+  const [scale, setScale] = useState<TimeScale>('all');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedYear, setSelectedYear] = useState<string>('all');
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [selectedPerson, setSelectedPerson] = useState<{ id: string; name: string } | null>(null);
-  const [selectedCity, setSelectedCity] = useState<string>('');
+  const [activePlace, setActivePlace] = useState<ActivePlaceFilter | null>(null);
   const [ribbonTab, setRibbonTab] = useState<'none' | 'people' | 'places'>('people');
   const [wallLayout, setWallLayout] = useState<'grid' | 'justified'>(() => {
     try {
@@ -281,27 +385,46 @@ export function VaultPhotosView({
       return 'grid';
     }
   });
+  const [gridZoom, setGridZoom] = useState<GridZoom>(() => {
+    try {
+      const raw = localStorage.getItem('hither.photoGridZoom');
+      if (raw === '0') return 0;
+      if (raw === '1') return 1;
+      if (raw === '2') return 2;
+    } catch {
+      /* ignore */
+    }
+    return 1;
+  });
 
   const [loadedIds, setLoadedIds] = useState<Set<string>>(() => new Set());
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [visibleYm, setVisibleYm] = useState<string>('');
+  const wallRef = useRef<HTMLDivElement | null>(null);
 
   const scaleIndicator = useSlidingIndicator<HTMLDivElement>(scale);
+
+  useEffect(() => {
+    if (searchOpen) {
+      window.requestAnimationFrame(() => searchInputRef.current?.focus());
+    }
+  }, [searchOpen]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 280);
     return () => window.clearTimeout(timer);
   }, [query]);
 
-  // If user types a semantic search or picks person/place while in years/months overview, jump smoothly to days wall
+  // If user types a semantic search, enables favorites, or picks person/place while in years/months overview, jump smoothly to all photos
   useEffect(() => {
     if (
-      (debouncedQuery || selectedPerson || selectedCity) &&
+      (debouncedQuery || selectedPerson || activePlace || favoritesOnly) &&
       (scale === 'years' || scale === 'months')
     ) {
-      setScale('days');
+      setScale('all');
     }
-  }, [debouncedQuery, selectedPerson, selectedCity, scale]);
+  }, [debouncedQuery, selectedPerson, activePlace, favoritesOnly, scale]);
 
   useEffect(() => {
     if (!connected) {
@@ -322,8 +445,8 @@ export function VaultPhotosView({
     };
   }, [connected]);
 
-  const isWallScale = scale === 'days' || scale === 'compact' || scale === 'favorites';
-  const isFavoritesScale = scale === 'favorites';
+  const isWallScale = scale === 'all';
+  const isFavoritesScale = favoritesOnly;
 
   useEffect(() => {
     if (!connected || !isWallScale) return;
@@ -331,11 +454,19 @@ export function VaultPhotosView({
     setLoading(true);
     setError('');
     setPage(1);
+    const placeQuery =
+      activePlace?.filterKind === 'country'
+        ? { country: activePlace.filterValue }
+        : activePlace?.filterKind === 'state'
+          ? { state: activePlace.filterValue }
+          : activePlace?.filterKind === 'city'
+            ? { city: activePlace.filterValue }
+            : {};
     twinVaultApi
       .searchPhotos({
         q: debouncedQuery || undefined,
         personId: selectedPerson?.id || undefined,
-        city: selectedCity || undefined,
+        ...placeQuery,
         year: selectedYear !== 'all' && selectedMonth === 'all' ? selectedYear : undefined,
         month: selectedMonth !== 'all' ? selectedMonth : undefined,
         favorites: isFavoritesScale,
@@ -364,7 +495,7 @@ export function VaultPhotosView({
     isFavoritesScale,
     debouncedQuery,
     selectedPerson,
-    selectedCity,
+    activePlace,
     selectedYear,
     selectedMonth,
   ]);
@@ -373,14 +504,22 @@ export function VaultPhotosView({
     if (!connected || !isWallScale || loadingMore || loading || !hasMore) return;
     const nextPage = page + 1;
     setLoadingMore(true);
+    const placeQuery =
+      activePlace?.filterKind === 'country'
+        ? { country: activePlace.filterValue }
+        : activePlace?.filterKind === 'state'
+          ? { state: activePlace.filterValue }
+          : activePlace?.filterKind === 'city'
+            ? { city: activePlace.filterValue }
+            : {};
     twinVaultApi
       .searchPhotos({
         q: debouncedQuery || undefined,
         personId: selectedPerson?.id || undefined,
-        city: selectedCity || undefined,
+        ...placeQuery,
         year: selectedYear !== 'all' && selectedMonth === 'all' ? selectedYear : undefined,
         month: selectedMonth !== 'all' ? selectedMonth : undefined,
-        favorites: scale === 'favorites',
+        favorites: favoritesOnly,
         limit: PAGE_SIZE,
         offset: (nextPage - 1) * PAGE_SIZE,
       })
@@ -402,12 +541,12 @@ export function VaultPhotosView({
     connected,
     isWallScale,
     debouncedQuery,
-    scale,
+    favoritesOnly,
     hasMore,
     loading,
     loadingMore,
     page,
-    selectedCity,
+    activePlace,
     selectedMonth,
     selectedPerson,
     selectedYear,
@@ -422,6 +561,44 @@ export function VaultPhotosView({
     () => photos.filter(p => !failedIds.has(p.id)),
     [photos, failedIds],
   );
+
+  // Live scroll-sync: keep right-edge timeline scrubber anchored to the month currently visible at top of viewport
+  useEffect(() => {
+    if (!isWallScale) return;
+    const wall = wallRef.current;
+    if (!wall) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const groups = wall.querySelectorAll<HTMLElement>('.vp-day-group[data-ym]');
+      if (!groups.length) return;
+      const anchorY = 120;
+      let chosen = groups[0].dataset.ym || '';
+      for (const el of groups) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          chosen = el.dataset.ym || chosen;
+        } else {
+          break;
+        }
+      }
+      if (chosen) {
+        setVisibleYm(prev => (prev === chosen ? prev : chosen));
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(measure);
+    };
+    measure();
+    const scrollParent = wall.closest('.app-workspace, .cognition-workspace') || window;
+    scrollParent.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      scrollParent.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [isWallScale, visiblePhotos.length]);
 
   const dayGroups = useMemo(() => {
     const groups: Array<{
@@ -459,20 +636,33 @@ export function VaultPhotosView({
   const hasActiveFilter = Boolean(
     debouncedQuery ||
     selectedPerson ||
-    selectedCity ||
+    activePlace ||
     selectedYear !== 'all' ||
     selectedMonth !== 'all' ||
-    scale === 'favorites',
+    favoritesOnly,
   );
 
   function clearFilters() {
     setQuery('');
     setDebouncedQuery('');
+    setSearchOpen(false);
     setSelectedPerson(null);
-    setSelectedCity('');
+    setActivePlace(null);
     setSelectedYear('all');
     setSelectedMonth('all');
-    if (scale === 'favorites') setScale('days');
+    setFavoritesOnly(false);
+  }
+
+  function stepGridZoom(delta: -1 | 1) {
+    setGridZoom(prev => {
+      const next = Math.max(0, Math.min(2, prev + delta)) as GridZoom;
+      try {
+        localStorage.setItem('hither.photoGridZoom', String(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
   }
 
   function jumpToYear(year: string) {
@@ -484,7 +674,7 @@ export function VaultPhotosView({
   function jumpToMonth(year: string, ym: string) {
     setSelectedYear(year);
     setSelectedMonth(ym);
-    setScale('days');
+    setScale('all');
   }
 
   if (!connected) {
@@ -517,7 +707,7 @@ export function VaultPhotosView({
   return (
     <div className="vault-page is-wide vp-page">
       {/* Unified Locked 56px Apple Photos macOS Titlebar */}
-      <header className="vault-topbar">
+      <header className="vault-topbar is-photos-bar">
         <div className="vault-topbar-left">
           <h1>{t('视觉记忆', 'Photos')}</h1>
           {overview?.total ? (
@@ -537,9 +727,7 @@ export function VaultPhotosView({
               [
                 ['years', t('年', 'Years')],
                 ['months', t('月', 'Months')],
-                ['days', t('日', 'Days')],
-                ['compact', t('紧凑', 'Compact')],
-                ['favorites', t('收藏', 'Favorites')],
+                ['all', t('所有', 'All')],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -548,7 +736,18 @@ export function VaultPhotosView({
                 role="tab"
                 aria-selected={scale === id}
                 className="vault-seg-tab"
-                onClick={() => setScale(id)}
+                onClick={() => {
+                  if (
+                    id === 'all' &&
+                    scale === 'all' &&
+                    (selectedYear !== 'all' || selectedMonth !== 'all')
+                  ) {
+                    setSelectedYear('all');
+                    setSelectedMonth('all');
+                  } else {
+                    setScale(id);
+                  }
+                }}
               >
                 {label}
               </button>
@@ -556,28 +755,57 @@ export function VaultPhotosView({
           </div>
         </div>
 
-        <div className="vault-topbar-right">
-          <div className="vault-search-shell is-compact" role="search">
-            <Search aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              placeholder={t('语义搜图…', 'Search photos…')}
-              aria-label={t('语义搜图', 'Search photos')}
-            />
-            {query && (
+        <div
+          className={`vault-topbar-right vp-topbar-right${searchOpen || query ? ' is-searching' : ''}`}
+        >
+          {searchOpen || query ? (
+            <div className="vault-search-shell vp-search-popover" role="search">
+              <Search aria-hidden="true" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Escape') {
+                    if (query) {
+                      setQuery('');
+                    } else {
+                      setSearchOpen(false);
+                    }
+                  }
+                }}
+                onBlur={() => {
+                  if (!query.trim()) setSearchOpen(false);
+                }}
+                placeholder={t('语义搜图…', 'Search photos…')}
+                aria-label={t('语义搜图', 'Search photos')}
+              />
               <button
                 type="button"
                 className="vault-icon-pill"
                 style={{ width: 22, height: 22 }}
-                aria-label={t('清空搜索', 'Clear search')}
-                onClick={() => setQuery('')}
+                aria-label={query ? t('清空搜索', 'Clear search') : t('收起搜索', 'Close search')}
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => {
+                  setQuery('');
+                  setSearchOpen(false);
+                }}
               >
                 <X />
               </button>
-            )}
-          </div>
+            </div>
+          ) : null}
+
+          <button
+            type="button"
+            className={`vault-icon-pill vp-topbar-icon-btn${searchOpen || debouncedQuery ? ' is-active' : ''}`}
+            aria-label={t('语义搜图', 'Search photos')}
+            title={t('语义搜图', 'Search photos')}
+            onClick={() => setSearchOpen(true)}
+          >
+            <Search />
+          </button>
 
           {overview && overview.people.length > 0 && (
             <button
@@ -599,33 +827,72 @@ export function VaultPhotosView({
               <span>{t('地点', 'Places')}</span>
             </button>
           )}
-          {isWallScale && scale !== 'compact' && (
+
+          <button
+            type="button"
+            className={`vault-icon-pill vp-topbar-icon-btn${favoritesOnly ? ' is-active' : ''}`}
+            aria-label={t('只看收藏', 'Favorites only')}
+            title={t('只看收藏', 'Favorites only')}
+            aria-pressed={favoritesOnly}
+            onClick={() => setFavoritesOnly(prev => !prev)}
+          >
+            <Heart />
+          </button>
+
+          <button
+            type="button"
+            className="vault-icon-pill vp-topbar-icon-btn"
+            disabled={!isWallScale}
+            aria-label={
+              wallLayout === 'justified'
+                ? t('切换为方格网格', 'Switch to square grid')
+                : t('切换为原比例显示', 'Switch to aspect ratio grid')
+            }
+            title={
+              wallLayout === 'justified'
+                ? t('切回方格网格', 'Crop to square grid')
+                : t('按原比例显示', 'Show original aspect ratio')
+            }
+            aria-pressed={wallLayout === 'justified'}
+            onClick={() =>
+              setWallLayout(prev => {
+                const next = prev === 'justified' ? 'grid' : 'justified';
+                try {
+                  localStorage.setItem('hither.photoWallLayout', next);
+                } catch {
+                  /* ignore */
+                }
+                return next;
+              })
+            }
+          >
+            <PhotoAspectIcon mode={wallLayout} />
+          </button>
+
+          <div
+            className={`vp-zoom-stepper${!isWallScale ? ' is-disabled' : ''}`}
+            role="group"
+            aria-label={t('缩放照片网格', 'Zoom photo grid')}
+          >
             <button
               type="button"
-              className={`vault-pill-btn${wallLayout === 'justified' ? ' is-active' : ''}`}
-              title={t('切换方格与原比例瀑布流', 'Toggle square grid and natural aspect masonry')}
-              aria-pressed={wallLayout === 'justified'}
-              onClick={() =>
-                setWallLayout(prev => {
-                  const next = prev === 'justified' ? 'grid' : 'justified';
-                  try {
-                    localStorage.setItem('hither.photoWallLayout', next);
-                  } catch {
-                    /* ignore */
-                  }
-                  return next;
-                })
-              }
+              disabled={!isWallScale || gridZoom === 0}
+              aria-label={t('缩小网格', 'Zoom out grid')}
+              title={t('缩小照片（更紧凑）', 'Smaller thumbnails')}
+              onClick={() => stepGridZoom(-1)}
             >
-              <span>{wallLayout === 'justified' ? t('原比例', 'Aspect') : t('方格', 'Grid')}</span>
+              <Minus />
             </button>
-          )}
-          {hasActiveFilter && (
-            <button type="button" className="vault-pill-btn" onClick={clearFilters}>
-              <X />
-              <span>{t('重置', 'Reset')}</span>
+            <button
+              type="button"
+              disabled={!isWallScale || gridZoom === 2}
+              aria-label={t('放大网格', 'Zoom in grid')}
+              title={t('放大照片', 'Larger thumbnails')}
+              onClick={() => stepGridZoom(1)}
+            >
+              <Plus />
             </button>
-          )}
+          </div>
         </div>
       </header>
 
@@ -648,71 +915,35 @@ export function VaultPhotosView({
         </div>
       )}
 
-      {/* Places Ribbon */}
+      {/* Places Interactive Map & Destinations Panel */}
       {ribbonTab === 'places' && overview && overview.places.length > 0 && (
-        <div className="vp-places-ribbon" aria-label={t('按地点筛选', 'Filter by place')}>
-          {overview.places.map(place => {
-            const active = selectedCity === place.city;
-            return (
-              <button
-                key={place.city}
-                type="button"
-                className={`vault-pill-btn${active ? ' is-active' : ''}`}
-                onClick={() => setSelectedCity(active ? '' : place.city)}
-              >
-                <MapPin />
-                <span>{place.city}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Active Drilldown Breadcrumb / Month Pills */}
-      {isWallScale && activeYearEntry && activeYearEntry.months.length > 1 && (
-        <div className="vp-months-bar" aria-label={t('按月份跳转', 'Jump to month')}>
-          <button
-            type="button"
-            className={`vp-month-pill${selectedMonth === 'all' ? ' is-active' : ''}`}
-            onClick={() => setSelectedMonth('all')}
-          >
-            {selectedYear}
-            {t('年全年', '')}
-          </button>
-          {activeYearEntry.months.map(m => {
-            const monthNum = Number(m.ym.slice(5, 7));
-            const active = selectedMonth === m.ym;
-            return (
-              <button
-                key={m.ym}
-                type="button"
-                className={`vp-month-pill${active ? ' is-active' : ''}`}
-                onClick={() => setSelectedMonth(active ? 'all' : m.ym)}
-              >
-                <span>
-                  {monthNum}
-                  {t('月', '')}
-                </span>
-                <small>{m.count}</small>
-              </button>
-            );
-          })}
-        </div>
+        <VaultPhotoPlaces
+          places={overview.places}
+          spots={overview.placeSpots || []}
+          activePlace={activePlace}
+          onSelectPlace={setActivePlace}
+        />
       )}
 
       {/* Active filter summary pills */}
-      {(selectedPerson || selectedCity || debouncedQuery) && (
+      {(selectedPerson || activePlace || debouncedQuery || favoritesOnly) && (
         <div className="vp-active-summary">
+          {favoritesOnly && (
+            <span className="vault-mini-badge">
+              <Heart style={{ width: 12, height: 12 }} />
+              {t('已收藏', 'Favorites')}
+            </span>
+          )}
           {selectedPerson && (
             <span className="vault-mini-badge">
               <Users style={{ width: 12, height: 12 }} />
               {selectedPerson.name}
             </span>
           )}
-          {selectedCity && (
+          {activePlace && (
             <span className="vault-mini-badge">
               <MapPin style={{ width: 12, height: 12 }} />
-              {selectedCity}
+              {activePlace.label}
             </span>
           )}
           {debouncedQuery && (
@@ -720,6 +951,12 @@ export function VaultPhotosView({
               <Search style={{ width: 12, height: 12 }} />
               {t(`画面语义：${debouncedQuery}`, `Smart search: ${debouncedQuery}`)}
             </span>
+          )}
+          {hasActiveFilter && (
+            <button type="button" className="vp-clear-filter-btn" onClick={clearFilters}>
+              <X style={{ width: 12, height: 12 }} />
+              <span>{t('清除筛选', 'Clear')}</span>
+            </button>
           )}
         </div>
       )}
@@ -854,13 +1091,56 @@ export function VaultPhotosView({
           <Busy label={t('正在加载月份目录', 'Loading months')} />
         )
       ) : (
-        /* DAYS / COMPACT / FAVORITES WALL + RIGHT-EDGE PROPORTIONAL SCRUBBER */
+        /* ALL PHOTOS WALL + RIGHT-EDGE PROPORTIONAL SCRUBBER */
         <div className="vp-stage">
           <div
-            className={`vp-wall${scale === 'compact' ? ' is-compact' : ''}${
-              scale !== 'compact' && wallLayout === 'justified' ? ' is-justified' : ''
+            ref={wallRef}
+            className={`vp-wall${gridZoom === 0 ? ' is-compact' : gridZoom === 2 ? ' is-large' : ''}${
+              wallLayout === 'justified' ? ' is-justified' : ''
             }`}
           >
+            {activeYearEntry && (
+              <div className="vp-months-bar" aria-label={t('按月份跳转', 'Jump to month')}>
+                <button
+                  type="button"
+                  className="vp-month-pill vp-month-reset"
+                  onClick={() => {
+                    setSelectedYear('all');
+                    setSelectedMonth('all');
+                  }}
+                >
+                  {t('↑ 最新', '↑ Latest')}
+                </button>
+                {activeYearEntry.months.length > 1 && (
+                  <button
+                    type="button"
+                    className={`vp-month-pill${selectedMonth === 'all' ? ' is-active' : ''}`}
+                    onClick={() => setSelectedMonth('all')}
+                  >
+                    {selectedYear}
+                    {t('年全年', '')}
+                  </button>
+                )}
+                {activeYearEntry.months.map(m => {
+                  const monthNum = Number(m.ym.slice(5, 7));
+                  const active = selectedMonth === m.ym;
+                  return (
+                    <button
+                      key={m.ym}
+                      type="button"
+                      className={`vp-month-pill${active ? ' is-active' : ''}`}
+                      onClick={() => setSelectedMonth(active ? 'all' : m.ym)}
+                    >
+                      <span>
+                        {monthNum}
+                        {t('月', '')}
+                      </span>
+                      <small>{m.count}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             {loading ? (
               <Busy label={t('正在加载视觉记忆', 'Loading photos')} />
             ) : dayGroups.length === 0 ? (
@@ -874,7 +1154,11 @@ export function VaultPhotosView({
             ) : (
               <>
                 {dayGroups.map(group => (
-                  <section key={group.date} className="vp-day-group">
+                  <section
+                    key={group.date}
+                    className="vp-day-group"
+                    data-ym={group.date.slice(0, 7)}
+                  >
                     <header className="vp-day-header">
                       <h2>{formatPhotoDayHeading(group.date)}</h2>
                       {group.cities.length > 0 && (
@@ -945,12 +1229,13 @@ export function VaultPhotosView({
             )}
           </div>
 
-          {/* Right-Edge Google Photos / Immich Proportional Timeline Scrubber Rail */}
+          {/* Right-Edge Swiss-Watch Proportional Timeline Scrubber */}
           {overview && overview.years.length > 1 && (
             <PhotoTimelineScrubber
               years={overview.years}
               activeYear={selectedYear}
               activeMonth={selectedMonth}
+              visibleYm={visibleYm}
               onJumpMonth={(y, ym) => jumpToMonth(y, ym)}
               onClearTime={() => {
                 setSelectedYear('all');
