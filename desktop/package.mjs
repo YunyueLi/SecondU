@@ -12,6 +12,7 @@ import {
   signUpdaterApp,
   validateUpdaterConfig,
 } from './build-updater.mjs';
+import { buildNativeGlass, embedNativeGlass } from './build-native-glass.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const includePackageFile = source => {
@@ -43,6 +44,10 @@ await withPackageStaging(path.join(root, '.local'), async staging => {
   const output = path.join(staging, `${brand.desktop.bundleName}.app`);
   const nativeStage = path.join(staging, 'updater');
   const updaterBuild = await buildUpdater({ root, outputDir: nativeStage });
+  const nativeGlassBuild = await buildNativeGlass({
+    root,
+    outputFile: path.join(staging, 'native_glass.node'),
+  });
   await cp(path.join(root, 'node_modules/electron/dist/Electron.app'), output, {
     recursive: true,
     verbatimSymlinks: true,
@@ -95,6 +100,7 @@ await withPackageStaging(path.join(root, '.local'), async staging => {
   await copyDesktopRuntime(root, packaged);
   await packageCodexRuntime({ root, output: path.join(packaged, 'runtime/codex') });
   await embedUpdater(output, { root, build: updaterBuild });
+  await embedNativeGlass(output, { root, build: nativeGlassBuild });
   await rm(nativeStage, { recursive: true });
   await writeFile(
     path.join(packaged, 'package.json'),

@@ -30,6 +30,7 @@ import { t } from './i18n';
 import { useDeveloperMode } from './developerMode';
 import { getAppNavigation, isOptionalWorkspace, type NavigationItem } from './navigation';
 import { displayProfileName } from './profile';
+import { useTwinVaultStatus } from './cognition/vault/useTwinVault';
 
 export function SidebarPanelIcon() {
   return (
@@ -117,6 +118,8 @@ export function AppSidebar({
   const cognitionNav = navigation.cognition;
   const { pinned } = navigationPreference;
   const [developerMode] = useDeveloperMode();
+  const { status: vaultStatus } = useTwinVaultStatus(!data.profile.demo);
+  const hideExploreCard = exploreDismissed || Boolean(!data.profile.demo && vaultStatus?.connected);
 
   const navLink = ({ id, label, Icon }: NavigationItem) => (
     <ButtonLink
@@ -377,7 +380,7 @@ export function AppSidebar({
           )}
         </div>
         <div className="sidebar-bottom">
-          {!exploreDismissed &&
+          {!hideExploreCard &&
             (rail ? (
               <Button
                 color="secondary"

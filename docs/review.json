@@ -3,8 +3,8 @@
   "baselineCommit": "e9a89928abda00a737b148c5c29b48575edba89c",
   "title": "SecondU 的产品判断、实现与验证",
   "titleEn": "SecondU: product decisions, implementation and evidence",
-  "summary": "v0.5.1：视觉记忆 3D 地球 ↔ 2D 4K 单色地形足迹图与 Apple Photos 风格顶栏/精密刻度时间线、零依赖中文拼音首字母检索、关系图谱 60fps 画布优化与 2D/3D 独立切换、人物档案实时算龄、全站单色毛玻璃菜单与经典模式对齐修复。",
-  "summaryEn": "v0.5.1: offline 3D Globe <-> 2D 4K monochrome relief Places Atlas, Apple Photos–style topbar and Swiss-watch scroll-synced timeline scrubber, zero-dependency Chinese pinyin-initial search, 60fps Relationship Graph canvas optimization with 2D/3D toggle, live dossier age calculation, monochrome glass popovers, and Classic surface border alignment.",
+  "summary": "v0.5.2：接入 macOS 26 (Tahoe) 原生 NSGlassEffectView 液态玻璃（主窗口悬浮侧栏与双浮岛 + 22px 菜单栏原生玻璃弹窗 + 深浅色/经典模式热切换与 macOS 15 降级）、修复全站 Radix 菜单/弹窗磨砂模糊失效，并统一未接入本地记忆库时的 7 个数字分身页面到新版 Vault 外壳。",
+  "summaryEn": "v0.5.2: native macOS 26 (Tahoe) NSGlassEffectView Liquid Glass for both the main window and 22px menu bar popover with live Light/Dark/Classic switching and macOS 15 fallback, global Radix menu/popover backdrop-blur fix, and unified VaultConnectPlaceholder shell for unconnected Digital Twin views.",
   "stages": [
     {
       "id": "research",
@@ -55,20 +55,20 @@
       "id": "current-review",
       "title": "完善当前体验",
       "titleEn": "Refine the current experience",
-      "summary": "完成 3D/2D 4K 地形足迹图、Apple Photos 风格相册顶栏与精密刻度时间线、中文拼音首字母检索、关系图谱 60fps 交互优化及经典模式 0px 对齐核验。",
-      "summaryEn": "Verified 3D/2D 4K topographic Places Atlas, Apple Photos–style topbar and scroll-synced timeline scrubber, Chinese pinyin-initial search, 60fps relationship graph interaction, and 0px Classic-mode alignment.",
+      "summary": "完成 macOS 26 原生 NSGlassEffectView 液态玻璃主窗口与菜单栏弹窗真机验收、全站 Radix 菜单磨砂修复以及未接入本地记忆库页面统一收口。",
+      "summaryEn": "Verified native macOS 26 NSGlassEffectView Liquid Glass on main window and tray popover, fixed Radix menu backdrop blur, and unified unconnected Digital Twin views onto the Vault shell.",
       "status": "verified",
       "document": "ITERATION.md",
-      "section": "v0.5.1 迭代：3D/2D 地形足迹图、相册顶栏与时间线重塑、拼音检索与全站细节收口"
+      "section": "v0.5.2 迭代：macOS 26 原生液态玻璃、弹窗磨砂修复与未接入页面统一"
     },
     {
       "id": "delivery",
       "title": "验证并交付本机版本",
       "titleEn": "Verify and deliver",
-      "summary": "v0.5.1 源码、macOS 桌面包与发布说明统一交付，并在本机完成覆盖安装与验证。",
-      "summaryEn": "v0.5.1 brings source, macOS desktop app bundle, and release notes into one verified release.",
+      "summary": "v0.5.2 源码、macOS 桌面包（含 native_glass.node）与发布说明统一交付，并在本机与 Mac mini 完成覆盖安装与验证。",
+      "summaryEn": "v0.5.2 brings source, macOS desktop app bundle (with native_glass.node), and release notes into one verified release.",
       "status": "verified",
-      "document": "releases/v0.5.1.md"
+      "document": "releases/v0.5.2.md"
     }
   ],
   "iterations": [

@@ -1,6 +1,6 @@
 {
   "name": "hither-desktop",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "license": "LicenseRef-MIT-No-Anthropic",
   "private": true,
   "type": "module",
@@ -18,6 +18,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,mjs,js,css}\" \"server/**/*.{mjs,js}\" \"shared/**/*.{ts,mjs,d.mts,css}\" \"desktop/**/*.{cjs,mjs}\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"benchmarks/**/*.mjs\" \"website/*.mjs\" \"website/src/**/*.{ts,tsx,mjs,css}\" \"vite.config.ts\"",
     "start": "node server/index.mjs",
     "test": "node --test tests/*.test.mjs",
+    "desktop:native-glass": "node desktop/build-native-glass.mjs",
     "desktop": "electron desktop/main.cjs",
     "desktop:package": "npm run build && node desktop/package.mjs"
   },

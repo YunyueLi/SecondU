@@ -3584,3 +3584,103 @@ select.vault-pill-select:hover {
     flex-wrap: wrap;
   }
 }
+
+/* Unified Empty / Connect Local Vault Stage (matches connected Vault visual language) */
+.vault-connect-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+
+.vault-connect-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  max-width: 520px;
+  margin: 24px auto 8px;
+}
+
+.vault-connect-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--hither-glass-pill);
+  box-shadow: var(--hither-glass-rim-soft);
+  color: var(--hither-ink);
+  margin-bottom: 4px;
+}
+
+.vault-connect-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.vault-connect-hero h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--hither-ink);
+}
+
+.vault-connect-hero p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--hither-ink-2);
+}
+
+.vault-connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.vault-connect-modules {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.vault-connect-module-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--hither-glass-pill);
+  box-shadow: var(--hither-glass-rim-soft);
+  color: var(--hither-ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 150ms var(--ease-continuity),
+    color 150ms var(--ease-continuity),
+    transform 150ms var(--ease-continuity);
+}
+
+.vault-connect-module-pill svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.78;
+}
+
+.vault-connect-module-pill:hover {
+  background: var(--hither-fill-hover);
+  color: var(--hither-ink);
+  transform: translateY(-0.5px);
+}

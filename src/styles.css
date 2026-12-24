@@ -3,6 +3,7 @@
 @import './design-system/tokens.css';
 @import './design-system/continuity.css';
 @import './design-system/classic-surface.css';
+@import './design-system/native-glass.css';
 @import './agents/zcode/theme.css';
 @import './styles/shell.css';
 @import './styles/home.css';

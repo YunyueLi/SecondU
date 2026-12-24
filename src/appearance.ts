@@ -128,7 +128,8 @@ export function useAppearance() {
       console.warn('Could not cache appearance settings locally:', storageError);
     }
     const root = document.documentElement;
-    root.dataset.surface = appearance.surfaceStyle || defaultAppearance.surfaceStyle;
+    const nextSurface = appearance.surfaceStyle || defaultAppearance.surfaceStyle;
+    root.dataset.surface = nextSurface;
     if (!root.dataset.nativeGlass) root.dataset.nativeGlass = 'none';
     root.dataset.atmosphere = appearance.atmosphere;
     root.dataset.accent = appearance.accent;
@@ -150,6 +151,28 @@ export function useAppearance() {
         `${Math.max(12, appearance.fontSize + offset)}px`,
       );
     root.style.setProperty('--hither-user-font-size', `${appearance.fontSize}px`);
+
+    const nativeGlassBridge =
+      typeof window !== 'undefined' ? window.hitherDesktop?.nativeGlass : undefined;
+    if (!nativeGlassBridge) return;
+    let active = true;
+    void nativeGlassBridge
+      .sync({ surfaceStyle: nextSurface, theme: appearance.theme })
+      .then(state => {
+        if (!active) return;
+        root.dataset.nativeGlass = state?.mode === 'ns-glass' ? 'ns-glass' : 'none';
+      })
+      .catch(() => {
+        if (active) root.dataset.nativeGlass = 'none';
+      });
+    const stop = nativeGlassBridge.onChange?.(state => {
+      if (!active) return;
+      root.dataset.nativeGlass = state?.mode === 'ns-glass' ? 'ns-glass' : 'none';
+    });
+    return () => {
+      active = false;
+      stop?.();
+    };
   }, [appearance]);
   return [
     appearance,

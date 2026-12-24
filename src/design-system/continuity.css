@@ -39,15 +39,22 @@
   opacity: 0.7;
 }
 
-/* Popover, menu & select unfold from trigger origin with crisp 160ms optical glass settle + 25ms item stagger */
+/* Popover, menu & select unfold from trigger origin with crisp 160ms optical glass settle + 25ms item stagger.
+ * Override Radix's inline `will-change: transform` so Chromium does not isolate the popper wrapper as an
+ * empty Backdrop Root and drop `backdrop-filter` blur over the sidebar / workspace behind open menus. */
+[data-radix-popper-content-wrapper] {
+  will-change: auto !important;
+}
 [data-radix-popper-content-wrapper]
   [data-state='open']:is(
     [role='menu'],
     [role='listbox'],
+    [role='dialog'],
     [data-radix-menu-content],
     [data-radix-popover-content],
     [data-radix-select-content]
   ) {
+  will-change: auto !important;
   transform-origin: var(--radix-popper-transform-origin, center top);
   animation: secondu-popover-in 160ms var(--ease-continuity, cubic-bezier(0.32, 0.72, 0, 1)) both;
   background: var(--hither-glass-pop, var(--color-surface));

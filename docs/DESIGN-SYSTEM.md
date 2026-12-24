@@ -35,9 +35,10 @@ SecondU ships two complete, switchable surface modes controlled by `surfaceStyle
 1. **`liquid-glass` (液态玻璃 — Default)**: Web/Electron Optical Liquid Glass craft inspired by macOS 26 Tahoe (ambient light backdrop, `22px` floating twin islands, translucent glass pills/player/composer, cursor-tracking `.lg-surface` sheen, swell-to-lens scrubber, blur-to-sharp popovers).
 2. **`classic` (经典简约)**: Preserves SecondU's original flat quiet-studio aesthetic (`src/design-system/classic-surface.css`) — zero backdrop blur, flat neutral frame, `16px` solid canvas with crisp `1px` hairline splits, and clean `10px` inline controls. Ideal on macOS 15 (Sequoia), Windows/Linux, or when preferring maximum crispness without glass translucency.
 
-### Native macOS & iOS Liquid Glass Readiness (`data-native-glass`)
+### Native macOS 26 (Tahoe) Liquid Glass Integration (`data-native-glass`)
 
-Because macOS 15 (Sequoia) predates Apple's native system Liquid Glass APIs, Web/Electron builds default to `data-native-glass="none"` and render optical materials through CSS tokens. Future native clients (SwiftUI / AppKit / UIKit on **macOS 26+ Tahoe** and **iOS 26+**) will follow one clean adaptation boundary:
-- Use platform-native primitives directly (`NSGlassEffectView`, SwiftUI `.glassEffect()`, native NavigationSplitView, Sheet, TabBar, and Toolbar chrome) rather than re-simulating glass inside a webview.
-- When embedding shared views inside a native glass shell, set `data-native-glass="ns-glass"` so web chrome cedes backdrop blur and outer floating elevation to the host OS while preserving identical layout contracts, semantic tokens, and accessibility behavior.
-- On older OS versions (e.g., macOS 15 / iOS 18), native shells fall back gracefully to `NSVisualEffectView` / `classic` surface mode without breaking visual coherence.
+SecondU bridges Electron directly to Apple's native macOS 26 `NSGlassEffectView` via `desktop/native/native_glass.mm` and `desktop/native-glass.cjs`:
+
+- On **macOS 26+ (Tahoe)** in `liquid-glass` surface mode, Electron mounts `NSGlassEffectView` (`NSGlassEffectViewStyleRegular` with subtle light/dark adaptive frost tint) beneath the transparent `WebContentsView` for both the main desktop window and the `22px` menu bar tray popover, setting `data-native-glass="ns-glass"`. `src/design-system/native-glass.css` then cedes the outer window frame, `18px` floating sidebar island, and split-pane gaps to live system refraction while keeping editorial reading surfaces crisp and Radix popovers deeply blurred.
+- On **macOS 15 (Sequoia)**, Windows, Linux, browsers, or whenever the user selects `classic` surface mode, `data-native-glass` falls back cleanly to `"none"` (restoring an opaque window backing and legacy `vibrancy: 'popover'` for the macOS 15 menu bar tray) without breaking visual coherence or requiring an app restart.
+- `native_glass.mm` resolves `NSGlassEffectView` dynamically at runtime via `NSClassFromString`, so packaging compiles cleanly on both macOS 15 and macOS 26 SDKs while keeping `LSMinimumSystemVersion` at `13.0`.

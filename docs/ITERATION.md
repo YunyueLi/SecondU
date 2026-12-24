@@ -2,6 +2,20 @@
 
 本文按里程碑追踪 SecondU 的产品取舍、交互收敛与验证进展，与[开发历程](DEVELOPMENT.md)相互配合：开发历程记录版本实现与交付证据，本文聚焦问题定义、设计决策与后续推进方向。
 
+## v0.5.2 迭代：macOS 26 原生液态玻璃、弹窗磨砂修复与未接入页面统一
+
+**周期**：2026-12-24 · **交付记录**：[v0.5.2 发布说明](releases/v0.5.2.md) · [开发历程](DEVELOPMENT.md#版本与里程碑总览)
+
+本轮在 macOS 26.5（Apple Silicon）真机上完成原生液态玻璃全链路接入、修复全站弹窗磨砂失效，并消除未接入本地记忆库时新老 UI 两张皮的割裂：
+
+| 治理领域 | 决策与落地内容 | 核验方式 |
+| --- | --- | --- |
+| macOS 26 原生 `NSGlassEffectView` 接入 | 通过 N-API v8 原生扩展（`desktop/native/native_glass.mm`）运行时动态解析 `NSGlassEffectView`，在 macOS 26+ 为主窗口启用 `transparent: true` 透明合成（避免 Chromium 脏区残影）并挂载 `NSGlassEffectViewStyleRegular` + 自适配着色，同步将菜单栏弹窗升级为 `22px` 圆角原生玻璃；支持深浅色与经典模式热切换，macOS 15 与其他平台无感降级 | macOS 26.5 真机主窗口与菜单栏验收、`tests/native-glass.test.mjs`、`desktop:package` 打包验签 |
+| Radix 菜单/弹窗磨砂修复 | 定位 Radix `[data-radix-popper-content-wrapper]` 与 `.MenuList` 的 `will-change: transform` 触发隔离 Backdrop Root 导致 `backdrop-filter` 失效，统一在 `continuity.css` 与 `native-glass.css` 覆写为 `will-change: auto !important`，恢复真实 `blur(44px)` 高斯磨砂 | macOS 26.5 真机菜单展开核验与双主题检查 |
+| 未接入本地记忆库页面统一收口 | 新增 `VaultConnectPlaceholder.tsx` 统一承载个人空间未挂载记忆库时的全部 7 个分身视图（保留示例空间虚构演示视图），接入本地记忆库后自动隐藏侧边栏新手引导卡 | `npm run typecheck`、`npm run build`、`npm test`（1,240 项）与 `npm run check:hygiene` |
+
+---
+
 ## v0.5.1 迭代：3D/2D 地形足迹图、相册顶栏与时间线重塑、拼音检索与全站细节收口
 
 **周期**：2026-12-23 – 2026-12-24 · **交付记录**：[v0.5.1 发布说明](releases/v0.5.1.md) · [开发历程](DEVELOPMENT.md#版本与里程碑总览)

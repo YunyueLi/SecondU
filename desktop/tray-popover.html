@@ -109,6 +109,28 @@
           0 16px 30px -12px rgba(0, 0, 0, 0.78);
       }
 
+      :root[data-native-glass='ns-glass'] {
+        --shell-bg: rgba(255, 255, 255, 0.14);
+        --shell-rim:
+          inset 0 1px 0.5px rgba(255, 255, 255, 0.86),
+          inset 0 0 0 0.5px rgba(255, 255, 255, 0.54);
+        --tile-bg: rgba(255, 255, 255, 0.58);
+        --tile-hover: rgba(255, 255, 255, 0.78);
+        --dock-bg: rgba(255, 255, 255, 0.48);
+        --dock-hover: rgba(255, 255, 255, 0.74);
+      }
+
+      :root[data-native-glass='ns-glass'][data-theme='dark'] {
+        --shell-bg: rgba(14, 15, 20, 0.16);
+        --shell-rim:
+          inset 0 1px 0.5px rgba(255, 255, 255, 0.2),
+          inset 0 0 0 0.5px rgba(255, 255, 255, 0.11);
+        --tile-bg: rgba(255, 255, 255, 0.09);
+        --tile-hover: rgba(255, 255, 255, 0.15);
+        --dock-bg: rgba(255, 255, 255, 0.075);
+        --dock-hover: rgba(255, 255, 255, 0.14);
+      }
+
       * {
         box-sizing: border-box;
       }
@@ -134,6 +156,8 @@
         height: 100%;
         padding: 12px;
         gap: 10px;
+        border-radius: 22px;
+        overflow: hidden;
         box-shadow: var(--shell-rim);
       }
 
@@ -813,8 +837,23 @@
         }
       }
 
+      (function applyInitialQueryState() {
+        const params = new URLSearchParams(window.location.search);
+        const ng = params.get('nativeGlass');
+        if (ng === 'ns-glass' || ng === 'none') {
+          document.documentElement.setAttribute('data-native-glass', ng);
+        }
+        const initialTheme = params.get('theme');
+        if (initialTheme === 'dark' || initialTheme === 'light') {
+          applyTheme(initialTheme);
+        }
+      })();
+
       function applySnapshot(snap) {
         if (!snap) return;
+        if (snap.nativeGlass === 'ns-glass' || snap.nativeGlass === 'none') {
+          document.documentElement.setAttribute('data-native-glass', snap.nativeGlass);
+        }
         if (typeof snap.dark === 'boolean') {
           applyTheme(snap.dark ? 'dark' : 'light');
         }

@@ -2,6 +2,14 @@
 
 User-visible changes are recorded here. Product decisions and implementation history are available in [Development](docs/DEVELOPMENT.md) and [Iteration](docs/ITERATION.md).
 
+## 0.5.2 — 2026-12-24
+
+- Add native **macOS 26 (Tahoe) `NSGlassEffectView` Liquid Glass** support (`desktop/native/native_glass.mm`, `desktop/build-native-glass.mjs`, `desktop/native-glass.cjs`, `src/design-system/native-glass.css`) for both the main Electron desktop window (`18px` floating rounded sidebar island, transparent compositor backing with zero ghosting, split-pane floating islands) and the `22px` menu bar tray popover, with live Light/Dark and Classic hot-switching, cross-SDK dynamic resolution (compiles cleanly on macOS 15 & 26 SDKs), embedded packaging/signing, and seamless macOS 15 fallback.
+- Fix the Chromium + Radix UI `will-change: transform` Backdrop Root bug in `src/design-system/continuity.css` so all menus, popovers, and dropdowns render real `blur(44px)` frosted glass without unblurred background text bleed-through.
+- Unify all seven unconnected Personal Space Digital Twin views onto the modern `Vault` shell (`VaultConnectPlaceholder.tsx`) with inline vault mounting so fresh installs match the real connected product architecture, and auto-hide the sidebar onboarding card once a local memory vault is connected.
+
+[Release notes / 完整版本说明](docs/releases/v0.5.2.md).
+
 ## 0.5.1 — 2026-12-24
 
 - Upgrade Visual Memory (`#photos`) Places with an offline Three.js WebGL2 **3D Globe ↔ 2D 4K Monochrome Topographic Relief Atlas** (`VaultPhotoPlaces.tsx`, `src/cognition/vault/atlas/`) featuring 78k land stipple particles, dynamic Apple Photos–style photo-thumbnail cluster pins, region jump presets, and localized destination cover cards synced live to `country`/`state`/`city` photo filtering.

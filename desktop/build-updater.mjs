@@ -322,6 +322,13 @@ export async function signUpdaterApp(appBundle) {
     '-',
     path.join(appBundle, 'Contents/Resources/app/desktop/native/updater.node'),
   ]);
+  const nativeGlassAddon = path.join(
+    appBundle,
+    'Contents/Resources/app/desktop/native/native_glass.node',
+  );
+  if (existsSync(nativeGlassAddon)) {
+    command('/usr/bin/codesign', ['--force', '--sign', '-', nativeGlassAddon]);
+  }
   command('/usr/bin/codesign', ['--verify', '--deep', '--strict', sparkle]);
   command('/usr/bin/codesign', ['--force', '--sign', '-', appBundle]);
   command('/usr/bin/codesign', ['--verify', '--deep', '--strict', appBundle]);

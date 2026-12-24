@@ -55,6 +55,7 @@ export const DEVELOPMENT_DOCUMENTS = Object.freeze([
   'releases/v0.4.0.md',
   'releases/v0.5.0.md',
   'releases/v0.5.1.md',
+  'releases/v0.5.2.md',
   'research/2026-10-24-motion-design.md',
 ]);
 const paths = new Set(DEVELOPMENT_DOCUMENTS),

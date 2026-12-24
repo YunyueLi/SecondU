@@ -8,6 +8,7 @@ function installTrayPopover({
   nativeTheme,
   ipcMain,
   screen,
+  nativeGlass,
   getOrigin,
   openMainView,
   requestQuit,
@@ -48,9 +49,13 @@ function installTrayPopover({
       fullscreenable: false,
       alwaysOnTop: true,
       skipTaskbar: true,
-      transparent: true,
-      vibrancy: 'popover',
-      visualEffectState: 'active',
+      ...(nativeGlass
+        ? nativeGlass.trayPopoverCreationOptions()
+        : {
+            transparent: true,
+            vibrancy: 'popover',
+            visualEffectState: 'active',
+          }),
       roundedCorners: true,
       hasShadow: true,
       webPreferences: {
@@ -60,8 +65,15 @@ function installTrayPopover({
         preload: path.join(__dirname, 'tray-popover-preload.cjs'),
       },
     });
+    nativeGlass?.configureTrayPopover(popover, { theme: lastAppTheme });
     popover.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-    popover.loadFile(path.join(__dirname, 'tray-popover.html')).catch(() => {});
+    const trayUrlQuery = {
+      ...(nativeGlass?.isSupported?.() ? { nativeGlass: 'ns-glass' } : {}),
+      theme: resolveDarkTheme(lastAppTheme) ? 'dark' : 'light',
+    };
+    popover
+      .loadFile(path.join(__dirname, 'tray-popover.html'), { query: trayUrlQuery })
+      .catch(() => {});
     popover.on('blur', () => {
       if (popover && !popover.isDestroyed() && popover.isVisible()) {
         popover.hide();
@@ -158,6 +170,7 @@ function installTrayPopover({
         runningTasks: runningTasks.length,
         runningTaskTitle: runningTasks[0]?.title || runningTasks[0]?.prompt?.slice(0, 28) || '',
         dark: resolveDarkTheme(appTheme),
+        nativeGlass: nativeGlass?.isSupported?.() ? 'ns-glass' : 'none',
       };
     } catch {
       return null;
@@ -167,6 +180,7 @@ function installTrayPopover({
   async function pushSnapshot(win) {
     const snap = await fetchSnapshot();
     if (snap && win && !win.isDestroyed()) {
+      nativeGlass?.configureTrayPopover(win, { theme: lastAppTheme });
       win.webContents.send('hither:tray-snapshot', snap);
     }
   }
@@ -188,6 +202,7 @@ function installTrayPopover({
       return;
     }
     positionPopover(win, bounds);
+    nativeGlass?.configureTrayPopover(win, { theme: lastAppTheme });
     win.show();
     win.focus();
     void pushSnapshot(win);
@@ -195,6 +210,7 @@ function installTrayPopover({
 
   const onThemeUpdated = () => {
     if (popover && !popover.isDestroyed() && lastAppTheme === 'system') {
+      nativeGlass?.configureTrayPopover(popover, { theme: lastAppTheme });
       popover.webContents.send(
         'hither:tray-theme',
         resolveDarkTheme(lastAppTheme) ? 'dark' : 'light',

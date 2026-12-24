@@ -63,6 +63,9 @@ const VaultPeopleView = lazy(() =>
 const VaultPhotosView = lazy(() =>
   import('./vault/VaultPhotosView').then(m => ({ default: m.VaultPhotosView })),
 );
+const VaultConnectPlaceholder = lazy(() =>
+  import('./vault/VaultConnectPlaceholder').then(m => ({ default: m.VaultConnectPlaceholder })),
+);
 import { useTwinVaultStatus } from './vault/useTwinVault';
 
 interface Props {
@@ -160,19 +163,31 @@ export function CognitionWorkspace({
               onRefreshStatus={() => void refreshVault()}
               onCreateTask={createTask}
             />
-          ) : (
+          ) : data.profile.demo ? (
             <TwinBuilding
               data={data}
               showProfileLink={presentation !== 'mobile' && showBuildingProfileLink}
               onRefresh={onRefresh}
               onCreateTask={createTask}
             />
+          ) : (
+            <VaultConnectPlaceholder
+              view="building"
+              status={vaultStatus}
+              onRefreshStatus={() => void refreshVault()}
+            />
           )
         ) : view === 'conversations' ? (
           vaultConnected && vaultStatus?.capabilities.conversations ? (
             <VaultConversationsView />
-          ) : (
+          ) : data.profile.demo ? (
             <ConversationInbox data={data} refs={refs} onRefresh={onRefresh} />
+          ) : (
+            <VaultConnectPlaceholder
+              view="conversations"
+              status={vaultStatus}
+              onRefreshStatus={() => void refreshVault()}
+            />
           )
         ) : view === 'voice-timeline' ? (
           <VoiceTimeline
@@ -182,39 +197,68 @@ export function CognitionWorkspace({
             onCreateTask={createTask}
           />
         ) : view === 'photos' ? (
-          <VaultPhotosView
-            connected={Boolean(vaultConnected && vaultStatus?.capabilities.photos)}
-            onCreateTask={createTask}
-          />
+          vaultConnected && vaultStatus?.capabilities.photos ? (
+            <VaultPhotosView connected onCreateTask={createTask} />
+          ) : (
+            <VaultConnectPlaceholder
+              view="photos"
+              status={vaultStatus}
+              onRefreshStatus={() => void refreshVault()}
+            />
+          )
         ) : view === 'timeline' ? (
           vaultConnected && vaultStatus?.capabilities.timeline ? (
             <VaultTimelineView />
-          ) : (
+          ) : data.profile.demo ? (
             <LifeTimeline data={data} refs={refs} onRefresh={onRefresh} />
+          ) : (
+            <VaultConnectPlaceholder
+              view="timeline"
+              status={vaultStatus}
+              onRefreshStatus={() => void refreshVault()}
+            />
           )
         ) : view === 'relationships' ? (
           vaultConnected && vaultStatus?.capabilities.people ? (
             <VaultPeopleView onCreateTask={createTask} />
-          ) : (
+          ) : data.profile.demo ? (
             <RelationshipGraph data={data} refs={refs} onRefresh={onRefresh} />
+          ) : (
+            <VaultConnectPlaceholder
+              view="relationships"
+              status={vaultStatus}
+              onRefreshStatus={() => void refreshVault()}
+            />
           )
         ) : view === 'life' ? (
           vaultConnected && vaultStatus?.capabilities.todos ? (
             <VaultTodosView onCreateTask={createTask} />
-          ) : (
+          ) : data.profile.demo ? (
             <Life data={data} refs={refs} onRefresh={onRefresh} onCreateTask={createTask} />
+          ) : (
+            <VaultConnectPlaceholder
+              view="life"
+              status={vaultStatus}
+              onRefreshStatus={() => void refreshVault()}
+            />
           )
         ) : view === 'sources' ? (
           <Sources data={data} onRefresh={onRefresh} onSelect={setSourceId} />
         ) : vaultConnected && vaultStatus?.capabilities.profile ? (
           <VaultProfileView onCreateTask={createTask} />
-        ) : (
+        ) : data.profile.demo ? (
           <Self
             data={data}
             refs={refs}
             onRefresh={onRefresh}
             onCreateTask={createTask}
             presentation={presentation}
+          />
+        ) : (
+          <VaultConnectPlaceholder
+            view="self"
+            status={vaultStatus}
+            onRefreshStatus={() => void refreshVault()}
           />
         )}
       </Suspense>

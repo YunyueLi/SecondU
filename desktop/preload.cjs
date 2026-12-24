@@ -52,5 +52,11 @@ contextBridge.exposeInMainWorld(
     chooseDirectory: () => ipcRenderer.invoke('hither:choose-directory'),
     setLanguage: language => ipcRenderer.invoke('hither:set-language', language),
     screenShare: Object.freeze({ status: () => ipcRenderer.invoke('hither:screen-share-status') }),
+    nativeGlass: Object.freeze({
+      get: () => ipcRenderer.invoke('hither:native-glass-get'),
+      sync: options => ipcRenderer.invoke('hither:native-glass-sync', options),
+      setRegions: regions => ipcRenderer.invoke('hither:native-glass-regions', regions),
+      onChange: callback => subscribe('hither:native-glass-changed', callback),
+    }),
   }),
 );

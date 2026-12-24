@@ -1,7 +1,7 @@
 import { t } from './i18n';
 import { useUnsavedChanges } from './useUnsavedChanges';
 import { compactSelectProps } from './compactSelect';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WelcomeLettering } from './WelcomeLettering';
 import { useArtwork } from './artwork';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
@@ -108,6 +108,39 @@ function CustomAccent({
         </Button>
       </Popover.Content>
     </Popover>
+  );
+}
+
+function NativeGlassStatusBadge() {
+  const [active, setActive] = useState(
+    () =>
+      typeof document !== 'undefined' &&
+      document.documentElement.dataset.nativeGlass === 'ns-glass',
+  );
+  useEffect(() => {
+    const bridge = window.hitherDesktop?.nativeGlass;
+    if (!bridge) return;
+    let mounted = true;
+    void bridge
+      .get()
+      .then(state => {
+        if (mounted) setActive(state?.mode === 'ns-glass');
+      })
+      .catch(() => {});
+    const stop = bridge.onChange(state => {
+      if (mounted) setActive(state?.mode === 'ns-glass');
+    });
+    return () => {
+      mounted = false;
+      stop();
+    };
+  }, []);
+  if (!active) return null;
+  return (
+    <span className="native-glass-badge">
+      <span className="native-glass-badge-dot" aria-hidden="true" />
+      {t('macOS 26 原生 NSGlassEffectView 已启用', 'macOS 26 Native NSGlassEffectView active')}
+    </span>
   );
 }
 
@@ -272,6 +305,7 @@ export function AppearanceSettings({
                 'Liquid Glass adds translucent floating controls and split islands; Classic preserves the flat quiet-studio layout for macOS 15 or minimal setups.',
               )}
             </p>
+            <NativeGlassStatusBadge />
           </div>
           <SegmentedControl<Appearance['surfaceStyle']>
             value={value.surfaceStyle || defaultAppearance.surfaceStyle}

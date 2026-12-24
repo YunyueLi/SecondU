@@ -15,6 +15,7 @@ const {
 const { installScreenShare } = require('./screen-share.cjs');
 const { installDirectoryPicker } = require('./directory-picker.cjs');
 const { installWindowState } = require('./window-state.cjs');
+const { installNativeGlass } = require('../desktop/native-glass.cjs');
 const { installTrayPopover } = require('../desktop/tray-popover.cjs');
 const { createAppUpdater } = require('./updater.cjs');
 const { createQuitCoordinator, QuitBlocked } = require('./quit-coordinator.cjs');
@@ -60,6 +61,7 @@ let port = 58645;
 let origin = `http://127.0.0.1:${port}`;
 let backend;
 let mainWindow;
+let nativeGlass;
 let trayPopover;
 let screenShare;
 let backendReady = false;
@@ -310,15 +312,21 @@ async function ensureBackend() {
 }
 function openWindow() {
   if (quitAttempt || quitting || fatalQuitError) return;
-  const initialTheme = startupAppearance().appearance.theme;
+  const initialAppearance = startupAppearance().appearance;
+  const initialTheme = initialAppearance.theme;
+  const initialGlassOptions = nativeGlass
+    ? nativeGlass.mainWindowCreationOptions(initialAppearance)
+    : {
+        backgroundColor:
+          initialTheme === 'dark' || (initialTheme !== 'light' && nativeTheme.shouldUseDarkColors)
+            ? '#07070c'
+            : '#ffffff',
+      };
   mainWindow = new BrowserWindow({
     ...initialWindowBounds(screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea),
     title: brand.name,
     icon: path.join(__dirname, 'assets', brand.desktop.iconImage),
-    backgroundColor:
-      initialTheme === 'dark' || (initialTheme !== 'light' && nativeTheme.shouldUseDarkColors)
-        ? '#07070c'
-        : '#ffffff',
+    ...initialGlassOptions,
     // 14px native buttons centre at y=28, matching the 56px workspace toolbar.
     ...(process.platform === 'darwin'
       ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 21 } }
@@ -332,6 +340,7 @@ function openWindow() {
     },
   });
   observeWindowState(mainWindow);
+  nativeGlass?.applyToMainWindow(mainWindow);
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
@@ -438,6 +447,15 @@ else {
         getWindow: () => mainWindow,
         getOrigin: () => origin,
       });
+      nativeGlass = installNativeGlass({
+        ipcMain,
+        nativeTheme,
+        getWindow: () => mainWindow,
+        isTrustedFrame,
+        sendToRenderer,
+        rootDir: ROOT,
+        initialAppearance: startupAppearance().appearance,
+      });
       installDirectoryPicker({
         ipcMain,
         dialog,
@@ -454,6 +472,7 @@ else {
         nativeTheme,
         ipcMain,
         screen,
+        nativeGlass,
         getOrigin: () => origin,
         openMainView: hash => {
           if (!restoreMainWindow() && !quitAttempt && !quitting && !fatalQuitError) {
@@ -494,6 +513,8 @@ else {
       quitting = true;
       trayPopover?.destroy?.();
       trayPopover = undefined;
+      nativeGlass?.destroy?.();
+      nativeGlass = undefined;
       return;
     }
     event.preventDefault();
