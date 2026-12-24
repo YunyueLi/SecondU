@@ -46,7 +46,7 @@ await withPackageStaging(path.join(root, '.local'), async staging => {
   const updaterBuild = await buildUpdater({ root, outputDir: nativeStage });
   const nativeGlassBuild = await buildNativeGlass({
     root,
-    outputFile: path.join(staging, 'native_glass.node'),
+    outputFile: path.join(nativeStage, 'native_glass.node'),
   });
   await cp(path.join(root, 'node_modules/electron/dist/Electron.app'), output, {
     recursive: true,
