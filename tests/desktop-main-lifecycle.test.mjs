@@ -7,6 +7,7 @@ import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const { QuitBlocked } = require('../desktop/quit-coordinator.cjs');
+const { buildApplicationMenuTemplate } = require('../desktop/quit-ui.cjs');
 const mainSource = readFileSync(new URL('../desktop/main.cjs', import.meta.url), 'utf8');
 
 // Run the actual main-process handlers against inert Electron surfaces. No app,
@@ -232,4 +233,20 @@ test('a startup retry retains its live owned child until matching health or conf
   assert.equal(await api.reuseOwnedBackend({ identity: 'expected' }), true);
   child.exitCode = 1;
   assert.equal(await api.reuseOwnedBackend({ identity: 'expected' }), false);
+});
+
+test('application menu binds standard close role so Cmd+W / Ctrl+W closes the active window', () => {
+  const brand = { name: 'SecondU' };
+  const updater = { getState: () => ({ supported: false, phase: 'idle' }) };
+  for (const [lang, expectedLabel] of [
+    ['zh-CN', '关闭窗口'],
+    ['en', 'Close Window'],
+  ]) {
+    const nt = (zh, en) => (lang === 'en' ? en : zh);
+    const template = buildApplicationMenuTemplate({ brand, updater, nt });
+    const allItems = template.flatMap(menu => menu.submenu || []);
+    const closeItem = allItems.find(item => item.role === 'close');
+    assert.ok(closeItem, `expected close role in ${lang} menu`);
+    assert.equal(closeItem.label, expectedLabel);
+  }
 });

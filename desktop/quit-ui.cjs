@@ -120,7 +120,12 @@ function buildApplicationMenuTemplate({ brand, updater, nt }) {
     },
     {
       label: nt('窗口', 'Window'),
-      submenu: [item('minimize', '最小化', 'Minimize'), item('zoom', '缩放', 'Zoom')],
+      submenu: [
+        item('minimize', '最小化', 'Minimize'),
+        item('zoom', '缩放', 'Zoom'),
+        { type: 'separator' },
+        item('close', '关闭窗口', 'Close Window'),
+      ],
     },
   ];
 }
