@@ -39,7 +39,12 @@ import {
 } from './VoiceAudioPlayer';
 import { VoiceParticipantEditor, type VoiceAnnotationPatch } from './VoiceParticipantEditor';
 import { AudayConfigDialog, VoiceImportDialog } from './VoiceTimelineDialogs';
-import { readHashParam, twinVaultApi, usePrivateUnlock } from '../vault/useTwinVault';
+import {
+  readHashParam,
+  twinVaultApi,
+  usePrivateUnlock,
+  useTwinVaultStatus,
+} from '../vault/useTwinVault';
 import { VaultRedactToggle, useVaultRedact } from '../vault/VaultRedactContext';
 import './voice-timeline.css';
 
@@ -78,6 +83,23 @@ function formatSpeakerPillText(label: string): string {
     return t('待确认', 'Unassigned');
   }
   return trimmed;
+}
+
+const GENERIC_OWNER_NAMES = new Set([
+  '我的 secondu',
+  'my secondu',
+  'secondu',
+  'hither',
+  '本人',
+  '我',
+  'me',
+  'self',
+  'local',
+]);
+
+function isConcreteOwnerName(name?: string | null): name is string {
+  const clean = String(name || '').trim();
+  return clean.length > 0 && !GENERIC_OWNER_NAMES.has(clean.toLocaleLowerCase());
 }
 
 const STALE_TRANSCRIBING_TAG_RE = /^(?:本机转写中|转写中|transcribing)$/iu;
@@ -253,9 +275,45 @@ export function VoiceTimeline({
 
   const { unlocked: privateUnlocked, setUnlocked: setPrivateUnlocked } = usePrivateUnlock();
   const { redacted, toggleRedacted } = useVaultRedact();
+  const { status: vaultStatus } = useTwinVaultStatus(!data.profile.demo);
+  const [vaultOwnerName, setVaultOwnerName] = useState<string>('');
   const [ftsHitIds, setFtsHitIds] = useState<Set<string> | null>(null);
   const filterIndicator = useSlidingIndicator(filterTab);
   const detailIndicator = useSlidingIndicator(detailTab);
+
+  useEffect(() => {
+    if (data.profile.demo || !vaultStatus?.connected) {
+      setVaultOwnerName('');
+      return;
+    }
+    let active = true;
+    twinVaultApi
+      .getOverview(redacted)
+      .then(res => {
+        if (!active) return;
+        const candidate = String(res?.ownerName || '').trim();
+        setVaultOwnerName(isConcreteOwnerName(candidate) ? candidate : '');
+      })
+      .catch(() => {
+        if (active) setVaultOwnerName('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [data.profile.demo, vaultStatus?.connected, redacted]);
+
+  const ownerName = useMemo(() => {
+    if (redacted) return t('用户', 'Owner');
+    if (isConcreteOwnerName(vaultOwnerName)) return vaultOwnerName;
+    const selfOption = snapshot?.peopleOptions?.find(opt =>
+      /^(?:本人|我|self|owner|me)$/iu.test(String(opt.hint || '').trim()),
+    );
+    if (selfOption && isConcreteOwnerName(selfOption.name)) return selfOption.name;
+    if (!data.profile.demo && isConcreteOwnerName(data.profile.name)) {
+      return data.profile.name.trim();
+    }
+    return '';
+  }, [redacted, vaultOwnerName, snapshot?.peopleOptions, data.profile.demo, data.profile.name]);
 
   useEffect(() => {
     detailCacheRef.current.clear();
@@ -1299,6 +1357,7 @@ export function VoiceTimeline({
                 {sanitizedDetail && (
                   <VoiceParticipantEditor
                     episode={sanitizedDetail}
+                    ownerName={ownerName}
                     peopleOptions={snapshot?.peopleOptions ?? []}
                     quickPeople={snapshot?.quickPeople ?? []}
                     speakerLabels={speakerLabels}
