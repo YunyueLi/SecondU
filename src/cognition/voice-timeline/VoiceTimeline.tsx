@@ -1125,7 +1125,11 @@ export function VoiceTimeline({
               </div>
 
               <div className="vt-detail-topbar-actions">
-                <VaultRedactToggle compact />
+                <VaultRedactToggle
+                  compact
+                  useBasePillClass={false}
+                  className="vt-glass-action lg-surface"
+                />
                 <button
                   type="button"
                   className="vt-glass-action lg-surface"
@@ -1513,27 +1517,27 @@ export function VoiceTimeline({
                                 <span>{line.clock}</span>
                               </span>
                               <div className="vt-line-content">
-                                {line.speaker && (
-                                  <button
-                                    type="button"
-                                    className="vt-line-speaker vt-line-speaker-btn"
-                                    title={t(
-                                      `点击标注「${line.speaker}」对应的姓名`,
-                                      `Click to assign name for ${line.speaker}`,
-                                    )}
-                                    onClick={event => {
-                                      event.stopPropagation();
-                                      setFocusSpeaker(line.speaker || null);
-                                      detailScrollRef.current?.scrollTo({
-                                        top: 0,
-                                        behavior: 'smooth',
-                                      });
-                                    }}
-                                  >
-                                    {displaySpeaker}
-                                  </button>
-                                )}
                                 <p className="vt-line-text">
+                                  {line.speaker && (
+                                    <button
+                                      type="button"
+                                      className="vt-line-speaker vt-line-speaker-btn"
+                                      title={t(
+                                        `点击标注「${line.speaker}」对应的姓名`,
+                                        `Click to assign name for ${line.speaker}`,
+                                      )}
+                                      onClick={event => {
+                                        event.stopPropagation();
+                                        setFocusSpeaker(line.speaker || null);
+                                        detailScrollRef.current?.scrollTo({
+                                          top: 0,
+                                          behavior: 'smooth',
+                                        });
+                                      }}
+                                    >
+                                      {displaySpeaker}
+                                    </button>
+                                  )}
                                   <HighlightedText text={line.text} query={transcriptQuery} />
                                 </p>
                               </div>

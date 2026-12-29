@@ -1656,13 +1656,24 @@
 }
 
 .vt-line-speaker {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
   font-size: 12.5px;
   font-weight: 620;
+  line-height: inherit;
+  letter-spacing: -0.01em;
   color: var(--hither-ink-2);
+  text-align: left;
+  vertical-align: baseline;
 }
 
 .vt-line-row.is-playing .vt-line-speaker {
   color: var(--hither-ink);
+  font-weight: 680;
 }
 
 .vt-line-text {
@@ -2593,14 +2604,33 @@
 }
 
 .vt-line-speaker-btn {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 0;
   border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 620;
+  line-height: inherit;
+  letter-spacing: -0.01em;
+  color: var(--hither-ink-2);
+  text-align: left;
+  vertical-align: baseline;
   cursor: pointer;
-  font: inherit;
-  transition: background-color 140ms var(--ease-continuity);
+  transition: color 140ms var(--ease-continuity);
 }
+
 .vt-line-speaker-btn:hover {
-  background: var(--hither-fill-hover);
   color: var(--hither-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vt-line-speaker-btn:focus-visible {
+  outline: 1px solid var(--hither-focus-ring);
+  outline-offset: 2px;
 }
 
 .vt-sync-pill {

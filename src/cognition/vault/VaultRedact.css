@@ -1,0 +1,137 @@
+/* Self-contained Optical Liquid Glass styles for Global One-Click Redact Share Mode.
+ * Imported directly by VaultRedactContext.tsx so the pill and global blur rules
+ * are always loaded on every route regardless of lazy-chunk load order. */
+
+.vault-redact-pill {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--hither-glass-pill, var(--hither-fill));
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    var(--hither-glass-rim-soft, inset 0 0 0 0.5px var(--hither-sep)),
+    0 2px 8px rgb(15 23 42 / 0.035);
+  color: var(--hither-ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  outline: none;
+  cursor: pointer;
+  transition:
+    background 160ms var(--ease-continuity),
+    color 160ms var(--ease-continuity),
+    box-shadow 160ms var(--ease-continuity),
+    transform 160ms var(--ease-continuity);
+}
+
+.vault-redact-pill svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.vault-redact-pill span {
+  display: inline-block;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.vault-redact-pill:hover {
+  background: var(--hither-fill-hover, var(--hither-surface-hover));
+  color: var(--hither-ink);
+}
+
+.vault-redact-pill:active {
+  transform: scale(0.975);
+}
+
+.vault-redact-pill:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--hither-ink);
+}
+
+[data-theme='dark'] .vault-redact-pill:not(.is-redacted) {
+  box-shadow:
+    var(--hither-glass-rim-soft),
+    0 4px 16px rgb(0 0 0 / 0.28);
+}
+
+[data-surface='classic'] .vault-redact-pill {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--hither-fill);
+  box-shadow: inset 0 0 0 0.5px var(--hither-sep);
+}
+
+/* Match Voice Timeline native .vt-glass-action pill geometry when placed in vt-detail-topbar-actions */
+.vt-glass-action.vault-redact-pill {
+  height: 34px;
+  padding: 0 15px;
+  font-size: 12.5px;
+  font-weight: 560;
+  color: var(--hither-ink);
+  background: var(--hither-glass-pill);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  backdrop-filter: blur(28px) saturate(200%);
+  box-shadow: var(--hither-glass-rim), var(--hither-shadow-pill);
+}
+
+.vt-glass-action.vault-redact-pill:hover {
+  transform: translateY(-1px);
+  background: var(--hither-accent-solid);
+  color: var(--hither-accent-ink);
+}
+
+/* Match Photos compact topbar spacing */
+.vault-topbar.is-photos-bar .vault-redact-pill {
+  padding: 0 10px;
+  gap: 5px;
+}
+
+/* Active Redact Share Mode monochrome high-contrast pill */
+.vault-redact-pill.is-redacted,
+.vt-glass-action.vault-redact-pill.is-redacted,
+.sidebar-redact-btn.is-redacted {
+  background: var(--hither-accent-solid) !important;
+  color: var(--hither-accent-ink) !important;
+  box-shadow: var(--hither-shadow-pill);
+}
+
+.vault-redact-pill.is-redacted:hover,
+.vt-glass-action.vault-redact-pill.is-redacted:hover,
+.sidebar-redact-btn.is-redacted:hover {
+  background: var(--hither-accent-solid-hover) !important;
+  color: var(--hither-accent-ink) !important;
+}
+
+/* Global Redact optical blur rules (active everywhere once data-vault-redact='1' is set) */
+[data-vault-redact='1'] .user-avatar img,
+[data-vault-redact='1'] .vault-avatar-badge img,
+[data-vault-redact='1'] .vault-moment-avatar img {
+  filter: blur(8px) saturate(0.7);
+  transform: scale(1.12);
+  transition:
+    filter 220ms var(--ease-continuity),
+    transform 220ms var(--ease-continuity);
+}
+
+.vault-redact-audio-note {
+  margin: 0 24px 16px;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  background: var(--hither-glass-pill);
+  box-shadow: var(--hither-glass-rim-soft);
+  color: var(--hither-ink-2);
+  font-size: 12px;
+  text-align: center;
+}

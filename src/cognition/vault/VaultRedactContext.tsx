@@ -10,6 +10,7 @@ import {
 import { EyeOff, ShieldLock } from '@openai/apps-sdk-ui/components/Icon';
 import type { TwinVaultMomentItem, TwinVaultPhotoItem } from '../../../shared/contracts';
 import { t, useLocale } from '../../i18n';
+import './VaultRedact.css';
 
 const REDACT_SESSION_KEY = 'secondu.twinVault.redact.v1';
 
@@ -230,9 +231,11 @@ export function VaultRedactProvider({ children }: { children: ReactNode }) {
 export function VaultRedactToggle({
   compact = false,
   className = '',
+  useBasePillClass = true,
 }: {
   compact?: boolean;
   className?: string;
+  useBasePillClass?: boolean;
 }) {
   useLocale();
   const { redacted, toggleRedacted } = useVaultRedact();
@@ -254,15 +257,24 @@ export function VaultRedactToggle({
         'One-click Redact Share Mode for screenshots or demos without altering local data',
       );
 
+  const classes = [
+    useBasePillClass ? 'vault-pill-btn' : '',
+    'vault-redact-pill',
+    redacted ? 'is-active is-redacted' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <button
       type="button"
-      className={`vault-pill-btn vault-redact-pill${redacted ? ' is-active is-redacted' : ''}${className ? ` ${className}` : ''}`}
+      className={classes}
       onClick={toggleRedacted}
       aria-pressed={redacted}
       title={tooltip}
     >
-      {redacted ? <ShieldLock /> : <EyeOff />}
+      {redacted ? <ShieldLock aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
       <span>{label}</span>
     </button>
   );
