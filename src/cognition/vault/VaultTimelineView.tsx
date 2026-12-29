@@ -1,17 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Popover } from '@openai/apps-sdk-ui/components/Popover';
 import {
+  Calendar,
   Check,
   ChevronDown,
+  Clock,
   Desktop,
   Document,
   Eye,
   Lock,
   Mic,
+  Music,
   Search,
+  Sparkles,
   X,
 } from '@openai/apps-sdk-ui/components/Icon';
-import type { TwinVaultPhotoItem, TwinVaultTimelineDay } from '../../../shared/contracts';
+import type { TwinVaultPhotoItem } from '../../../shared/contracts';
+import type {
+  TwinVaultTimelineDayEnriched,
+  TwinVaultTimelineMusicSlice,
+} from '../../../shared/twin-vault-apple';
 import { Busy, Empty, ErrorNotice } from '../../components';
 import { useSlidingIndicator } from '../../design-system/useSlidingIndicator';
 import { t } from '../../i18n';
@@ -19,6 +27,12 @@ import { RichText } from '../../RichText';
 import { VaultDocumentModal } from './VaultDocumentModal';
 import { VaultMomentCard } from './VaultMomentCard';
 import { VaultPhotoGrid, VaultPhotoLightbox } from './VaultPhotoLightbox';
+import {
+  VaultRedactToggle,
+  redactMomentItem,
+  redactPhotoItems,
+  useVaultRedact,
+} from './VaultRedactContext';
 import {
   navigateToVaultVoiceEpisode,
   twinVaultApi,
@@ -51,8 +65,121 @@ function parseDateParts(dateStr: string): {
   };
 }
 
+interface DeduplicatedMusicTrack {
+  key: string;
+  title: string;
+  artist?: string;
+  playCount: number;
+}
+
+function deduplicateMusicEvents(events: TwinVaultTimelineMusicSlice[]): DeduplicatedMusicTrack[] {
+  const byKey = new Map<string, DeduplicatedMusicTrack>();
+  for (const item of events) {
+    const title = String(item.title || '').trim();
+    if (!title) continue;
+    const artist = String(item.artist || '').trim() || undefined;
+    const key = `${title.toLowerCase()}::${(artist || '').toLowerCase()}`;
+    const plays = Math.max(1, Number(item.playCount) || 1);
+    const existing = byKey.get(key);
+    if (existing) {
+      existing.playCount += plays;
+    } else {
+      byKey.set(key, { key, title, artist, playCount: plays });
+    }
+  }
+  return Array.from(byKey.values());
+}
+
+const NOISE_BUNDLE_RE =
+  /(?:wetype|sogou|baidu\.input|inputmethod|keyboard|extension|springboard|notificationcenter|usernotifications|spotlight|loginwindow|windowserver|systemuiserver|apple\.dock|widget|todayview)/iu;
+
+const APP_BUNDLE_MAP: ReadonlyArray<[RegExp, string, string]> = [
+  [/com\.xingin\.discover/iu, '小红书', 'Xiaohongshu'],
+  [/com\.tencent\.xin/iu, '微信', 'WeChat'],
+  [/com\.tencent\.(?:mqq|qq\b)/iu, 'QQ', 'QQ'],
+  [/com\.tencent\.weread/iu, '微信读书', 'WeRead'],
+  [/com\.apple\.MobileSMS|com\.apple\.iChat|com\.apple\.Messages/iu, '信息', 'Messages'],
+  [/com\.apple\.InCallService|com\.apple\.mobilephone/iu, '电话', 'Phone'],
+  [/com\.apple\.facetime/iu, 'FaceTime', 'FaceTime'],
+  [/com\.apple\.Music/iu, 'Apple Music', 'Apple Music'],
+  [/com\.apple\.mobilemail|com\.apple\.mail/iu, '邮件', 'Mail'],
+  [/com\.apple\.mobilecal|com\.apple\.iCal|com\.apple\.Calendar/iu, '日历', 'Calendar'],
+  [/com\.apple\.mobilesafari|com\.apple\.Safari/iu, 'Safari', 'Safari'],
+  [/com\.apple\.Photos|com\.apple\.mobileslideshow/iu, '照片', 'Photos'],
+  [/com\.apple\.mobilenotes|com\.apple\.Notes/iu, '备忘录', 'Notes'],
+  [/com\.apple\.reminders/iu, '提醒事项', 'Reminders'],
+  [/com\.apple\.Maps/iu, '地图', 'Maps'],
+  [/com\.taobao\./iu, '淘宝', 'Taobao'],
+  [/com\.alipay\.|com\.eg\.android\.Alipay/iu, '支付宝', 'Alipay'],
+  [/com\.ss\.iphone\.ugc\.Aweme/iu, '抖音', 'Douyin'],
+  [/tv\.danmaku\.|com\.bilibili\./iu, '哔哩哔哩', 'Bilibili'],
+  [/com\.google\.Gmail/iu, 'Gmail', 'Gmail'],
+  [/com\.google\.Chrome/iu, 'Chrome', 'Chrome'],
+  [/com\.openai\.chat/iu, 'ChatGPT', 'ChatGPT'],
+  [/soulapp/iu, 'Soul', 'Soul'],
+  [/bytedance\.ee\.lark|electron\.lark|feishu/iu, '飞书', 'Lark'],
+  [/netease\.cloudmusic/iu, '网易云音乐', 'NetEase Music'],
+  [/com\.spotify\.client/iu, 'Spotify', 'Spotify'],
+  [/com\.mdvinyl\./iu, 'MD Vinyl', 'MD Vinyl'],
+  [/dingtalk/iu, '钉钉', 'DingTalk'],
+  [/meituan/iu, '美团', 'Meituan'],
+  [/dianping/iu, '大众点评', 'Dianping'],
+  [/zhihu/iu, '知乎', 'Zhihu'],
+  [/weibo|sina\.weibo/iu, '微博', 'Weibo'],
+  [/360buy|jingdong|jd\.com/iu, '京东', 'JD'],
+  [/pinduoduo|xunmeng/iu, '拼多多', 'Pinduoduo'],
+  [/autonavi|amap/iu, '高德地图', 'Amap'],
+  [/baidu\.map/iu, '百度地图', 'Baidu Maps'],
+  [/ctrip/iu, '携程', 'Trip.com'],
+  [/ximalaya/iu, '喜马拉雅', 'Ximalaya'],
+  [/notion/iu, 'Notion', 'Notion'],
+  [/obsidian/iu, 'Obsidian', 'Obsidian'],
+  [/telegram/iu, 'Telegram', 'Telegram'],
+  [/whatsapp/iu, 'WhatsApp', 'WhatsApp'],
+  [/discord/iu, 'Discord', 'Discord'],
+  [/slack/iu, 'Slack', 'Slack'],
+  [/instagram/iu, 'Instagram', 'Instagram'],
+  [/youtube/iu, 'YouTube', 'YouTube'],
+  [/atebits\.Tweetie|twitter/iu, 'X', 'X'],
+  [/vscode|VSCode/iu, 'VS Code', 'VS Code'],
+];
+
+function formatAppBundleLabel(raw: string): string {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (NOISE_BUNDLE_RE.test(s)) return '';
+  for (const [re, zh, en] of APP_BUNDLE_MAP) {
+    if (re.test(s)) return t(zh, en);
+  }
+  // Never leak raw reverse-DNS bundle IDs (`com.xxx.yyy`, `cn.xxx.yyy`, `tv.xxx.yyy`, etc.)
+  if (/^(?:com|cn|tv|org|io|net|app|me|co)\.[A-Za-z0-9_.-]+$/iu.test(s)) {
+    const parts = s
+      .split('.')
+      .filter(
+        p =>
+          p &&
+          !/^(?:com|cn|tv|org|io|net|app|me|co|iphone|ipad|ios|mac|macos|client|mobile|ugc|ee|discover|official)$/iu.test(
+            p,
+          ),
+      );
+    const chosen = parts[parts.length - 1] || s.split('.').pop() || '';
+    const cleaned = chosen.replace(/4iphone$|iphone$|ios$|app$/iu, '').trim() || chosen;
+    if (!cleaned) return '';
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  }
+  return s;
+}
+
+const DEFAULT_VISIBLE_MUSIC = 5;
+const DEFAULT_VISIBLE_CALENDAR = 5;
+
 export function VaultTimelineView() {
   const { unlocked: privateUnlocked, setUnlocked: setPrivateUnlocked } = usePrivateUnlock();
+  const { redacted } = useVaultRedact();
+  const redactPhotos = useCallback(
+    (items: TwinVaultPhotoItem[]) => redactPhotoItems(items, redacted),
+    [redacted],
+  );
 
   const [kind, setKind] = useState<TimelineKind>('all');
   const [year, setYear] = useState<string>('all');
@@ -61,7 +188,7 @@ export function VaultTimelineView() {
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
 
-  const [days, setDays] = useState<TwinVaultTimelineDay[]>([]);
+  const [days, setDays] = useState<TwinVaultTimelineDayEnriched[]>([]);
   const [totalDays, setTotalDays] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -69,6 +196,8 @@ export function VaultTimelineView() {
   const [error, setError] = useState('');
 
   const [expandedActivities, setExpandedActivities] = useState<Record<string, boolean>>({});
+  const [expandedMusic, setExpandedMusic] = useState<Record<string, boolean>>({});
+  const [expandedCalendar, setExpandedCalendar] = useState<Record<string, boolean>>({});
   const [docModalPath, setDocModalPath] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<{ photos: TwinVaultPhotoItem[]; index: number } | null>(
     null,
@@ -93,6 +222,7 @@ export function VaultTimelineView() {
         includePrivate: privateUnlocked,
         limit: TIMELINE_PAGE_SIZE,
         offset: 0,
+        redact: redacted,
       })
       .then(res => {
         if (!active) return;
@@ -113,7 +243,7 @@ export function VaultTimelineView() {
     return () => {
       active = false;
     };
-  }, [year, kind, debouncedQuery, privateUnlocked]);
+  }, [year, kind, debouncedQuery, privateUnlocked, redacted]);
 
   const loadOlderDays = useCallback(() => {
     if (loadingMore || !hasMore) return;
@@ -126,6 +256,7 @@ export function VaultTimelineView() {
         includePrivate: privateUnlocked,
         limit: TIMELINE_PAGE_SIZE,
         offset: days.length,
+        redact: redacted,
       })
       .then(res => {
         setDays(prev => {
@@ -143,7 +274,7 @@ export function VaultTimelineView() {
         );
       })
       .finally(() => setLoadingMore(false));
-  }, [days.length, debouncedQuery, hasMore, kind, loadingMore, privateUnlocked, year]);
+  }, [days.length, debouncedQuery, hasMore, kind, loadingMore, privateUnlocked, redacted, year]);
 
   const toggleActivityExpanded = useCallback((date: string) => {
     setExpandedActivities(prev => ({ ...prev, [date]: !prev[date] }));
@@ -286,6 +417,8 @@ export function VaultTimelineView() {
             </Popover.Content>
           </Popover>
 
+          <VaultRedactToggle compact />
+
           <button
             type="button"
             className={`vault-pill-btn ${privateUnlocked ? 'is-active' : ''}`}
@@ -318,11 +451,32 @@ export function VaultTimelineView() {
       ) : (
         <div className={`vault-chronicle${loading ? ' is-refreshing' : ''}`}>
           {days.map(day => {
+            const dedupedMusic = day.musicEvents ? deduplicateMusicEvents(day.musicEvents) : [];
+            const totalMusicPlays = dedupedMusic.reduce((sum, item) => sum + item.playCount, 0);
             const hasPhotos = showSection('photos') && day.photos.length > 0;
             const hasVoice = showSection('voice') && day.voiceEpisodes.length > 0;
             const hasActivity = showSection('activity') && Boolean(day.computerActivity);
             const hasMoments = showSection('moments') && day.moments.length > 0;
+            const hasCalendar =
+              (kind === 'all' || kind === 'activity') &&
+              Boolean(day.calendarEvents && day.calendarEvents.length > 0);
+            const hasMusic = (kind === 'all' || kind === 'activity') && dedupedMusic.length > 0;
+            const hasLifeEvents =
+              (kind === 'all' || kind === 'activity') &&
+              Boolean(day.lifeEvents && day.lifeEvents.length > 0);
+            const hasMobileRhythm =
+              (kind === 'all' || kind === 'activity') &&
+              Boolean(day.mobileRhythmSummary && day.mobileRhythmSummary.interactions > 0);
             const expanded = Boolean(expandedActivities[day.date]);
+            const musicExpanded = Boolean(expandedMusic[day.date]);
+            const calendarExpanded = Boolean(expandedCalendar[day.date]);
+            const visibleMusic = musicExpanded
+              ? dedupedMusic
+              : dedupedMusic.slice(0, DEFAULT_VISIBLE_MUSIC);
+            const visibleCalendar =
+              day.calendarEvents && !calendarExpanded
+                ? day.calendarEvents.slice(0, DEFAULT_VISIBLE_CALENDAR)
+                : day.calendarEvents || [];
             const parts = parseDateParts(day.date);
 
             return (
@@ -350,7 +504,22 @@ export function VaultTimelineView() {
                         {day.moments.length} {t('条动态', 'moments')}
                       </span>
                     )}
+                    {day.calendarEvents && day.calendarEvents.length > 0 && (
+                      <span>
+                        {day.calendarEvents.length} {t('项日程', 'events')}
+                      </span>
+                    )}
+                    {dedupedMusic.length > 0 && (
+                      <span>
+                        {dedupedMusic.length} {t('首听歌', 'tracks')}
+                      </span>
+                    )}
                     {day.computerActivity && <span>{t('电脑活动', 'Activity')}</span>}
+                    {day.mobileRhythmSummary && day.mobileRhythmSummary.interactions > 0 && (
+                      <span>
+                        {day.mobileRhythmSummary.interactions} {t('次跨端', 'signals')}
+                      </span>
+                    )}
                   </div>
                 </aside>
 
@@ -359,9 +528,9 @@ export function VaultTimelineView() {
                   {hasPhotos && (
                     <div className="vault-journal-block">
                       <VaultPhotoGrid
-                        photos={day.photos}
+                        photos={redactPhotos(day.photos)}
                         maxVisible={10}
-                        onSelect={index => setLightbox({ photos: day.photos, index })}
+                        onSelect={index => setLightbox({ photos: redactPhotos(day.photos), index })}
                       />
                     </div>
                   )}
@@ -371,8 +540,10 @@ export function VaultTimelineView() {
                       {day.moments.map(moment => (
                         <VaultMomentCard
                           key={moment.id}
-                          moment={moment}
-                          onOpenLightbox={(photos, idx) => setLightbox({ photos, index: idx })}
+                          moment={redactMomentItem(moment, redacted)}
+                          onOpenLightbox={(photos, idx) =>
+                            setLightbox({ photos: redactPhotos(photos), index: idx })
+                          }
                         />
                       ))}
                     </div>
@@ -403,6 +574,174 @@ export function VaultTimelineView() {
                           </button>
                         ))}
                       </div>
+                    </div>
+                  )}
+
+                  {/* Apple Calendar Schedule — compact de-boxified hairline rows */}
+                  {hasCalendar && day.calendarEvents && (
+                    <div className="vault-journal-block vault-timeline-compact-block">
+                      <div className="vault-journal-subhead">
+                        <Calendar />
+                        <span>{t('日程', 'Schedule')}</span>
+                        <span className="vault-timeline-subcount">{day.calendarEvents.length}</span>
+                      </div>
+                      <div className="vault-timeline-compact-list">
+                        {visibleCalendar.map(ev => {
+                          const timeLabel = ev.allDay
+                            ? t('全天', 'All day')
+                            : [ev.startTime?.slice(11, 16), ev.endTime?.slice(11, 16)]
+                                .filter(Boolean)
+                                .join('–');
+                          const metaParts = [
+                            ev.location,
+                            ev.attendees.length > 0
+                              ? `${t('与', 'with')} ${ev.attendees.slice(0, 3).join('、')}`
+                              : '',
+                            ev.calendarName,
+                          ].filter(Boolean);
+                          return (
+                            <div key={ev.id} className="vault-timeline-compact-row">
+                              {timeLabel && (
+                                <span className="vault-timeline-compact-time">{timeLabel}</span>
+                              )}
+                              <strong className="vault-timeline-compact-title">{ev.title}</strong>
+                              {metaParts.length > 0 && (
+                                <span className="vault-timeline-compact-meta">
+                                  {metaParts.map((part, idx) => (
+                                    <span key={idx}>{part}</span>
+                                  ))}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                        {day.calendarEvents.length > DEFAULT_VISIBLE_CALENDAR && (
+                          <button
+                            type="button"
+                            className="vault-timeline-more-pill"
+                            style={{ alignSelf: 'flex-start', marginTop: 4 }}
+                            onClick={() =>
+                              setExpandedCalendar(prev => ({
+                                ...prev,
+                                [day.date]: !prev[day.date],
+                              }))
+                            }
+                          >
+                            {calendarExpanded
+                              ? t('收起', 'Less')
+                              : `+${day.calendarEvents.length - DEFAULT_VISIBLE_CALENDAR} ${t('项', 'more')}`}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Apple Life Events — compact wrapping pill strip */}
+                  {hasLifeEvents && day.lifeEvents && (
+                    <div className="vault-journal-block vault-timeline-compact-block">
+                      <div className="vault-journal-subhead">
+                        <Sparkles />
+                        <span>{t('生活事件', 'Milestones')}</span>
+                        <span className="vault-timeline-subcount">{day.lifeEvents.length}</span>
+                      </div>
+                      <div className="vault-timeline-pill-strip">
+                        {day.lifeEvents.map(le => (
+                          <span key={le.id} className="vault-timeline-inline-pill">
+                            <strong>{le.title}</strong>
+                            {le.category && <small>{le.category}</small>}
+                            {le.startTime && (
+                              <small className="is-tabular">{le.startTime.slice(11, 16)}</small>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Apple Music Listening — deduplicated compact horizontal pill strip (1–2 lines) */}
+                  {hasMusic && (
+                    <div className="vault-journal-block vault-timeline-compact-block">
+                      <div className="vault-journal-subhead">
+                        <Music />
+                        <span>{t('听歌', 'Listening')}</span>
+                        <span className="vault-timeline-subcount">
+                          {dedupedMusic.length} {t('首', 'tracks')}
+                          {totalMusicPlays > dedupedMusic.length
+                            ? ` / ${totalMusicPlays} ${t('次', 'plays')}`
+                            : ''}
+                        </span>
+                      </div>
+                      <div className="vault-timeline-pill-strip">
+                        {visibleMusic.map(track => (
+                          <span
+                            key={track.key}
+                            className="vault-timeline-music-pill"
+                            title={[track.title, track.artist].filter(Boolean).join(' — ')}
+                          >
+                            <span className="vault-timeline-music-title">{track.title}</span>
+                            {track.artist && (
+                              <span className="vault-timeline-music-artist">{track.artist}</span>
+                            )}
+                            {track.playCount > 1 && (
+                              <span className="vault-timeline-music-count">×{track.playCount}</span>
+                            )}
+                          </span>
+                        ))}
+                        {dedupedMusic.length > DEFAULT_VISIBLE_MUSIC && (
+                          <button
+                            type="button"
+                            className="vault-timeline-more-pill"
+                            onClick={() =>
+                              setExpandedMusic(prev => ({
+                                ...prev,
+                                [day.date]: !prev[day.date],
+                              }))
+                            }
+                          >
+                            {musicExpanded
+                              ? t('收起', 'Less')
+                              : `+${dedupedMusic.length - DEFAULT_VISIBLE_MUSIC} ${t('首', 'more')}`}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Cross-Device Mobile Rhythm — single subtle 1-line inline metadata strip (zero dots) */}
+                  {hasMobileRhythm && day.mobileRhythmSummary && (
+                    <div
+                      className="vault-timeline-rhythm-inline"
+                      aria-label={t('跨端节奏', 'Cross-Device')}
+                    >
+                      <span className="vault-timeline-rhythm-label">
+                        <Clock aria-hidden="true" />
+                        <span>{t('跨端节奏', 'Cross-Device')}</span>
+                      </span>
+                      <span>
+                        {day.mobileRhythmSummary.interactions} {t('次', 'signals')}
+                      </span>
+                      <span>
+                        {t('主动', 'Initiated')}{' '}
+                        {Math.round(day.mobileRhythmSummary.activeRatio * 100)}%
+                      </span>
+                      {(() => {
+                        const cleanApps = Array.from(
+                          new Set(
+                            day.mobileRhythmSummary.topApps
+                              .map(formatAppBundleLabel)
+                              .filter(Boolean),
+                          ),
+                        ).slice(0, 4);
+                        if (cleanApps.length === 0) return null;
+                        return (
+                          <span className="vault-timeline-rhythm-apps vault-inline-spaced">
+                            <span>{t('常用', 'Top')}</span>
+                            {cleanApps.map(app => (
+                              <span key={app}>{app}</span>
+                            ))}
+                          </span>
+                        );
+                      })()}
                     </div>
                   )}
 

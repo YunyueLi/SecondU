@@ -15,6 +15,7 @@ import { Busy, ErrorNotice } from '../../components';
 import { t, useLocale } from '../../i18n';
 import { ThemeDecoration } from '../../themes/ThemeDecoration';
 import { invalidateTwinVaultStatus, twinVaultApi } from './useTwinVault';
+import { VaultRedactToggle, useVaultRedact } from './VaultRedactContext';
 import './VaultStyles.css';
 
 const LIST_COLORS = ['blue', 'orange', 'purple', 'green', 'gray'] as const;
@@ -25,6 +26,7 @@ export function VaultTodosView({
   onCreateTask?: (prompt: string) => void | Promise<void>;
 }) {
   useLocale();
+  const { redacted } = useVaultRedact();
   const [data, setData] = useState<TwinVaultTodosResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -84,7 +86,7 @@ export function VaultTodosView({
     setLoading(true);
     setError('');
     twinVaultApi
-      .getTodos()
+      .getTodos(redacted)
       .then(res => {
         if (!active) return;
         setData(res);
@@ -99,7 +101,7 @@ export function VaultTodosView({
     return () => {
       active = false;
     };
-  }, []);
+  }, [redacted]);
 
   const allItems = data?.items || [];
   const openItems = useMemo(() => allItems.filter(item => item.status !== 'done'), [allItems]);
@@ -187,7 +189,7 @@ export function VaultTodosView({
   async function handleAddTodo(event: FormEvent) {
     event.preventDefault();
     const title = newTitle.trim();
-    if (!title || adding || !data?.writable) return;
+    if (!title || adding || !data?.writable || redacted) return;
     setAdding(true);
     setError('');
     try {
@@ -205,7 +207,7 @@ export function VaultTodosView({
   }
 
   async function handleToggle(item: TwinVaultTodoItem) {
-    if (!data?.writable || togglingIds.has(item.id)) return;
+    if (!data?.writable || redacted || togglingIds.has(item.id)) return;
     const nextStatus = item.status === 'done' ? 'open' : 'done';
     const snapshot = data;
 
@@ -252,9 +254,11 @@ export function VaultTodosView({
     setQuery('');
   }
 
-  const sourceFileLabel = data?.sourcePath
-    ? data.sourcePath.split('/').pop() || data.sourcePath
-    : '当前待办.md';
+  const sourceFileLabel = redacted
+    ? t('已脱敏清单', 'Redacted list')
+    : data?.sourcePath
+      ? data.sourcePath.split('/').pop() || data.sourcePath
+      : '当前待办.md';
 
   if (loading) {
     return (
@@ -272,6 +276,9 @@ export function VaultTodosView({
           <span className="vault-topbar-meta">
             {openItems.length} {t('项进行中', 'open')}
           </span>
+        </div>
+        <div className="vault-topbar-right">
+          <VaultRedactToggle compact />
         </div>
       </header>
 

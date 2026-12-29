@@ -1,4 +1,4 @@
-import { type RefObject } from 'react';
+import { type RefObject, useMemo } from 'react';
 import type { Bootstrap } from '../shared/contracts';
 import { Button, ButtonLink } from '@openai/apps-sdk-ui/components/Button';
 import { Input } from '@openai/apps-sdk-ui/components/Input';
@@ -10,8 +10,10 @@ import {
   Compass,
   Desktop,
   Document,
+  EyeOff,
   Plus,
   Settings,
+  ShieldLock,
   Sun,
   User,
 } from '@openai/apps-sdk-ui/components/Icon';
@@ -31,6 +33,7 @@ import { useDeveloperMode } from './developerMode';
 import { getAppNavigation, isOptionalWorkspace, type NavigationItem } from './navigation';
 import { displayProfileName } from './profile';
 import { useTwinVaultStatus } from './cognition/vault/useTwinVault';
+import { useVaultRedact } from './cognition/vault/VaultRedactContext';
 
 export function SidebarPanelIcon() {
   return (
@@ -119,7 +122,26 @@ export function AppSidebar({
   const { pinned } = navigationPreference;
   const [developerMode] = useDeveloperMode();
   const { status: vaultStatus } = useTwinVaultStatus(!data.profile.demo);
+  const { redacted, toggleRedacted } = useVaultRedact();
   const hideExploreCard = exploreDismissed || Boolean(!data.profile.demo && vaultStatus?.connected);
+
+  const visibleOwnerName = redacted ? t('用户', 'Owner') : displayProfileName(data.profile);
+
+  const sidebarData = useMemo<Bootstrap>(() => {
+    if (!redacted) return data;
+    return {
+      ...data,
+      tasks: data.tasks.map((task, idx) => ({
+        ...task,
+        title: t(`对话 ${idx + 1}`, `Chat ${idx + 1}`),
+        prompt: '',
+      })),
+      agentRooms: data.agentRooms.map((room, idx) => ({
+        ...room,
+        title: t(`群聊 ${idx + 1}`, `Room ${idx + 1}`),
+      })),
+    };
+  }, [data, redacted]);
 
   const navLink = ({ id, label, Icon }: NavigationItem) => (
     <ButtonLink
@@ -309,22 +331,27 @@ export function AppSidebar({
               {(data.projects || [])
                 .filter(p => !p.archived)
                 .slice(0, 4)
-                .map(p => (
-                  <a
-                    className="sidebar-project-link"
-                    href={`#projects/${p.id}`}
-                    title={p.name}
-                    key={p.id}
-                    aria-current={
-                      workspaceRoute.view === 'projects' && workspaceRoute.id === p.id
-                        ? 'page'
-                        : undefined
-                    }
-                  >
-                    <navigation.projects.Icon />
-                    <span>{p.name}</span>
-                  </a>
-                ))}
+                .map((p, idx) => {
+                  const projectLabel = redacted
+                    ? t(`工作区 ${idx + 1}`, `Workspace ${idx + 1}`)
+                    : p.name;
+                  return (
+                    <a
+                      className="sidebar-project-link"
+                      href={`#projects/${p.id}`}
+                      title={projectLabel}
+                      key={p.id}
+                      aria-current={
+                        workspaceRoute.view === 'projects' && workspaceRoute.id === p.id
+                          ? 'page'
+                          : undefined
+                      }
+                    >
+                      <navigation.projects.Icon />
+                      <span>{projectLabel}</span>
+                    </a>
+                  );
+                })}
               {!(data.projects || []).some(p => !p.archived) ? (
                 <button className="sidebar-project-link" onClick={onCreateProject}>
                   <navigation.projects.Icon />
@@ -370,7 +397,7 @@ export function AppSidebar({
                 />
               )}
               <RecentChats
-                data={data}
+                data={sidebarData}
                 query={search}
                 view={workspaceRoute.view}
                 id={workspaceRoute.id}
@@ -419,6 +446,40 @@ export function AppSidebar({
               </div>
             ))}
           <NavigationPreferenceStatus state={navigationPreference} rail={rail} />
+          <Button
+            color="secondary"
+            variant="ghost"
+            size={rail ? 'lg' : 'md'}
+            uniform={rail}
+            pill={false}
+            className={`nav-item sidebar-redact-btn${redacted ? ' is-redacted' : ''}`}
+            data-nav-id="global-redact"
+            aria-pressed={redacted}
+            aria-label={
+              redacted
+                ? t('全局脱敏已开启（点击关闭）', 'Global Redact on (click to turn off)')
+                : t('一键全局脱敏', 'One-click Global Redact')
+            }
+            title={
+              redacted
+                ? t(
+                    '全局脱敏已开启：隐藏全站隐私与姓名（点击关闭）',
+                    'Global Redact active (click to turn off)',
+                  )
+                : t(
+                    '一键全局脱敏：录屏或截图时隐藏全站隐私',
+                    'Enable Global Redact for screen sharing',
+                  )
+            }
+            onClick={toggleRedacted}
+          >
+            {redacted ? <ShieldLock /> : <EyeOff />}
+            {!rail && (
+              <span>
+                {redacted ? t('全局脱敏中', 'Redact on') : t('全局脱敏', 'Global redact')}
+              </span>
+            )}
+          </Button>
           <div className="profile-update-row">
             <Menu>
               <Menu.Trigger>
@@ -426,15 +487,15 @@ export function AppSidebar({
                   type="button"
                   className="profile-trigger"
                   aria-label={t(
-                    `${displayProfileName(data.profile)}的个人菜单`,
-                    `${displayProfileName(data.profile)} profile menu`,
+                    `${visibleOwnerName}的个人菜单`,
+                    `${visibleOwnerName} profile menu`,
                   )}
                   title={rail ? t('个人菜单', 'Profile menu') : undefined}
                 >
                   <UserAvatar size={33} />
                   {!rail && (
                     <span className="profile-copy">
-                      <strong>{displayProfileName(data.profile)}</strong>
+                      <strong>{visibleOwnerName}</strong>
                       <small>
                         {data.profile.demo
                           ? t('示例空间', 'Demo workspace')
@@ -446,7 +507,7 @@ export function AppSidebar({
               </Menu.Trigger>
               <Menu.Content side="top" align="start" minWidth={240}>
                 <div className="profile-menu-heading">
-                  <strong>{displayProfileName(data.profile)}</strong>
+                  <strong>{visibleOwnerName}</strong>
                   <span>
                     {data.profile.demo
                       ? t('虚构资料演示', 'Fictional sample data')

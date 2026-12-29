@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CloseBold,
+  EyeOff,
   FileUpload,
   Filter,
   Lock,
@@ -14,6 +15,7 @@ import {
   Reload,
   Search,
   SettingsSlider,
+  ShieldLock,
   Trash,
 } from '@openai/apps-sdk-ui/components/Icon';
 import type {
@@ -38,6 +40,7 @@ import {
 import { VoiceParticipantEditor, type VoiceAnnotationPatch } from './VoiceParticipantEditor';
 import { AudayConfigDialog, VoiceImportDialog } from './VoiceTimelineDialogs';
 import { readHashParam, twinVaultApi, usePrivateUnlock } from '../vault/useTwinVault';
+import { VaultRedactToggle, useVaultRedact } from '../vault/VaultRedactContext';
 import './voice-timeline.css';
 
 type FilterTab = 'all' | 'pending' | 'auday' | 'import';
@@ -233,15 +236,23 @@ export function VoiceTimeline({
   }, []);
 
   const { unlocked: privateUnlocked, setUnlocked: setPrivateUnlocked } = usePrivateUnlock();
+  const { redacted, toggleRedacted } = useVaultRedact();
   const [ftsHitIds, setFtsHitIds] = useState<Set<string> | null>(null);
   const filterIndicator = useSlidingIndicator(filterTab);
   const detailIndicator = useSlidingIndicator(detailTab);
+
+  useEffect(() => {
+    detailCacheRef.current.clear();
+  }, [redacted]);
 
   const loadSnapshot = useCallback(
     async (preferredId?: string) => {
       setError('');
       try {
-        const query = privateUnlocked ? '?includePrivate=1' : '';
+        const sp = new URLSearchParams();
+        if (privateUnlocked) sp.set('includePrivate', '1');
+        if (redacted) sp.set('redact', '1');
+        const query = sp.size ? `?${sp}` : '';
         const next = await api<VoiceTimelineSnapshot>(`/voice-timeline${query}`);
         setSnapshot(next);
         const hashEpisode = readHashParam('episode');
@@ -257,7 +268,7 @@ export function VoiceTimeline({
         setLoading(false);
       }
     },
-    [privateUnlocked],
+    [privateUnlocked, redacted],
   );
 
   useEffect(() => {
@@ -282,7 +293,7 @@ export function VoiceTimeline({
     let active = true;
     const timer = window.setTimeout(() => {
       void twinVaultApi
-        .searchVoice(q, { limit: 40, includePrivate: privateUnlocked })
+        .searchVoice(q, { limit: 40, includePrivate: privateUnlocked, redact: redacted })
         .then(res => {
           if (!active) return;
           setFtsHitIds(new Set((res.hits || []).map(h => h.episodeId)));
@@ -295,15 +306,16 @@ export function VoiceTimeline({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [search, privateUnlocked]);
+  }, [search, privateUnlocked, redacted]);
 
-  // Fetch episode detail whenever selectedId changes
+  // Fetch episode detail whenever selectedId or redact state changes
   useEffect(() => {
     if (!selectedId) {
       setDetail(null);
       return;
     }
-    const cached = detailCacheRef.current.get(selectedId);
+    const cacheKey = `${selectedId}::${redacted ? '1' : '0'}`;
+    const cached = detailCacheRef.current.get(cacheKey);
     if (cached) {
       setDetail(cached);
     }
@@ -319,12 +331,13 @@ export function VoiceTimeline({
       detailScrollRef.current.scrollTop = 0;
       setDetailScrolled(false);
     }
+    const epQuery = redacted ? '?redact=1' : '';
     void api<VoiceTimelineEpisodeDetail>(
-      `/voice-timeline/episodes/${encodeURIComponent(selectedId)}`,
+      `/voice-timeline/episodes/${encodeURIComponent(selectedId)}${epQuery}`,
     )
       .then(result => {
         if (cancelled) return;
-        detailCacheRef.current.set(selectedId, result);
+        detailCacheRef.current.set(cacheKey, result);
         setDetail(result);
         setDetailTab(result.highlights.length > 0 || result.summary ? 'overview' : 'transcript');
       })
@@ -337,7 +350,7 @@ export function VoiceTimeline({
     return () => {
       cancelled = true;
     };
-  }, [selectedId]);
+  }, [selectedId, redacted]);
 
   const episodes = snapshot?.episodes ?? [];
   const hasMemoEpisodes = useMemo(() => episodes.some(ep => ep.source === 'memo'), [episodes]);
@@ -748,6 +761,24 @@ export function VoiceTimeline({
           <div className="vt-list-tools">
             <button
               type="button"
+              className={`vt-glass-icon-btn lg-surface${redacted ? ' is-active' : ''}`}
+              aria-pressed={redacted}
+              aria-label={
+                redacted
+                  ? t('关闭全局脱敏', 'Turn off Global Redact')
+                  : t('开启全局脱敏', 'Turn on Global Redact')
+              }
+              title={
+                redacted
+                  ? t('全局脱敏已开启（点击关闭）', 'Global Redact on (click to turn off)')
+                  : t('开启全局脱敏', 'Enable Global Redact')
+              }
+              onClick={toggleRedacted}
+            >
+              {redacted ? <ShieldLock aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
               className={`vt-glass-icon-btn lg-surface${hasActiveFacetFilter || filterPopoverOpen ? ' is-active' : ''}`}
               aria-label={t('按人物与年份筛选', 'Filter by person and year')}
               aria-expanded={filterPopoverOpen}
@@ -1094,6 +1125,7 @@ export function VoiceTimeline({
               </div>
 
               <div className="vt-detail-topbar-actions">
+                <VaultRedactToggle compact />
                 <button
                   type="button"
                   className="vt-glass-action lg-surface"
@@ -1530,7 +1562,7 @@ export function VoiceTimeline({
               </div>
             </div>
 
-            {detail.audioSegments.length > 0 && (
+            {detail.audioSegments.length > 0 && !redacted && (
               <>
                 {((detailTab === 'overview' && playback?.playing) ||
                   (detailTab === 'transcript' && activeLineId && !autoFollow)) && (
@@ -1562,6 +1594,14 @@ export function VoiceTimeline({
                   onPlaybackChange={setPlayback}
                 />
               </>
+            )}
+            {detail.audioSegments.length > 0 && redacted && (
+              <div className="vault-redact-audio-note" role="status">
+                {t(
+                  '全局脱敏已开启，音频播放已暂停',
+                  'Audio playback paused while Redact is active',
+                )}
+              </div>
             )}
             {toastMessage && (
               <div className="vt-toast lg-surface" role="status" aria-live="polite">

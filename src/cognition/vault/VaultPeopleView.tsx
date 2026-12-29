@@ -10,16 +10,20 @@ import {
   Mic,
   Search,
   SettingsSlider,
+  Sparkles,
+  Trending,
   Users,
   X,
 } from '@openai/apps-sdk-ui/components/Icon';
+import type { Person, Relationship, TwinVaultPhotoItem } from '../../../shared/contracts';
 import type {
-  Person,
-  Relationship,
-  TwinVaultPeopleGraph,
-  TwinVaultPersonDetail,
-  TwinVaultPhotoItem,
-} from '../../../shared/contracts';
+  TwinVaultCurationAction,
+  TwinVaultPeopleGraphEnriched,
+  TwinVaultPersonDetailEnriched,
+  TwinVaultPersonNodeEnriched,
+  TwinVaultProvenance,
+  TwinVaultRhythmTrend,
+} from '../../../shared/twin-vault-apple';
 import { buildGraphFilterIndex, filterGraph } from '../../../shared/graph-filtering.mjs';
 import { Busy, Empty, ErrorNotice } from '../../components';
 import { useSlidingIndicator } from '../../design-system/useSlidingIndicator';
@@ -39,6 +43,12 @@ import { VaultDocumentModal } from './VaultDocumentModal';
 import { VaultDossierContent } from './VaultDossierContent';
 import { VaultPhotoGrid, VaultPhotoLightbox } from './VaultPhotoLightbox';
 import {
+  VaultRedactToggle,
+  localizeRedactedLabel,
+  redactPhotoItems,
+  useVaultRedact,
+} from './VaultRedactContext';
+import {
   navigateToVaultConversation,
   navigateToVaultVoiceEpisode,
   readHashParam,
@@ -52,6 +62,28 @@ type GraphScope = 'core' | 'all';
 
 const CORE_GRAPH_LIMIT = 60;
 
+function needsAttentionProvenance(p?: TwinVaultProvenance): p is 'inferred' | 'dismissed' {
+  return p === 'inferred' || p === 'dismissed';
+}
+
+function provenanceBadgeLabel(p?: TwinVaultProvenance): string {
+  if (p === 'inferred') return t('待确认', 'Unconfirmed');
+  if (p === 'dismissed') return t('已忽略', 'Dismissed');
+  return '';
+}
+
+function rhythmTrendArrow(trend?: TwinVaultRhythmTrend): string {
+  if (trend === 'warming') return '↑';
+  if (trend === 'cooling') return '↓';
+  return '';
+}
+
+function rhythmTrendShort(trend?: TwinVaultRhythmTrend): string {
+  if (trend === 'warming') return t('升温 ↑', 'Warming ↑');
+  if (trend === 'cooling') return t('降温 ↓', 'Cooling ↓');
+  return '';
+}
+
 function PersonAvatar({
   name,
   avatarUrl,
@@ -61,21 +93,24 @@ function PersonAvatar({
   avatarUrl?: string;
   size?: number;
 }) {
+  const { appendRedact, avatarBlurClass } = useVaultRedact();
   const [failed, setFailed] = useState(false);
+  const src = avatarUrl ? appendRedact(avatarUrl) : '';
   useEffect(() => {
     setFailed(false);
-  }, [name, avatarUrl]);
+  }, [name, src]);
   return (
     <span
       className="vault-avatar-badge"
       style={{ width: size, height: size, overflow: 'hidden' }}
       aria-hidden="true"
     >
-      {avatarUrl && !failed ? (
+      {src && !failed ? (
         <img
-          src={avatarUrl}
+          src={src}
           alt=""
           loading="lazy"
+          className={avatarBlurClass}
           style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           onError={() => setFailed(true)}
         />
@@ -91,9 +126,14 @@ export function VaultPeopleView({
 }: {
   onCreateTask?: (prompt: string) => void | Promise<void>;
 } = {}) {
-  const [vaultGraph, setVaultGraph] = useState<TwinVaultPeopleGraph | null>(null);
+  const { redacted } = useVaultRedact();
+  const [vaultGraph, setVaultGraph] = useState<TwinVaultPeopleGraphEnriched | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [includeDismissed, setIncludeDismissed] = useState(false);
+  const [showCoOccurrence, setShowCoOccurrence] = useState(true);
+  const [curatingKey, setCuratingKey] = useState<string | null>(null);
+  const [graphReloadTick, setGraphReloadTick] = useState(0);
 
   // Left directory filters
   const [query, setQuery] = useState('');
@@ -115,23 +155,38 @@ export function VaultPeopleView({
   const [groups, setGroups] = useState<ColorGroup[]>([]);
 
   // Person Dossier state (with instant client cache & non-blocking async photos)
-  const [detail, setDetail] = useState<TwinVaultPersonDetail | null>(null);
+  const [detail, setDetail] = useState<TwinVaultPersonDetailEnriched | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
   const [personPhotos, setPersonPhotos] = useState<TwinVaultPhotoItem[]>([]);
+  const redactedPersonPhotos = useMemo(
+    () => redactPhotoItems(personPhotos, redacted),
+    [personPhotos, redacted],
+  );
   const [docPath, setDocPath] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const detailCacheRef = useRef(new Map<string, TwinVaultPersonDetail>());
+  const detailCacheRef = useRef(new Map<string, TwinVaultPersonDetailEnriched>());
   const photoCacheRef = useRef(new Map<string, TwinVaultPhotoItem[]>());
 
   const rightModeIndicator = useSlidingIndicator<HTMLDivElement>(rightMode);
+
+  // Clear caches and reset circle filter whenever Redact mode toggles so no stale unredacted labels linger
+  useEffect(() => {
+    detailCacheRef.current.clear();
+    photoCacheRef.current.clear();
+    setDetail(null);
+    setPersonPhotos([]);
+    setCircle('all');
+    setCircleMenuOpen(false);
+    setFocused(undefined);
+  }, [redacted]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
     twinVaultApi
-      .getPeople()
+      .getPeople({ includeDismissed, redact: redacted })
       .then(res => {
         if (!active) return;
         setVaultGraph(res);
@@ -167,7 +222,7 @@ export function VaultPeopleView({
     return () => {
       active = false;
     };
-  }, []);
+  }, [includeDismissed, redacted, graphReloadTick]);
 
   useEffect(() => {
     const syncHash = () => {
@@ -186,7 +241,7 @@ export function VaultPeopleView({
   }, [vaultGraph]);
 
   const matchesCircleFilter = useCallback(
-    (node: TwinVaultPeopleGraph['nodes'][number], activeFilter: string) => {
+    (node: TwinVaultPersonNodeEnriched, activeFilter: string) => {
       if (activeFilter === 'all') return true;
       if (activeFilter.startsWith('macro:')) {
         const targetMacro = activeFilter.slice(6);
@@ -218,17 +273,22 @@ export function VaultPeopleView({
     }
     if (circle.startsWith('macro:')) {
       const mName = circle.slice(6);
+      const displayM = localizeRedactedLabel(mName, redacted);
       const hit = vaultGraph.macroCircles?.find(m => m.name === mName);
-      return hit ? t(`全部${hit.name}（${hit.count}）`, `All ${hit.name} (${hit.count})`) : mName;
+      return hit
+        ? t(`全部${displayM}（${hit.count}）`, `All ${displayM} (${hit.count})`)
+        : displayM;
     }
+    const displayC = localizeRedactedLabel(circle, redacted);
     const sub = vaultGraph.circles.find(c => c.name === circle);
-    return sub ? `${sub.name}（${sub.count}）` : circle;
-  }, [vaultGraph, circle]);
+    return sub ? `${displayC}（${sub.count}）` : displayC;
+  }, [vaultGraph, circle, redacted]);
 
   // Project TwinVault graph onto Obsidian force-graph Person[] + Relationship[]
   const {
     allPeople,
     allRelationships,
+    coOccurrenceEdgeIds,
     peopleMap,
     vaultNodeById,
     nodeWeights,
@@ -237,15 +297,17 @@ export function VaultPeopleView({
     coreIds,
   } = useMemo(() => {
     const map = new Map<string, Person>();
-    const vMap = new Map<string, TwinVaultPeopleGraph['nodes'][number]>();
+    const vMap = new Map<string, TwinVaultPersonNodeEnriched>();
     const weights = new Map<string, number>();
     const clusters = new Map<string, string>();
     const cColors = new Map<string, string>();
     const core = new Set<string>(['self']);
+    const coIds = new Set<string>();
     if (!vaultGraph) {
       return {
         allPeople: [] as Person[],
         allRelationships: [] as Relationship[],
+        coOccurrenceEdgeIds: coIds,
         peopleMap: map,
         vaultNodeById: vMap,
         nodeWeights: weights,
@@ -259,7 +321,7 @@ export function VaultPeopleView({
         ? vaultGraph.macroCircles
         : vaultGraph.circles;
     clusterBasis.forEach((c, idx) => {
-      cColors.set(c.name, groupColors[idx % groupColors.length]);
+      cColors.set(localizeRedactedLabel(c.name, redacted), groupColors[idx % groupColors.length]);
     });
     const selfPerson: Person = {
       id: 'self',
@@ -272,10 +334,11 @@ export function VaultPeopleView({
     weights.set('self', 999999);
     const list: Person[] = [selfPerson];
     vaultGraph.nodes.forEach(node => {
+      const displayCircle = localizeRedactedLabel(node.circle || node.relation || '', redacted);
       const p: Person = {
         id: node.id,
         name: node.name,
-        role: node.circle || node.relation || '',
+        role: displayCircle,
         description: [node.aliases.length ? `别名：${node.aliases.join('、')}` : '', node.summary]
           .filter(Boolean)
           .join(' '),
@@ -284,8 +347,14 @@ export function VaultPeopleView({
       list.push(p);
       map.set(p.id, p);
       vMap.set(node.id, node);
-      weights.set(node.id, Math.max(1, node.wechatCount + node.voiceCount * 60));
-      const clusterKey = node.macroCircle || node.circle;
+      const interactionSignal =
+        node.wechatCount +
+        (node.messageCount || 0) +
+        (node.callCount || 0) * 8 +
+        node.voiceCount * 60 +
+        node.photoCount * 4;
+      weights.set(node.id, Math.max(1, interactionSignal));
+      const clusterKey = localizeRedactedLabel(node.macroCircle || node.circle || '', redacted);
       if (clusterKey) clusters.set(node.id, clusterKey);
       if (node.tier === 'core') core.add(node.id);
     });
@@ -295,17 +364,24 @@ export function VaultPeopleView({
     }
     const rels: Relationship[] = vaultGraph.edges
       .filter(edge => map.has(edge.from) && map.has(edge.to))
-      .map((edge, idx) => ({
-        id: `rel-${idx}`,
-        from: edge.from,
-        to: edge.to,
-        label: edge.label || t('关联', 'Connected'),
-        description: edge.channels.join(' '),
-        sourceIds: [],
-      }));
+      .map((edge, idx) => {
+        const id = `rel-${idx}`;
+        const isCoOccurrence =
+          (edge.kind && edge.kind !== 'ego') || (edge.from !== 'self' && edge.to !== 'self');
+        if (isCoOccurrence) coIds.add(id);
+        return {
+          id,
+          from: edge.from,
+          to: edge.to,
+          label: localizeRedactedLabel(edge.label || t('关联', 'Connected'), redacted),
+          description: edge.channels.join(' '),
+          sourceIds: [],
+        };
+      });
     return {
       allPeople: list,
       allRelationships: rels,
+      coOccurrenceEdgeIds: coIds,
       peopleMap: map,
       vaultNodeById: vMap,
       nodeWeights: weights,
@@ -313,7 +389,7 @@ export function VaultPeopleView({
       clusterColors: cColors,
       coreIds: core,
     };
-  }, [vaultGraph]);
+  }, [vaultGraph, redacted]);
 
   const graphIndex = useMemo(
     () =>
@@ -440,6 +516,9 @@ export function VaultPeopleView({
     nodeWeights,
     nodeClusters,
     clusterColors,
+    coOccurrenceEdgeIds,
+    showCoOccurrenceEdges: showCoOccurrence,
+    redacted,
     isSelf,
     onSelect: id => {
       setSelectedId(id);
@@ -451,6 +530,43 @@ export function VaultPeopleView({
   });
 
   const selectedNode = selectedId && selectedId !== 'self' ? vaultNodeById.get(selectedId) : null;
+
+  const handleCuratePerson = useCallback(
+    async (node: TwinVaultPersonNodeEnriched, action: TwinVaultCurationAction) => {
+      const entityKey = node.entityKey || node.id || node.name;
+      if (!entityKey || curatingKey) return;
+      setCuratingKey(entityKey);
+      setDetailError('');
+      try {
+        await twinVaultApi.mutateCuration({
+          entityKey,
+          displayName: node.name,
+          action,
+        });
+        detailCacheRef.current.delete(node.name);
+        setGraphReloadTick(tick => tick + 1);
+        if (action === 'dismiss' && !includeDismissed && selectedId === node.id) {
+          setSelectedId(undefined);
+          setDetail(null);
+        } else if (selectedId === node.id && rightMode === 'dossier') {
+          const refreshed = await twinVaultApi
+            .getPersonDetail(node.name, redacted)
+            .catch(() => null);
+          if (refreshed) {
+            detailCacheRef.current.set(node.name, refreshed);
+            setDetail(refreshed);
+          }
+        }
+      } catch (err) {
+        setDetailError(
+          err instanceof Error ? err.message : t('事实校准保存失败', 'Failed to save curation'),
+        );
+      } finally {
+        setCuratingKey(null);
+      }
+    },
+    [curatingKey, includeDismissed, redacted, rightMode, selectedId],
+  );
 
   // Load full Person Dossier lazily only when Dossier tab is open, with 0ms client cache
   // Photos load asynchronously in parallel so the dossier renders instantaneously without waiting for Immich.
@@ -486,7 +602,7 @@ export function VaultPeopleView({
       setDetailLoading(true);
       setDetailError('');
       twinVaultApi
-        .getPersonDetail(name)
+        .getPersonDetail(name, redacted)
         .then(res => {
           detailCacheRef.current.set(name, res);
           if (active) {
@@ -511,7 +627,7 @@ export function VaultPeopleView({
 
     if (!cachedPhotos) {
       twinVaultApi
-        .searchPhotos({ person: name, limit: 12 })
+        .searchPhotos({ person: name, limit: 12, redact: redacted })
         .then(res => {
           const items = res.items || [];
           photoCacheRef.current.set(name, items);
@@ -525,7 +641,7 @@ export function VaultPeopleView({
     return () => {
       active = false;
     };
-  }, [selectedNode?.name, rightMode]);
+  }, [selectedNode?.name, rightMode, redacted, graphReloadTick]);
 
   const resetGraph = () => {
     setQuery('');
@@ -633,7 +749,8 @@ export function VaultPeopleView({
                           .filter((x): x is { name: string; count: number; macroCircle?: string } =>
                             Boolean(x),
                           );
-                        const dotColor = clusterColors.get(mc.name) || '#8b6dcc';
+                        const dotColor =
+                          clusterColors.get(localizeRedactedLabel(mc.name, redacted)) || '#8b6dcc';
                         if (subCircles.length === 1) {
                           const only = subCircles[0];
                           const isSel = circle === only.name || circle === `macro:${mc.name}`;
@@ -655,7 +772,7 @@ export function VaultPeopleView({
                                   style={{ backgroundColor: dotColor }}
                                   aria-hidden="true"
                                 />
-                                <span>{only.name}</span>
+                                <span>{localizeRedactedLabel(only.name, redacted)}</span>
                               </span>
                               <span className="vault-glass-menu-meta">
                                 <span>{only.count}</span>
@@ -684,7 +801,7 @@ export function VaultPeopleView({
                                   style={{ backgroundColor: dotColor }}
                                   aria-hidden="true"
                                 />
-                                <span>{mc.name}</span>
+                                <span>{localizeRedactedLabel(mc.name, redacted)}</span>
                               </span>
                               <span className="vault-glass-menu-meta">
                                 <span>{mc.count}</span>
@@ -705,7 +822,7 @@ export function VaultPeopleView({
                                     setCircleMenuOpen(false);
                                   }}
                                 >
-                                  <span>{sc.name}</span>
+                                  <span>{localizeRedactedLabel(sc.name, redacted)}</span>
                                   <span className="vault-glass-menu-meta">
                                     <span>{sc.count}</span>
                                     {isSel && <Check />}
@@ -730,7 +847,7 @@ export function VaultPeopleView({
                               setCircleMenuOpen(false);
                             }}
                           >
-                            <span>{c.name}</span>
+                            <span>{localizeRedactedLabel(c.name, redacted)}</span>
                             <span className="vault-glass-menu-meta">
                               <span>{c.count}</span>
                               {isSel && <Check />}
@@ -755,8 +872,42 @@ export function VaultPeopleView({
             />
           ) : (
             <div className="vault-list">
+              {(vaultGraph?.dismissedCount ?? 0) > 0 && (
+                <button
+                  type="button"
+                  className="vault-link-btn"
+                  style={{ padding: '4px 10px 8px', alignSelf: 'flex-start' }}
+                  onClick={() => setIncludeDismissed(prev => !prev)}
+                >
+                  <span>
+                    {includeDismissed
+                      ? t(
+                          `隐藏已忽略噪声（${vaultGraph?.dismissedCount}）`,
+                          `Hide dismissed (${vaultGraph?.dismissedCount})`,
+                        )
+                      : t(
+                          `显示已忽略噪声（${vaultGraph?.dismissedCount}）`,
+                          `Show dismissed (${vaultGraph?.dismissedCount})`,
+                        )}
+                  </span>
+                </button>
+              )}
               {directoryNodes.map(node => {
                 const active = node.id === selectedId;
+                const attentionProv = needsAttentionProvenance(node.provenance)
+                  ? node.provenance
+                  : undefined;
+                const trendArrow = rhythmTrendArrow(node.rhythm?.trend);
+                const countText =
+                  node.wechatCount > 0
+                    ? `${node.wechatCount.toLocaleString()} 条`
+                    : (node.messageCount || 0) > 0
+                      ? `${(node.messageCount || 0).toLocaleString()} 条`
+                      : node.voiceCount > 0
+                        ? `${node.voiceCount} 场语音`
+                        : node.photoCount > 0
+                          ? `${node.photoCount} 张`
+                          : '';
                 return (
                   <button
                     key={node.id}
@@ -772,17 +923,31 @@ export function VaultPeopleView({
                     <PersonAvatar name={node.name} avatarUrl={node.avatarUrl} />
                     <span className="vault-contact-copy">
                       <span className="vault-contact-top">
-                        <strong>{node.name}</strong>
+                        <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                          <span>{node.name}</span>
+                          {attentionProv && (
+                            <span
+                              className={`vault-provenance-badge is-${attentionProv}`}
+                              style={{ height: 17, padding: '0 6px', fontSize: 10 }}
+                            >
+                              {provenanceBadgeLabel(attentionProv)}
+                            </span>
+                          )}
+                        </strong>
                         <time>
-                          {node.wechatCount > 0
-                            ? `${node.wechatCount.toLocaleString()} 条`
-                            : node.voiceCount > 0
-                              ? `${node.voiceCount} 场语音`
-                              : ''}
+                          {countText}
+                          {countText && trendArrow ? (
+                            <span style={{ marginLeft: 3, opacity: 0.65 }} aria-hidden="true">
+                              {trendArrow}
+                            </span>
+                          ) : null}
                         </time>
                       </span>
                       <span className="vault-contact-sub">
-                        {node.circle || node.relation || node.summary}
+                        {localizeRedactedLabel(
+                          node.circle || node.relation || node.summary,
+                          redacted,
+                        )}
                       </span>
                     </span>
                   </button>
@@ -826,6 +991,27 @@ export function VaultPeopleView({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            <VaultRedactToggle compact />
+            {rightMode === 'graph' && coOccurrenceEdgeIds.size > 0 && (
+              <button
+                type="button"
+                className={`vault-pill-btn vault-cooccur-toggle${showCoOccurrence ? ' is-active' : ''}`}
+                aria-pressed={showCoOccurrence}
+                title={t(
+                  '切换人物之间合照/日历/社交圈共现连线（虚线）',
+                  'Toggle person-to-person co-occurrence circle edges (dashed)',
+                )}
+                onClick={() => setShowCoOccurrence(prev => !prev)}
+              >
+                <Users />
+                <span>
+                  {t(
+                    `共现圈层 ${vaultGraph?.coOccurrenceEdgeCount ?? coOccurrenceEdgeIds.size}`,
+                    `Circles ${vaultGraph?.coOccurrenceEdgeCount ?? coOccurrenceEdgeIds.size}`,
+                  )}
+                </span>
+              </button>
+            )}
             {rightMode === 'graph' &&
               circle === 'all' &&
               !query.trim() &&
@@ -894,6 +1080,26 @@ export function VaultPeopleView({
                           onChange={e => setShowLabels(e.target.checked)}
                         />
                       </label>
+                      {coOccurrenceEdgeIds.size > 0 && (
+                        <label
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            fontSize: 12.5,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <span>
+                            {t('显示人物共现圈层连线', 'Show co-occurrence circle edges')}
+                          </span>
+                          <input
+                            type="checkbox"
+                            checked={showCoOccurrence}
+                            onChange={e => setShowCoOccurrence(e.target.checked)}
+                          />
+                        </label>
+                      )}
                       <div className="vault-graph-slider-row">
                         <header>
                           <span>{t('节点大小', 'Node size')}</span>
@@ -1039,6 +1245,7 @@ export function VaultPeopleView({
                 showLabels={showLabels}
                 linkWidth={linkWidth}
                 nodeColors={nodeColors}
+                coOccurrenceEdgeIds={showCoOccurrence ? coOccurrenceEdgeIds : undefined}
                 svgLabelIds={sim.svgLabelIds}
                 radiusOf={sim.radiusOf}
                 labelOpacity={sim.labelOpacity}
@@ -1067,15 +1274,42 @@ export function VaultPeopleView({
 
             {/* Floating Top-Left Selected Person Card inside Graph (zero collision with bottom stats pill) */}
             {selectedNode && (
-              <div className="vault-graph-selected-card">
+              <div className="vault-graph-selected-card" style={{ flexWrap: 'wrap', gap: 10 }}>
                 <PersonAvatar
                   name={selectedNode.name}
                   avatarUrl={selectedNode.avatarUrl}
                   size={36}
                 />
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--hither-ink)' }}>
-                    {selectedNode.name}
+                <div style={{ minWidth: 0, flex: '1 1 160px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      flexWrap: 'wrap',
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: 'var(--hither-ink)',
+                    }}
+                  >
+                    <span>{selectedNode.name}</span>
+                    {needsAttentionProvenance(selectedNode.provenance) && (
+                      <span className={`vault-provenance-badge is-${selectedNode.provenance}`}>
+                        {selectedNode.provenance === 'inferred' && <Sparkles />}
+                        <span>
+                          {provenanceBadgeLabel(selectedNode.provenance)}
+                          {typeof selectedNode.confidence === 'number'
+                            ? ` ${Math.round(selectedNode.confidence * 100)}%`
+                            : ''}
+                        </span>
+                      </span>
+                    )}
+                    {rhythmTrendShort(selectedNode.rhythm?.trend) && (
+                      <span className="vault-mini-badge">
+                        <Trending style={{ width: 11, height: 11 }} />
+                        <span>{rhythmTrendShort(selectedNode.rhythm?.trend)}</span>
+                      </span>
+                    )}
                   </div>
                   <div
                     style={{
@@ -1086,18 +1320,57 @@ export function VaultPeopleView({
                       textOverflow: 'ellipsis',
                     }}
                   >
-                    {selectedNode.circle || selectedNode.relation || selectedNode.summary}
+                    {localizeRedactedLabel(
+                      selectedNode.circle || selectedNode.relation || selectedNode.summary,
+                      redacted,
+                    )}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="vault-pill-btn is-active"
-                  style={{ height: 30, padding: '0 12px', fontSize: 12 }}
-                  onClick={() => setRightMode('dossier')}
-                >
-                  <span>{t('看档案', 'Dossier')}</span>
-                  <ArrowUpRight />
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                  {selectedNode.provenance === 'inferred' && (
+                    <>
+                      <button
+                        type="button"
+                        className="vault-curation-btn is-confirm"
+                        disabled={Boolean(curatingKey)}
+                        title={t('确认为个人事实', 'Confirm as Fact')}
+                        onClick={() => void handleCuratePerson(selectedNode, 'confirm')}
+                      >
+                        <Check />
+                        <span>{t('确认', 'Confirm')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="vault-curation-btn is-dismiss"
+                        disabled={Boolean(curatingKey)}
+                        title={t('忽略系统推断噪声', 'Dismiss inferred noise')}
+                        onClick={() => void handleCuratePerson(selectedNode, 'dismiss')}
+                      >
+                        <X />
+                        <span>{t('忽略', 'Dismiss')}</span>
+                      </button>
+                    </>
+                  )}
+                  {selectedNode.provenance === 'dismissed' && (
+                    <button
+                      type="button"
+                      className="vault-curation-btn"
+                      disabled={Boolean(curatingKey)}
+                      onClick={() => void handleCuratePerson(selectedNode, 'restore')}
+                    >
+                      <span>{t('恢复', 'Restore')}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="vault-pill-btn is-active"
+                    style={{ height: 30, padding: '0 12px', fontSize: 12 }}
+                    onClick={() => setRightMode('dossier')}
+                  >
+                    <span>{t('看档案', 'Dossier')}</span>
+                    <ArrowUpRight />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1155,16 +1428,38 @@ export function VaultPeopleView({
                   <div className="vault-dossier-hero-copy">
                     <div className="vault-dossier-hero-title-row">
                       <h2>{selectedNode.name}</h2>
+                      {needsAttentionProvenance(
+                        detail?.person.provenance || selectedNode.provenance,
+                      ) && (
+                        <span
+                          className={`vault-provenance-badge is-${detail?.person.provenance || selectedNode.provenance}`}
+                        >
+                          {(detail?.person.provenance || selectedNode.provenance) ===
+                            'inferred' && <Sparkles />}
+                          <span>
+                            {provenanceBadgeLabel(
+                              detail?.person.provenance || selectedNode.provenance,
+                            )}
+                            {typeof (detail?.person.confidence ?? selectedNode.confidence) ===
+                            'number'
+                              ? ` ${Math.round((detail?.person.confidence ?? selectedNode.confidence ?? 0) * 100)}%`
+                              : ''}
+                          </span>
+                        </span>
+                      )}
                       {selectedNode.circle && (
                         <span className="vault-dossier-circle-pill">
                           <span
                             className="vault-graph-legend-dot"
                             style={{
-                              backgroundColor: clusterColors.get(selectedNode.circle) || '#8b6dcc',
+                              backgroundColor:
+                                clusterColors.get(
+                                  localizeRedactedLabel(selectedNode.circle, redacted),
+                                ) || '#8b6dcc',
                             }}
                             aria-hidden="true"
                           />
-                          {selectedNode.circle}
+                          {localizeRedactedLabel(selectedNode.circle, redacted)}
                         </span>
                       )}
                     </div>
@@ -1269,9 +1564,20 @@ export function VaultPeopleView({
                   })()}
 
                   {/* Structured Editorial Digital-Twin Dossier */}
-                  {detail.dossierMarkdown ? (
+                  {detail.dossierMarkdown ||
+                  detail.rhythm ||
+                  detail.historyChanges?.length ||
+                  detail.person.provenance ? (
                     <VaultDossierContent
-                      markdown={detail.dossierMarkdown}
+                      markdown={detail.dossierMarkdown || ''}
+                      provenance={detail.person.provenance || selectedNode.provenance}
+                      confidence={detail.person.confidence ?? selectedNode.confidence}
+                      sourceLabels={detail.person.sourceLabels || selectedNode.sourceLabels}
+                      provenanceBreakdown={detail.provenanceBreakdown}
+                      rhythm={detail.rhythm || detail.person.rhythm || selectedNode.rhythm}
+                      historyChanges={detail.historyChanges}
+                      curating={Boolean(curatingKey)}
+                      onCurate={action => void handleCuratePerson(selectedNode, action)}
                       onOpenDocument={setDocPath}
                       onOpenConversation={() => navigateToVaultConversation(selectedNode.name)}
                     />
@@ -1290,7 +1596,7 @@ export function VaultPeopleView({
                           </span>
                         </div>
                         <VaultPhotoGrid
-                          photos={personPhotos}
+                          photos={redactedPersonPhotos}
                           maxVisible={8}
                           onSelect={idx => setLightboxIndex(idx)}
                         />
@@ -1380,7 +1686,7 @@ export function VaultPeopleView({
                               <PersonAvatar name={peer.name} avatarUrl={peer.avatarUrl} size={26} />
                               <span className="vault-dossier-related-copy">
                                 <strong>{peer.name}</strong>
-                                <small>{peer.reason}</small>
+                                <small>{localizeRedactedLabel(peer.reason, redacted)}</small>
                               </span>
                             </button>
                           ))}
@@ -1410,9 +1716,9 @@ export function VaultPeopleView({
       </section>
 
       <VaultDocumentModal docPath={docPath} onClose={() => setDocPath(null)} />
-      {lightboxIndex !== null && personPhotos.length > 0 && (
+      {lightboxIndex !== null && redactedPersonPhotos.length > 0 && (
         <VaultPhotoLightbox
-          photos={personPhotos}
+          photos={redactedPersonPhotos}
           index={lightboxIndex}
           onChangeIndex={setLightboxIndex}
           onClose={() => setLightboxIndex(null)}

@@ -3,8 +3,8 @@
   "baselineCommit": "e9a89928abda00a737b148c5c29b48575edba89c",
   "title": "SecondU 的产品判断、实现与验证",
   "titleEn": "SecondU: product decisions, implementation and evidence",
-  "summary": "v0.5.2：接入 macOS 26 (Tahoe) 原生 NSGlassEffectView 液态玻璃（主窗口悬浮侧栏与双浮岛 + 22px 菜单栏原生玻璃弹窗 + 深浅色/经典模式热切换与 macOS 15 降级）、修复全站 Radix 菜单/弹窗磨砂模糊失效，并统一未接入本地记忆库时的 7 个数字分身页面到新版 Vault 外壳。",
-  "summaryEn": "v0.5.2: native macOS 26 (Tahoe) NSGlassEffectView Liquid Glass for both the main window and 22px menu bar popover with live Light/Dark/Classic switching and macOS 15 fallback, global Radix menu/popover backdrop-blur fix, and unified VaultConnectPlaceholder shell for unconnected Digital Twin views.",
+  "summary": "v0.5.2 及后续演进：接入 macOS 26 (Tahoe) 原生 NSGlassEffectView 液态玻璃，新增 Apple 本机快照只读冷启动、双语隐私自检、溯源与一键策展、多源共现与互动节律图谱，以及覆盖左侧全局侧栏与全部 8 个数字分身页面的全局一键脱敏分享模式。",
+  "summaryEn": "v0.5.2 and follow-up release: native macOS 26 (Tahoe) NSGlassEffectView Liquid Glass, read-only Apple Local Snapshot cold-start, bilingual Privacy Self-Audit, Provenance & One-Click Curation, Co-occurrence & Rhythm Graph, and Global One-Click Redact Share Mode across the sidebar and all 8 Digital Twin views.",
   "stages": [
     {
       "id": "research",
@@ -55,20 +55,21 @@
       "id": "current-review",
       "title": "完善当前体验",
       "titleEn": "Refine the current experience",
-      "summary": "完成 macOS 26 原生 NSGlassEffectView 液态玻璃主窗口与菜单栏弹窗真机验收、全站 Radix 菜单磨砂修复以及未接入本地记忆库页面统一收口。",
-      "summaryEn": "Verified native macOS 26 NSGlassEffectView Liquid Glass on main window and tray popover, fixed Radix menu backdrop blur, and unified unconnected Digital Twin views onto the Vault shell.",
+      "summary": "落地 Apple 本机快照只读冷启动、双语隐私自检、例外优先溯源与一键策展、多源共现与互动节律图谱及全局一键脱敏分享模式，并完成全站安静编辑视觉打磨。",
+      "summaryEn": "Delivered read-only Apple Local Snapshot cold-start, bilingual Privacy Self-Audit, exception-only Provenance & One-Click Curation, multi-source Co-occurrence & Rhythm Graph, and Global One-Click Redact Share Mode with Quiet Editorial visual polish.",
       "status": "verified",
       "document": "ITERATION.md",
-      "section": "v0.5.2 迭代：macOS 26 原生液态玻璃、弹窗磨砂修复与未接入页面统一"
+      "section": "v0.5.2 后续迭代：Apple 本机快照冷启动、隐私自检、溯源策展、共现节律与全局一键脱敏"
     },
     {
       "id": "delivery",
       "title": "验证并交付本机版本",
       "titleEn": "Verify and deliver",
-      "summary": "v0.5.2 源码、macOS 桌面包（含 native_glass.node）与发布说明统一交付，并在本机与 Mac mini 完成覆盖安装与验证。",
-      "summaryEn": "v0.5.2 brings source, macOS desktop app bundle (with native_glass.node), and release notes into one verified release.",
+      "summary": "源码回归、全站全局脱敏双主题实屏核验与 macOS 桌面包（含 native_glass.node）在 Mac mini 与 MacBook Air 完成打包、覆盖安装与运行验证。",
+      "summaryEn": "Source regression, full-app Global Redact Light/Dark verification, and macOS desktop app bundle (with native_glass.node) packaged, installed, and verified on both Mac mini and MacBook Air.",
       "status": "verified",
-      "document": "releases/v0.5.2.md"
+      "document": "DEVELOPMENT.md",
+      "section": "v0.5.2 后续演进：Apple 本机快照冷启动、隐私自检、溯源策展与全局脱敏"
     }
   ],
   "iterations": [
@@ -472,6 +473,20 @@
       ],
       "document": "DEVELOPMENT.md",
       "section": "v0.3.0：内置执行组件与专家工作流"
+    },
+    {
+      "id": "apple-local-curation-redact-20261229",
+      "date": "2026-12-29",
+      "title": "Apple 本机快照、隐私自检、溯源策展与全局一键脱敏",
+      "titleEn": "Apple Local Snapshot, Privacy Self-Audit, Curation and Global Redact",
+      "summary": "新增只读 Apple 本机快照冷启动、双语隐私自检面板、例外优先溯源与一键策展、多源共现与互动节律图谱，以及覆盖左侧侧栏与全部 8 个数字分身页面的全局一键脱敏分享模式。",
+      "summaryEn": "Add read-only Apple Local Snapshot cold-start, bilingual Privacy Self-Audit, exception-only Provenance & One-Click Curation, multi-source Co-occurrence & Rhythm Graph, and Global One-Click Redact Share Mode across the sidebar and all 8 Digital Twin views.",
+      "status": "verified",
+      "evidence": [
+        "apple-local-redact-validation-20261229"
+      ],
+      "document": "ITERATION.md",
+      "section": "v0.5.2 后续迭代：Apple 本机快照冷启动、隐私自检、溯源策展、共现节律与全局一键脱敏"
     }
   ],
   "capabilities": [
@@ -601,6 +616,19 @@
       ],
       "document": "PRODUCT.md",
       "section": "财务模块的产品定位"
+    },
+    {
+      "id": "apple-local-and-redact",
+      "title": "Apple 本机快照冷启动与全局一键脱敏",
+      "titleEn": "Apple Local Snapshot cold-start and Global Redact Share Mode",
+      "summary": "支持全本机只读接入 macOS 系统数据源快速构建分身并提供双语隐私自检、例外优先人物策展、共现与节律图谱；全局一键脱敏覆盖左侧栏与全部 8 个数字分身视图，确定性匿名化人物、圈层、关系、机构、地点与正文内容并模糊媒体缩略图。",
+      "summaryEn": "Read-only macOS snapshot cold-start with bilingual Privacy Self-Audit, exception-only curation, and Co-occurrence & Rhythm Graph, paired with Global One-Click Redact Share Mode across the sidebar and all 8 Digital Twin views.",
+      "status": "verified",
+      "evidence": [
+        "apple-local-redact-validation-20261229"
+      ],
+      "document": "DEVELOPMENT.md",
+      "section": "v0.5.2 后续演进：Apple 本机快照冷启动、隐私自检、溯源策展与全局脱敏"
     }
   ],
   "evidence": [
@@ -1176,6 +1204,18 @@
       "detailEn": "macOS and Ubuntu checks passed. The public archive matches its signing-time SHA-256; the update feed identifies the same version, size and Ed25519 signature.",
       "document": "DEVELOPMENT.md",
       "section": "v0.3.0：内置执行组件与专家工作流"
+    },
+    {
+      "id": "apple-local-redact-validation-20261229",
+      "title": "Apple 本机快照、策展与全局脱敏核验",
+      "titleEn": "Apple Local Snapshot, curation and Global Redact verification",
+      "scope": "自动化单测、合规检查、双主题浏览器实屏与 macOS 双机桌面打包安装",
+      "scopeEn": "Automated tests, repo hygiene, Light/Dark browser QA and macOS desktop packaging",
+      "status": "verified",
+      "detail": "通过格式检查、类型检查、仓库合规检查与核心回归单测（含 Apple 本机只读快照、策展存储、语音时间线与全链路 ?redact=1 脱敏测试）；在真实浏览器中完成左侧栏与全部 8 个数字分身页面明暗主题零泄露实屏核验，并完成含 native_glass.node 的 macOS 桌面打包与安装。",
+      "detailEn": "Passed formatting, typecheck, repository hygiene and automated test suites (covering read-only Apple Local Snapshot, curation storage, voice timeline and end-to-end ?redact=1 redaction); verified zero-leak Light/Dark rendering across the sidebar and all 8 Digital Twin views, plus macOS desktop packaging with native_glass.node.",
+      "document": "ITERATION.md",
+      "section": "v0.5.2 后续迭代：Apple 本机快照冷启动、隐私自检、溯源策展、共现节律与全局一键脱敏"
     }
   ],
   "boundaries": [

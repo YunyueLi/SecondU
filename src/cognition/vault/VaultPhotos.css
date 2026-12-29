@@ -1546,3 +1546,23 @@
   color: rgb(255 255 255 / 0.82);
   font-variant-numeric: tabular-nums;
 }
+
+/* One-Click Redact Share Mode blur for visual memory & face chips */
+[data-vault-redact='1'] .vp-tile img,
+[data-vault-redact='1'] .vp-cover-photo,
+[data-vault-redact='1'] .vp-place-card-img,
+[data-vault-redact='1'] .vp-map-pin-frame img {
+  filter: blur(18px) saturate(0.7);
+  transform: scale(1.08);
+  transition:
+    filter 220ms var(--ease-continuity),
+    transform 220ms var(--ease-continuity);
+}
+
+[data-vault-redact='1'] .vp-person-avatar img {
+  filter: blur(9px) saturate(0.7);
+  transform: scale(1.12);
+  transition:
+    filter 220ms var(--ease-continuity),
+    transform 220ms var(--ease-continuity);
+}

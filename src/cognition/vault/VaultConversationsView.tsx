@@ -14,6 +14,13 @@ import { t } from '../../i18n';
 import { VaultMomentCard } from './VaultMomentCard';
 import { VaultPhotoLightbox } from './VaultPhotoLightbox';
 import {
+  VaultRedactToggle,
+  localizeRedactedLabel,
+  redactMomentItem,
+  redactPhotoItems,
+  useVaultRedact,
+} from './VaultRedactContext';
+import {
   navigateToVaultPerson,
   readHashParam,
   twinVaultApi,
@@ -54,17 +61,20 @@ function scopeLabel(scope: TwinVaultConversationMessage['scope']): string {
 }
 
 function ContactAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
+  const { appendRedact, avatarBlurClass } = useVaultRedact();
   const [failed, setFailed] = useState(false);
+  const src = avatarUrl ? appendRedact(avatarUrl) : '';
   useEffect(() => {
     setFailed(false);
-  }, [name, avatarUrl]);
+  }, [name, src]);
   return (
     <span className="vault-avatar-badge" style={{ overflow: 'hidden' }} aria-hidden="true">
-      {avatarUrl && !failed ? (
+      {src && !failed ? (
         <img
-          src={avatarUrl}
+          src={src}
           alt=""
           loading="lazy"
+          className={avatarBlurClass}
           style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           onError={() => setFailed(true)}
         />
@@ -86,6 +96,7 @@ function mergeMessagesChronologically(
 }
 
 export function VaultConversationsView() {
+  const { redacted, appendRedact, mediaBlurClass } = useVaultRedact();
   const [mode, setMode] = useState<LeftMode>('private');
 
   // Contacts / Groups list state
@@ -190,6 +201,7 @@ export function VaultConversationsView() {
         kind: activeConvKind,
         limit: CONTACTS_PAGE_SIZE,
         offset: 0,
+        redact: redacted,
       })
       .then(async res => {
         if (!active) return;
@@ -203,6 +215,7 @@ export function VaultConversationsView() {
               kind: 'private',
               limit: 8,
               offset: 0,
+              redact: redacted,
             });
             const exact =
               lookup.items.find(c => c.person === hashTarget) ||
@@ -256,7 +269,7 @@ export function VaultConversationsView() {
     return () => {
       active = false;
     };
-  }, [debouncedContactQuery, mode, activeConvKind]);
+  }, [debouncedContactQuery, mode, activeConvKind, redacted]);
 
   const loadMoreContacts = useCallback(() => {
     if (mode === 'moments' || contactsLoadingMore || !contactsHasMore) return;
@@ -267,6 +280,7 @@ export function VaultConversationsView() {
         kind: activeConvKind,
         limit: CONTACTS_PAGE_SIZE,
         offset: contacts.length,
+        redact: redacted,
       })
       .then(res => {
         setContacts(prev => {
@@ -289,6 +303,7 @@ export function VaultConversationsView() {
     contactsLoadingMore,
     debouncedContactQuery,
     mode,
+    redacted,
   ]);
 
   // Fetch selected person/group's thread
@@ -311,6 +326,7 @@ export function VaultConversationsView() {
         q: debouncedThreadQuery || undefined,
         limit: THREAD_PAGE_SIZE,
         offset: 0,
+        redact: redacted,
       })
       .then(res => {
         if (!active) return;
@@ -331,7 +347,15 @@ export function VaultConversationsView() {
     return () => {
       active = false;
     };
-  }, [mode, selectedPerson, selectedConvId, selectedIsGroup, scope, debouncedThreadQuery]);
+  }, [
+    mode,
+    selectedPerson,
+    selectedConvId,
+    selectedIsGroup,
+    scope,
+    debouncedThreadQuery,
+    redacted,
+  ]);
 
   // Preserve scroll position on prepend or scroll to bottom on fresh load
   useLayoutEffect(() => {
@@ -365,6 +389,7 @@ export function VaultConversationsView() {
         q: debouncedThreadQuery || undefined,
         limit: THREAD_PAGE_SIZE,
         offset: threadOffset,
+        redact: redacted,
       })
       .then(res => {
         setThread(res);
@@ -382,7 +407,10 @@ export function VaultConversationsView() {
       .finally(() => setThreadLoadingMore(false));
   }, [
     debouncedThreadQuery,
+    redacted,
     scope,
+    selectedConvId,
+    selectedIsGroup,
     selectedPerson,
     thread?.hasMore,
     threadLoadingMore,
@@ -407,6 +435,7 @@ export function VaultConversationsView() {
         month: activeMomentMonth === 'all' ? undefined : activeMomentMonth,
         limit: MOMENTS_PAGE_SIZE,
         offset: 0,
+        redact: redacted,
       })
       .then(res => {
         if (!active) return;
@@ -426,7 +455,7 @@ export function VaultConversationsView() {
     return () => {
       active = false;
     };
-  }, [mode, momentScope, activeMomentMonth, debouncedMomentQuery]);
+  }, [mode, momentScope, activeMomentMonth, debouncedMomentQuery, redacted]);
 
   const loadMoreMoments = useCallback(() => {
     if (momentsLoadingMore || moments.length >= momentsTotal) return;
@@ -438,6 +467,7 @@ export function VaultConversationsView() {
         month: activeMomentMonth === 'all' ? undefined : activeMomentMonth,
         limit: MOMENTS_PAGE_SIZE,
         offset: moments.length,
+        redact: redacted,
       })
       .then(res => {
         setMoments(prev => {
@@ -461,6 +491,7 @@ export function VaultConversationsView() {
     moments.length,
     momentsLoadingMore,
     momentsTotal,
+    redacted,
   ]);
 
   const selectedContactSummary = useMemo(
@@ -676,7 +707,7 @@ export function VaultConversationsView() {
                               {item.lastSnippet
                                 ? item.lastSnippet
                                 : [
-                                    item.circle,
+                                    item.circle ? localizeRedactedLabel(item.circle, redacted) : '',
                                     `${item.totalCount.toLocaleString()} ${t('条消息', 'msgs')}`,
                                   ]
                                     .filter(Boolean)
@@ -776,7 +807,9 @@ export function VaultConversationsView() {
                       }}
                     >
                       {selectedContactSummary?.circle && (
-                        <span>{selectedContactSummary.circle}</span>
+                        <span>
+                          {localizeRedactedLabel(selectedContactSummary.circle, redacted)}
+                        </span>
                       )}
                       <span>
                         {t('共', 'Total')} {scopeCounts.all.toLocaleString()} {t('条消息', 'msgs')}
@@ -787,17 +820,20 @@ export function VaultConversationsView() {
                     </div>
                   </div>
                 </div>
-                {!selectedIsGroup && (
-                  <button
-                    type="button"
-                    className="vault-pill-btn"
-                    onClick={() => navigateToVaultPerson(selectedPerson)}
-                  >
-                    <User />
-                    <span>{t('查看人物档案', 'Person dossier')}</span>
-                    <ArrowUpRight />
-                  </button>
-                )}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                  <VaultRedactToggle compact />
+                  {!selectedIsGroup && (
+                    <button
+                      type="button"
+                      className="vault-pill-btn"
+                      onClick={() => navigateToVaultPerson(selectedPerson)}
+                    >
+                      <User />
+                      <span>{t('查看人物档案', 'Person dossier')}</span>
+                      <ArrowUpRight />
+                    </button>
+                  )}
+                </div>
               </header>
 
               {/* 3-View Scope Switcher & Inline Keyword Filter */}
@@ -920,6 +956,9 @@ export function VaultConversationsView() {
                               {msg.sender || (msg.isSelf ? t('我', 'Me') : selectedPerson)}
                             </span>
                             <span className="vault-scope-tag">{scopeLabel(msg.scope)}</span>
+                            {msg.kind && msg.kind !== 'text' && (
+                              <span className="vault-scope-tag">{msg.kind}</span>
+                            )}
                             {msg.roomName && (
                               <span className="vault-scope-tag">{msg.roomName}</span>
                             )}
@@ -928,21 +967,24 @@ export function VaultConversationsView() {
                           {msg.media?.kind === 'image' ? (
                             <div className="vault-msg-bubble is-media">
                               <img
-                                src={msg.media.url}
+                                src={appendRedact(msg.media.url)}
                                 alt={msg.text || t('聊天图片', 'Chat image')}
-                                className="vault-msg-media-img"
+                                className={`vault-msg-media-img${mediaBlurClass ? ` ${mediaBlurClass}` : ''}`}
                                 loading="lazy"
                                 onClick={() => {
                                   const imgs: TwinVaultPhotoItem[] = messages
                                     .filter(m => m.media?.kind === 'image')
-                                    .map(m => ({
-                                      id: m.id,
-                                      takenAt: m.timestamp,
-                                      date: m.timestamp.slice(0, 10),
-                                      description: `${m.sender} ${m.timestamp.slice(0, 16)}`,
-                                      thumbnailUrl: m.media!.url,
-                                      previewUrl: m.media!.url,
-                                    }));
+                                    .map(m => {
+                                      const mediaUrl = appendRedact(m.media!.url);
+                                      return {
+                                        id: m.id,
+                                        takenAt: m.timestamp,
+                                        date: m.timestamp.slice(0, 10),
+                                        description: `${m.sender} ${m.timestamp.slice(0, 16)}`,
+                                        thumbnailUrl: mediaUrl,
+                                        previewUrl: mediaUrl,
+                                      };
+                                    });
                                   const hitIdx = Math.max(
                                     0,
                                     imgs.findIndex(p => p.id === msg.id),
@@ -957,7 +999,7 @@ export function VaultConversationsView() {
                           ) : msg.media?.kind === 'video' ? (
                             <div className="vault-msg-bubble is-media">
                               <video
-                                src={msg.media.url}
+                                src={appendRedact(msg.media.url)}
                                 controls
                                 preload="metadata"
                                 className="vault-msg-media-video"
@@ -969,7 +1011,7 @@ export function VaultConversationsView() {
                           ) : msg.media?.kind === 'audio' ? (
                             <div className="vault-msg-bubble is-media">
                               <audio
-                                src={msg.media.url}
+                                src={appendRedact(msg.media.url)}
                                 controls
                                 preload="metadata"
                                 className="vault-msg-media-audio"
@@ -981,7 +1023,7 @@ export function VaultConversationsView() {
                           ) : msg.media?.kind === 'file' ? (
                             <div className="vault-msg-bubble is-media">
                               <a
-                                href={msg.media.url}
+                                href={appendRedact(msg.media.url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="vault-msg-media-file"
@@ -1043,9 +1085,12 @@ export function VaultConversationsView() {
                   </button>
                 </div>
               </div>
-              <span className="vault-mini-badge">
-                {momentsTotal.toLocaleString()} {t('条', 'posts')}
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <VaultRedactToggle compact />
+                <span className="vault-mini-badge">
+                  {momentsTotal.toLocaleString()} {t('条', 'posts')}
+                </span>
+              </div>
             </header>
 
             <div className="vault-island-scroll" style={{ padding: '12px 28px 40px' }}>
@@ -1066,10 +1111,15 @@ export function VaultConversationsView() {
                   {visibleMoments.map(item => (
                     <div key={item.id} className="vault-journal-day" style={{ padding: '20px 0' }}>
                       <VaultMomentCard
-                        moment={item}
+                        moment={redactMomentItem(item, redacted)}
                         showAuthor={momentScope === 'all'}
                         showFullTimestamp
-                        onOpenLightbox={(photos, idx) => setMediaLightbox({ photos, index: idx })}
+                        onOpenLightbox={(photos, idx) =>
+                          setMediaLightbox({
+                            photos: redactPhotoItems(photos, redacted),
+                            index: idx,
+                          })
+                        }
                       />
                     </div>
                   ))}

@@ -54,6 +54,9 @@ export function useRelationshipGraphSimulation({
   nodeWeights,
   nodeClusters,
   clusterColors,
+  coOccurrenceEdgeIds,
+  showCoOccurrenceEdges = true,
+  redacted = false,
   isSelf,
   onSelect,
   onClearSelection,
@@ -79,6 +82,9 @@ export function useRelationshipGraphSimulation({
   nodeWeights?: Map<string, number>;
   nodeClusters?: Map<string, string>;
   clusterColors?: Map<string, string>;
+  coOccurrenceEdgeIds?: Set<string>;
+  showCoOccurrenceEdges?: boolean;
+  redacted?: boolean;
   isSelf: (id: string) => boolean;
   onSelect: (id: string) => void;
   onClearSelection: () => void;
@@ -149,13 +155,20 @@ export function useRelationshipGraphSimulation({
     else setNodes([...nodeMap.current.values()]);
   }, [canvasMode, scheduleDraw]);
 
+  const effectiveRelations = useMemo(() => {
+    if (showCoOccurrenceEdges || !coOccurrenceEdgeIds || coOccurrenceEdgeIds.size === 0) {
+      return visibleRelations;
+    }
+    return visibleRelations.filter(rel => !coOccurrenceEdgeIds.has(rel.id));
+  }, [visibleRelations, showCoOccurrenceEdges, coOccurrenceEdgeIds]);
+
   const topology = useMemo(
     () =>
       JSON.stringify([
         visibleKey,
-        visibleRelations.map(relation => [relation.id, relation.from, relation.to]),
+        effectiveRelations.map(relation => [relation.id, relation.from, relation.to]),
       ]),
-    [visibleKey, visibleRelations],
+    [visibleKey, effectiveRelations],
   );
   const highlighted = hovered;
   const neighbors = useMemo(
@@ -164,13 +177,13 @@ export function useRelationshipGraphSimulation({
         highlighted
           ? [
               highlighted,
-              ...visibleRelations
+              ...effectiveRelations
                 .filter(relation => relation.from === highlighted || relation.to === highlighted)
                 .flatMap(relation => [relation.from, relation.to]),
             ]
           : [],
       ),
-    [highlighted, visibleRelations],
+    [highlighted, effectiveRelations],
   );
   const radiusOf = (node: GraphNode, zoom = viewportRef.current.k) =>
     Math.max(
@@ -247,7 +260,7 @@ export function useRelationshipGraphSimulation({
 
   useLayoutEffect(() => {
     const degrees = new Map<string, number>();
-    for (const relation of visibleRelations) {
+    for (const relation of effectiveRelations) {
       if (!people.has(relation.from) || !people.has(relation.to)) continue;
       degrees.set(relation.from, (degrees.get(relation.from) || 0) + 1);
       degrees.set(relation.to, (degrees.get(relation.to) || 0) + 1);
@@ -287,7 +300,7 @@ export function useRelationshipGraphSimulation({
         };
       });
     nodeMap.current = new Map(nextNodes.map(node => [node.id, node]));
-    const links: GraphLink[] = visibleRelations
+    const links: GraphLink[] = effectiveRelations
       .filter(relation => nodeMap.current.has(relation.from) && nodeMap.current.has(relation.to))
       .map(relation => {
         const isHubLink = isSelf(relation.from) || isSelf(relation.to);
@@ -441,6 +454,10 @@ export function useRelationshipGraphSimulation({
 
   drawCanvas.current = () => {
     if (!canvasMode || !canvas.current || !stage.current) return;
+    const baseRelations =
+      coOccurrenceEdgeIds && coOccurrenceEdgeIds.size > 0
+        ? effectiveRelations.filter(r => !coOccurrenceEdgeIds.has(r.id))
+        : effectiveRelations;
     drawGraphCanvas({
       surface: canvas.current,
       area: stage.current,
@@ -448,7 +465,7 @@ export function useRelationshipGraphSimulation({
       view: viewportRef.current,
       nodeMap: nodeMap.current,
       visibleIds,
-      visibleRelations,
+      visibleRelations: baseRelations,
       highlighted,
       neighbors,
       selected,
@@ -463,6 +480,58 @@ export function useRelationshipGraphSimulation({
       clusters: clusterAnchors,
       isSelf,
     });
+
+    // Visually distinct person-to-person co-occurrence circle edges (dashed subtle curves)
+    if (showCoOccurrenceEdges && coOccurrenceEdgeIds && coOccurrenceEdgeIds.size > 0) {
+      const ctx = canvas.current.getContext('2d');
+      if (ctx) {
+        const view = viewportRef.current;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const focusId = highlighted || selected;
+        const isDark =
+          typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark';
+        const baseColor = isDark ? 'rgba(218, 222, 236, 0.72)' : 'rgba(40, 46, 62, 0.56)';
+        const accentColor = isDark ? '#b79cf2' : '#7a5ec4';
+
+        ctx.save();
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.translate(view.x, view.y);
+        ctx.scale(view.k, view.k);
+        ctx.setLineDash([4.5 / view.k, 3.5 / view.k]);
+        ctx.lineCap = 'round';
+
+        for (const pass of ['idle', 'active'] as const) {
+          ctx.beginPath();
+          let count = 0;
+          for (const rel of effectiveRelations) {
+            if (!coOccurrenceEdgeIds.has(rel.id)) continue;
+            const isActive = Boolean(focusId) && (rel.from === focusId || rel.to === focusId);
+            if (pass === 'active' && !isActive) continue;
+            if (pass === 'idle' && isActive) continue;
+            const a = nodeMap.current.get(rel.from);
+            const b = nodeMap.current.get(rel.to);
+            if (!a || !b) continue;
+            const ax = a.x || 0;
+            const ay = a.y || 0;
+            const bx = b.x || 0;
+            const by = b.y || 0;
+            const mx = (ax + bx) / 2;
+            const my = (ay + by) / 2;
+            const dx = bx - ax;
+            const dy = by - ay;
+            ctx.moveTo(ax, ay);
+            ctx.quadraticCurveTo(mx + dy * 0.14, my - dx * 0.14, bx, by);
+            count++;
+          }
+          if (count === 0) continue;
+          ctx.strokeStyle = pass === 'active' ? accentColor : baseColor;
+          ctx.lineWidth = (linkWidth * (pass === 'active' ? 1.5 : 0.95)) / view.k;
+          ctx.globalAlpha = pass === 'active' ? 0.92 : focusId ? 0.1 : 0.42;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
   };
 
   useEffect(() => {
@@ -483,6 +552,9 @@ export function useRelationshipGraphSimulation({
     visibleKey,
     allPeople,
     allRelationships,
+    coOccurrenceEdgeIds,
+    showCoOccurrenceEdges,
+    redacted,
     scheduleDraw,
   ]);
 

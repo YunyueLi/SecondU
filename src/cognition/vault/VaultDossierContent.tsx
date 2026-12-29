@@ -1,5 +1,24 @@
 import { Fragment, useMemo } from 'react';
-import { ArrowUpRight, Chat, Document, Mic } from '@openai/apps-sdk-ui/components/Icon';
+import {
+  ArrowUpRight,
+  Chat,
+  Check,
+  Clock,
+  Document,
+  History,
+  Mic,
+  Sparkles,
+  Trending,
+  X,
+} from '@openai/apps-sdk-ui/components/Icon';
+import type {
+  TwinVaultCurationAction,
+  TwinVaultHistoryChange,
+  TwinVaultInteractionRhythm,
+  TwinVaultProvenance,
+  TwinVaultProvenanceBreakdownItem,
+  TwinVaultRhythmTrend,
+} from '../../../shared/twin-vault-apple';
 import { t } from '../../i18n';
 
 export interface ParsedEvidenceLink {
@@ -415,17 +434,87 @@ function parseWikiDossier(markdown: string): ParsedWikiDossier {
   return { leadParagraphs, infobox, sections, trailingLinks };
 }
 
+function provenanceLabel(p: TwinVaultProvenance): string {
+  if (p === 'confirmed') return t('已确认事实', 'Confirmed Fact');
+  if (p === 'given') return t('原始记录', 'Source Evidence');
+  if (p === 'dismissed') return t('已忽略噪声', 'Dismissed Noise');
+  return t('系统推断', 'System Inferred');
+}
+
+function trendLabel(trend: TwinVaultRhythmTrend): string {
+  if (trend === 'warming') return t('近期升温 ↑', 'Warming ↑');
+  if (trend === 'cooling') return t('近期降温 ↓', 'Cooling ↓');
+  if (trend === 'dormant') return t('较久未联系', 'Dormant');
+  return t('节奏平稳 →', 'Steady →');
+}
+
+function periodLabel(period?: TwinVaultInteractionRhythm['peakPeriod'], peakHour?: number): string {
+  const hourSuffix =
+    typeof peakHour === 'number' ? ` (${String(peakHour).padStart(2, '0')}:00)` : '';
+  if (period === 'morning') return `${t('上午活跃', 'Morning')}${hourSuffix}`;
+  if (period === 'afternoon') return `${t('午后活跃', 'Afternoon')}${hourSuffix}`;
+  if (period === 'evening') return `${t('晚间活跃', 'Evening')}${hourSuffix}`;
+  if (period === 'late_night') return `${t('深夜活跃', 'Late night')}${hourSuffix}`;
+  return hourSuffix ? `${t('高频时段', 'Peak')}${hourSuffix}` : '';
+}
+
+function localizeSourceLabel(raw: string): string {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/secondu.*(confirm|curation)|\.hither/iu.test(s)) return t('人工确认', 'User confirmed');
+  if (/contacts|addressbook/iu.test(s)) return t('通讯录', 'Contacts');
+  if (/messages|chat\.db/iu.test(s)) return t('信息', 'Messages');
+  if (/callhistory|calls/iu.test(s)) return t('通话', 'Calls');
+  if (/calendar/iu.test(s)) return t('日历', 'Calendar');
+  if (/photos/iu.test(s)) return t('相册', 'Photos');
+  if (/siri|remembers/iu.test(s)) return t('跨端互动', 'Cross-device');
+  if (/entitytagging|kinship/iu.test(s)) return t('系统关系推测', 'Inferred relation');
+  if (/intelligenceplatform|graph\.db/iu.test(s)) return t('系统图谱', 'System graph');
+  if (/biome/iu.test(s)) return t('系统行为集', 'System sets');
+  return s;
+}
+
+function fateLabel(fate: TwinVaultHistoryChange['fate']): string {
+  if (fate === 'superseded') return t('已被新记录替代', 'Superseded');
+  if (fate === 'withdrawn') return t('系统撤回', 'Withdrawn');
+  if (fate === 'reasserted') return t('重新确认', 'Reasserted');
+  return t('历史淡出', 'Vanished');
+}
+
 export function VaultDossierContent({
   markdown,
+  provenance,
+  confidence,
+  sourceLabels,
+  provenanceBreakdown,
+  rhythm,
+  historyChanges,
+  curating = false,
+  onCurate,
   onOpenDocument,
   onOpenConversation,
 }: {
   markdown: string;
+  provenance?: TwinVaultProvenance;
+  confidence?: number;
+  sourceLabels?: string[];
+  provenanceBreakdown?: TwinVaultProvenanceBreakdownItem[];
+  rhythm?: TwinVaultInteractionRhythm;
+  historyChanges?: TwinVaultHistoryChange[];
+  curating?: boolean;
+  onCurate?: (action: TwinVaultCurationAction) => void;
   onOpenDocument: (vaultPath: string) => void;
   onOpenConversation: () => void;
 }) {
   const parsed = useMemo(() => parseWikiDossier(markdown), [markdown]);
+  const hasMetadata = Boolean(
+    provenance ||
+    rhythm ||
+    (historyChanges && historyChanges.length > 0) ||
+    (provenanceBreakdown && provenanceBreakdown.length > 0),
+  );
   const hasAnything =
+    hasMetadata ||
     parsed.leadParagraphs.length > 0 ||
     parsed.infobox.length > 0 ||
     parsed.sections.length > 0 ||
@@ -433,8 +522,175 @@ export function VaultDossierContent({
 
   if (!hasAnything) return null;
 
+  const activePct = rhythm ? Math.round(Math.max(0, Math.min(1, rhythm.activeRatio)) * 100) : null;
+  const mobileCount = rhythm?.platforms?.find(p => p.platform === 'mobile')?.count ?? 0;
+  const macCount = rhythm?.platforms?.find(p => p.platform === 'mac')?.count ?? 0;
+  const platformTotal = mobileCount + macCount;
+
+  const showCurationBar = Boolean(
+    onCurate && (provenance === 'inferred' || provenance === 'dismissed'),
+  );
+  const showRhythm = Boolean(
+    rhythm &&
+    rhythm.totalInteractions > 0 &&
+    (rhythm.recent90dCount > 0 ||
+      rhythm.prior90dCount > 0 ||
+      rhythm.outgoingCount + rhythm.incomingCount > 0),
+  );
+
   return (
     <div className="vault-wiki-dossier">
+      {/* Exception-only Curation Bar: shown ONLY when entry is system-inferred or dismissed */}
+      {showCurationBar && provenance && (
+        <section
+          className="vault-curation-bar"
+          aria-label={t('待确认事实校准', 'Pending fact curation')}
+        >
+          <div className="vault-curation-meta">
+            <span className={`vault-provenance-badge is-${provenance}`}>
+              {provenance === 'inferred' && <Sparkles />}
+              <span>
+                {provenanceLabel(provenance)}
+                {typeof confidence === 'number' ? ` ${Math.round(confidence * 100)}%` : ''}
+              </span>
+            </span>
+            {sourceLabels && sourceLabels.length > 0 && (
+              <span className="vault-inline-spaced">
+                {Array.from(new Set(sourceLabels.map(localizeSourceLabel).filter(Boolean)))
+                  .slice(0, 4)
+                  .map(label => (
+                    <span key={label}>{label}</span>
+                  ))}
+              </span>
+            )}
+          </div>
+
+          {onCurate && (
+            <div className="vault-curation-actions">
+              {provenance === 'inferred' && (
+                <>
+                  <button
+                    type="button"
+                    className="vault-curation-btn is-confirm"
+                    disabled={curating}
+                    onClick={() => onCurate('confirm')}
+                  >
+                    <Check />
+                    <span>{t('确认为事实', 'Confirm Fact')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="vault-curation-btn is-dismiss"
+                    disabled={curating}
+                    onClick={() => onCurate('dismiss')}
+                  >
+                    <X />
+                    <span>{t('忽略噪声', 'Dismiss Noise')}</span>
+                  </button>
+                </>
+              )}
+              {provenance === 'dismissed' && (
+                <button
+                  type="button"
+                  className="vault-curation-btn"
+                  disabled={curating}
+                  onClick={() => onCurate('restore')}
+                >
+                  <span>{t('恢复记录', 'Restore')}</span>
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Interaction Rhythm, Warming/Cooling Trend & Direction Strip */}
+      {showRhythm && rhythm && (
+        <section
+          className="vault-rhythm-strip"
+          aria-label={t('互动节奏与温差趋势', 'Interaction rhythm and trend')}
+        >
+          <div className="vault-rhythm-cell">
+            <span className="vault-rhythm-label">{t('互动温差趋势', 'Rhythm trend')}</span>
+            <span className="vault-rhythm-value">
+              <Trending style={{ width: 14, height: 14 }} />
+              <span>{trendLabel(rhythm.trend)}</span>
+            </span>
+            <span className="vault-rhythm-label">
+              {t(
+                `近 90 天 ${rhythm.recent90dCount} 次（前 90 天 ${rhythm.prior90dCount} 次）`,
+                `Last 90d: ${rhythm.recent90dCount} (prior ${rhythm.prior90dCount})`,
+              )}
+            </span>
+          </div>
+
+          <div className="vault-rhythm-cell">
+            <span className="vault-rhythm-label">{t('主动 / 被动方向', 'Active / passive')}</span>
+            <span className="vault-rhythm-value">
+              {activePct !== null ? `${activePct}% ${t('主动发起', 'initiated')}` : '—'}
+            </span>
+            <div className="vault-direction-bar" aria-hidden="true">
+              <span className="vault-direction-fill" style={{ width: `${activePct ?? 50}%` }} />
+            </div>
+            <span className="vault-rhythm-label vault-inline-spaced">
+              <span>
+                {t('发出', 'Out')} {rhythm.outgoingCount}
+              </span>
+              <span>
+                {t('收到', 'In')} {rhythm.incomingCount}
+              </span>
+            </span>
+          </div>
+
+          {(rhythm.peakPeriod || typeof rhythm.peakHour === 'number') && (
+            <div className="vault-rhythm-cell">
+              <span className="vault-rhythm-label">{t('高频时段与周末占比', 'Peak window')}</span>
+              <span className="vault-rhythm-value">
+                <Clock style={{ width: 14, height: 14 }} />
+                <span>{periodLabel(rhythm.peakPeriod, rhythm.peakHour)}</span>
+              </span>
+              {typeof rhythm.weekendShare === 'number' && (
+                <span className="vault-rhythm-label">
+                  {t(
+                    `周末互动占比 ${Math.round(rhythm.weekendShare * 100)}%`,
+                    `Weekend share ${Math.round(rhythm.weekendShare * 100)}%`,
+                  )}
+                </span>
+              )}
+            </div>
+          )}
+
+          {(platformTotal > 0 || typeof rhythm.daysSilent === 'number') && (
+            <div className="vault-rhythm-cell">
+              <span className="vault-rhythm-label">
+                {t('端侧信号与沉默天数', 'Devices & recency')}
+              </span>
+              <span className="vault-rhythm-value vault-inline-spaced">
+                {platformTotal > 0 ? (
+                  <>
+                    <span>
+                      {t('移动端', 'Mobile')} {Math.round((mobileCount / platformTotal) * 100)}%
+                    </span>
+                    <span>Mac {Math.round((macCount / platformTotal) * 100)}%</span>
+                  </>
+                ) : typeof rhythm.daysSilent === 'number' ? (
+                  <span>
+                    {t(`距上次 ${rhythm.daysSilent} 天`, `${rhythm.daysSilent}d since last`)}
+                  </span>
+                ) : (
+                  <span>—</span>
+                )}
+              </span>
+              {typeof rhythm.daysSilent === 'number' && platformTotal > 0 && (
+                <span className="vault-rhythm-label">
+                  {t(`距上次互动 ${rhythm.daysSilent} 天`, `${rhythm.daysSilent} days silent`)}
+                </span>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Wikipedia-style Lead Paragraph */}
       {parsed.leadParagraphs.length > 0 && (
         <div className="vault-wiki-lead">
@@ -536,6 +792,63 @@ export function VaultDossierContent({
           )}
         </section>
       ))}
+
+      {/* Provenance Breakdown Chips (distinguishing Given vs Inferred vs Confirmed) */}
+      {provenanceBreakdown && provenanceBreakdown.length > 0 && (
+        <section className="vault-ed-card">
+          <h3 className="vault-ed-title">{t('证据来源与确信度分层', 'Provenance & certainty')}</h3>
+          <div className="vault-ed-chips">
+            {provenanceBreakdown.map((item, idx) => (
+              <span
+                key={`${item.source}-${item.label}-${idx}`}
+                className="vault-timeline-inline-pill"
+              >
+                <strong>{item.label}</strong>
+                <small>{localizeSourceLabel(item.source)}</small>
+                <small className="is-tabular">{Math.round(item.confidence * 100)}%</small>
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Historical graph changes */}
+      {historyChanges && historyChanges.length > 0 && (
+        <section
+          className="vault-history-changes"
+          aria-label={t('系统历史变更痕迹', 'Historical graph changes')}
+        >
+          <div className="vault-dossier-section-head">
+            <h3 className="vault-dossier-icon-heading">
+              <History style={{ width: 14, height: 14 }} />
+              <span>{t('历史图谱变更轨迹', 'Historical graph changes')}</span>
+            </h3>
+            <span>{historyChanges.length}</span>
+          </div>
+          {historyChanges.slice(0, 12).map(ch => {
+            const localizedSources = Array.from(
+              new Set(ch.sources.map(localizeSourceLabel).filter(Boolean)),
+            );
+            return (
+              <div key={ch.id} className="vault-history-item">
+                <div>
+                  <strong>{ch.label}</strong>
+                  {ch.previousValue ? `：${ch.previousValue}` : ''}
+                  {localizedSources.length > 0 && (
+                    <span style={{ color: 'var(--hither-ink-3)', marginLeft: 8 }}>
+                      {localizedSources.join('、')}
+                    </span>
+                  )}
+                </div>
+                <small className="vault-inline-spaced">
+                  <span>{fateLabel(ch.fate)}</span>
+                  {ch.recordedAt && <span>{ch.recordedAt.slice(0, 10)}</span>}
+                </small>
+              </div>
+            );
+          })}
+        </section>
+      )}
 
       {/* Structured Reference / Notes Chips */}
       {parsed.trailingLinks.length > 0 && (

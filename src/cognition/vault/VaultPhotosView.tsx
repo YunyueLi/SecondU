@@ -15,6 +15,7 @@ import { t, useLocale } from '../../i18n';
 import { twinVaultApi, useInfiniteSentinel } from './useTwinVault';
 import { VaultPhotoLightbox } from './VaultPhotoLightbox';
 import { VaultPhotoPlaces, type ActivePlaceFilter } from './VaultPhotoPlaces';
+import { VaultRedactToggle, redactPhotoItems, useVaultRedact } from './VaultRedactContext';
 import './VaultStyles.css';
 import './VaultPhotos.css';
 
@@ -83,10 +84,12 @@ function PersonFaceChip({
   active: boolean;
   onClick: () => void;
 }) {
+  const { appendRedact, avatarBlurClass } = useVaultRedact();
   const [failed, setFailed] = useState(false);
+  const src = person.avatarUrl ? appendRedact(person.avatarUrl) : '';
   useEffect(() => {
     setFailed(false);
-  }, [person.id, person.avatarUrl]);
+  }, [person.id, src]);
   return (
     <button
       type="button"
@@ -94,11 +97,12 @@ function PersonFaceChip({
       onClick={onClick}
     >
       <span className="vp-person-avatar">
-        {!failed && person.avatarUrl ? (
+        {!failed && src ? (
           <img
-            src={person.avatarUrl}
+            src={src}
             alt={person.name}
             loading="lazy"
+            className={avatarBlurClass}
             onError={() => setFailed(true)}
           />
         ) : (
@@ -359,6 +363,7 @@ export function VaultPhotosView({
   onCreateTask?: (prompt: string) => void | Promise<void>;
 }) {
   useLocale();
+  const { redacted, appendRedact, mediaBlurClass } = useVaultRedact();
   const [overview, setOverview] = useState<TwinVaultPhotoOverview | null>(null);
   const [photos, setPhotos] = useState<TwinVaultPhotoItem[]>([]);
   const [page, setPage] = useState(1);
@@ -433,7 +438,7 @@ export function VaultPhotosView({
     }
     let active = true;
     twinVaultApi
-      .getPhotoOverview()
+      .getPhotoOverview(redacted)
       .then(res => {
         if (active) setOverview(res);
       })
@@ -443,7 +448,7 @@ export function VaultPhotosView({
     return () => {
       active = false;
     };
-  }, [connected]);
+  }, [connected, redacted]);
 
   const isWallScale = scale === 'all';
   const isFavoritesScale = favoritesOnly;
@@ -472,6 +477,7 @@ export function VaultPhotosView({
         favorites: isFavoritesScale,
         limit: PAGE_SIZE,
         offset: 0,
+        redact: redacted,
       })
       .then(res => {
         if (!active) return;
@@ -498,6 +504,7 @@ export function VaultPhotosView({
     activePlace,
     selectedYear,
     selectedMonth,
+    redacted,
   ]);
 
   const loadMore = useCallback(() => {
@@ -522,6 +529,7 @@ export function VaultPhotosView({
         favorites: favoritesOnly,
         limit: PAGE_SIZE,
         offset: (nextPage - 1) * PAGE_SIZE,
+        redact: redacted,
       })
       .then(res => {
         setPhotos(prev => {
@@ -547,6 +555,7 @@ export function VaultPhotosView({
     loadingMore,
     page,
     activePlace,
+    redacted,
     selectedMonth,
     selectedPerson,
     selectedYear,
@@ -558,8 +567,36 @@ export function VaultPhotosView({
   );
 
   const visiblePhotos = useMemo(
-    () => photos.filter(p => !failedIds.has(p.id)),
-    [photos, failedIds],
+    () =>
+      redactPhotoItems(
+        photos.filter(p => !failedIds.has(p.id)),
+        redacted,
+      ),
+    [photos, failedIds, redacted],
+  );
+
+  const redactedPlaces = useMemo(
+    () =>
+      overview?.places
+        ? redacted
+          ? overview.places.map(place =>
+              place.coverUrl ? { ...place, coverUrl: appendRedact(place.coverUrl) } : place,
+            )
+          : overview.places
+        : [],
+    [overview?.places, redacted, appendRedact],
+  );
+
+  const redactedPlaceSpots = useMemo(
+    () =>
+      overview?.placeSpots
+        ? redacted
+          ? overview.placeSpots.map(spot =>
+              spot.coverUrl ? { ...spot, coverUrl: appendRedact(spot.coverUrl) } : spot,
+            )
+          : overview.placeSpots
+        : [],
+    [overview?.placeSpots, redacted, appendRedact],
   );
 
   // Live scroll-sync: keep right-edge timeline scrubber anchored to the month currently visible at top of viewport
@@ -797,6 +834,8 @@ export function VaultPhotosView({
             </div>
           ) : null}
 
+          <VaultRedactToggle compact />
+
           <button
             type="button"
             className={`vault-icon-pill vp-topbar-icon-btn${searchOpen || debouncedQuery ? ' is-active' : ''}`}
@@ -918,8 +957,8 @@ export function VaultPhotosView({
       {/* Places Interactive Map & Destinations Panel */}
       {ribbonTab === 'places' && overview && overview.places.length > 0 && (
         <VaultPhotoPlaces
-          places={overview.places}
-          spots={overview.placeSpots || []}
+          places={redactedPlaces}
+          spots={redactedPlaceSpots}
           activePlace={activePlace}
           onSelectPlace={setActivePlace}
         />
@@ -980,8 +1019,8 @@ export function VaultPhotosView({
                 >
                   {y.coverUrl && (
                     <img
-                      className="vp-cover-photo"
-                      src={y.coverUrl}
+                      className={`vp-cover-photo${mediaBlurClass ? ` ${mediaBlurClass}` : ''}`}
+                      src={appendRedact(y.coverUrl)}
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -1055,8 +1094,8 @@ export function VaultPhotosView({
                         >
                           {m.coverUrl && (
                             <img
-                              className="vp-cover-photo"
-                              src={m.coverUrl}
+                              className={`vp-cover-photo${mediaBlurClass ? ` ${mediaBlurClass}` : ''}`}
+                              src={appendRedact(m.coverUrl)}
                               alt=""
                               loading="lazy"
                               decoding="async"
@@ -1184,8 +1223,9 @@ export function VaultPhotosView({
                             onClick={() => setLightboxIndex(globalIndex)}
                           >
                             <img
-                              src={photo.thumbnailUrl}
+                              src={appendRedact(photo.thumbnailUrl)}
                               alt={photo.description || photo.date}
+                              className={mediaBlurClass}
                               loading="lazy"
                               decoding="async"
                               onLoad={() =>

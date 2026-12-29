@@ -4,6 +4,7 @@ import { publicConnector, saveConnector, deleteConnector } from '../connectors.m
 import { previewChatImport, commitChatImport } from '../imports.mjs';
 import { dailyActivity } from '../daily-activity.mjs';
 import { respond } from '../http-utils.mjs';
+import { isRedactRequested } from '../twin-vault/redact.mjs';
 
 export async function handleFinanceCallback(ctx, { req, res, url, parts, method }) {
   const { finance, _spaceKey } = ctx;
@@ -59,9 +60,18 @@ export async function handleIntegrationsRoutes(
     throw new HttpError(404, '本地数字分身库接口不存在。', 'not_found');
   }
   if (resource === 'voice-timeline') {
+    const redacted = isRedactRequested(url);
+    const sendVoice = async (statusCode, payload) => {
+      if (redacted && twinVault?.redactPayload) {
+        respond(res, statusCode, await twinVault.redactPayload(payload), {
+          'X-SecondU-Redacted': '1',
+        });
+        return;
+      }
+      respond(res, statusCode, payload);
+    };
     if (parts.length === 2 && method === 'GET') {
-      respond(
-        res,
+      await sendVoice(
         200,
         await voiceTimeline.snapshot({
           includePrivate: url.searchParams.get('includePrivate') === '1',
@@ -70,11 +80,13 @@ export async function handleIntegrationsRoutes(
       return true;
     }
     if (key === 'search' && parts.length === 3 && method === 'GET') {
-      respond(
-        res,
+      const rawQ = url.searchParams.get('q') || '';
+      const resolvedQ =
+        redacted && twinVault?.redactor ? twinVault.redactor.resolveStandInsInText(rawQ) : rawQ;
+      await sendVoice(
         200,
         await voiceTimeline.searchTranscripts(
-          url.searchParams.get('q') || '',
+          resolvedQ,
           Number(url.searchParams.get('limit') || 30),
           { includePrivate: url.searchParams.get('includePrivate') === '1' },
         ),
@@ -82,15 +94,28 @@ export async function handleIntegrationsRoutes(
       return true;
     }
     if (key === 'audio' && parts.length === 3 && (method === 'GET' || method === 'HEAD')) {
+      if (redacted) {
+        respond(
+          res,
+          403,
+          {
+            error: '脱敏模式下已暂停隐私音频播放。',
+            code: 'redacted_audio_blocked',
+            redacted: true,
+          },
+          { 'X-SecondU-Redacted': '1' },
+        );
+        return true;
+      }
       await voiceTimeline.streamAudio(req, res, url);
       return true;
     }
     if (key === 'episodes' && parts.length === 4 && method === 'GET') {
-      respond(res, 200, await voiceTimeline.getEpisode(parts[3]));
+      await sendVoice(200, await voiceTimeline.getEpisode(parts[3]));
       return true;
     }
     if (key === 'episodes' && parts.length === 5 && parts[4] === 'annotation' && method === 'PUT') {
-      respond(res, 200, await voiceTimeline.annotate(parts[3], body));
+      await sendVoice(200, await voiceTimeline.annotate(parts[3], body));
       return true;
     }
     if (key === 'episodes' && parts.length === 4 && method === 'DELETE') {

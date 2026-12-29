@@ -6,6 +6,7 @@ import { Busy, ErrorNotice } from '../../components';
 import { RichText } from '../../RichText';
 import { t } from '../../i18n';
 import { twinVaultApi } from './useTwinVault';
+import { useVaultRedact } from './VaultRedactContext';
 import './VaultStyles.css';
 
 export function VaultDocumentModal({
@@ -15,6 +16,7 @@ export function VaultDocumentModal({
   docPath: string | null;
   onClose: () => void;
 }) {
+  const { redacted } = useVaultRedact();
   const [doc, setDoc] = useState<TwinVaultDocumentContent | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -28,7 +30,7 @@ export function VaultDocumentModal({
     setLoading(true);
     setError('');
     twinVaultApi
-      .readDocument(docPath)
+      .readDocument(docPath, 0, 400, redacted)
       .then(res => {
         if (active) setDoc(res);
       })
@@ -44,7 +46,7 @@ export function VaultDocumentModal({
     return () => {
       active = false;
     };
-  }, [docPath]);
+  }, [docPath, redacted]);
 
   useEffect(() => {
     if (!docPath) return;
@@ -70,8 +72,11 @@ export function VaultDocumentModal({
           <div className="vault-doc-heading">
             <Document />
             <div>
-              <h2>{doc?.title || docPath.split('/').pop()}</h2>
-              <small>{docPath}</small>
+              <h2>
+                {doc?.title ||
+                  (redacted ? t('已脱敏文档', 'Redacted document') : docPath.split('/').pop())}
+              </h2>
+              <small>{redacted ? doc?.category || t('脱敏视图', 'Redacted view') : docPath}</small>
             </div>
           </div>
           <button

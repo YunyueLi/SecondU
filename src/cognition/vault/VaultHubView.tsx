@@ -11,6 +11,8 @@ import {
   Search,
   SettingsSlider,
   ShieldCheck,
+  ShieldLock,
+  Sparkles,
   Users,
   Voice5BarsSoundwave,
   X,
@@ -18,17 +20,21 @@ import {
 import type {
   TwinVaultPhotoItem,
   TwinVaultSearchResponse,
-  TwinVaultStatus,
-  TwinVaultTimelineFeed,
-  TwinVaultTodoItem,
   TwinVaultTodosResponse,
+  TwinVaultTodoItem,
 } from '../../../shared/contracts';
+import type {
+  TwinVaultStatusExtended,
+  TwinVaultTimelineFeedEnriched,
+} from '../../../shared/twin-vault-apple';
 import { Busy, Dialog, Empty, ErrorNotice, when } from '../../components';
 import { t, useLocale } from '../../i18n';
 import { MaterialGallery, type MaterialGalleryItem } from '../MaterialGallery';
 import { TwinPortrait } from '../TwinPortrait';
 import '../twin-building.css';
+import { ApplePrivacyAuditCard } from './ApplePrivacyAuditCard';
 import {
+  getVaultMode,
   navigateToVaultConversation,
   navigateToVaultPerson,
   navigateToVaultVoiceEpisode,
@@ -37,6 +43,12 @@ import {
 } from './useTwinVault';
 import { VaultDocumentModal } from './VaultDocumentModal';
 import { VaultPhotoGrid, VaultPhotoLightbox } from './VaultPhotoLightbox';
+import {
+  VaultRedactToggle,
+  localizeRedactedLabel,
+  redactPhotoItems,
+  useVaultRedact,
+} from './VaultRedactContext';
 import { VaultSettingsCard } from './VaultSettingsCard';
 import './VaultStyles.css';
 
@@ -56,14 +68,22 @@ export function VaultHubView({
   onRefreshStatus,
   onCreateTask,
 }: {
-  status: TwinVaultStatus;
+  status: TwinVaultStatusExtended;
   onRefreshStatus: () => void;
   onCreateTask?: (prompt: string) => void | Promise<void>;
 }) {
   useLocale();
   const { unlocked, setUnlocked } = usePrivateUnlock();
+  const { redacted } = useVaultRedact();
+  const redactPhotos = useCallback(
+    (items: TwinVaultPhotoItem[]) => redactPhotoItems(items, redacted),
+    [redacted],
+  );
+  const vaultMode = getVaultMode(status);
+  const isAppleLocal = vaultMode === 'apple-local';
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
   const [activeDocPath, setActiveDocPath] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
@@ -76,7 +96,7 @@ export function VaultHubView({
 
   // Bento state
   const [todos, setTodos] = useState<TwinVaultTodosResponse | null>(null);
-  const [timeline, setTimeline] = useState<TwinVaultTimelineFeed | null>(null);
+  const [timeline, setTimeline] = useState<TwinVaultTimelineFeedEnriched | null>(null);
   const [recentPhotos, setRecentPhotos] = useState<TwinVaultPhotoItem[]>([]);
   const [bentoLoading, setBentoLoading] = useState(true);
   const [togglingIds, setTogglingIds] = useState<Set<string>>(() => new Set());
@@ -88,13 +108,15 @@ export function VaultHubView({
     try {
       const [todosRes, timelineRes, photosRes] = await Promise.all([
         status.capabilities.todos
-          ? twinVaultApi.getTodos().catch(() => null)
+          ? twinVaultApi.getTodos(redacted).catch(() => null)
           : Promise.resolve(null),
         status.capabilities.timeline
-          ? twinVaultApi.getTimeline({ limit: 3, includePrivate: unlocked }).catch(() => null)
+          ? twinVaultApi
+              .getTimeline({ limit: 3, includePrivate: unlocked, redact: redacted })
+              .catch(() => null)
           : Promise.resolve(null),
         status.capabilities.photos
-          ? twinVaultApi.searchPhotos({ limit: 8 }).catch(() => null)
+          ? twinVaultApi.searchPhotos({ limit: 8, redact: redacted }).catch(() => null)
           : Promise.resolve(null),
       ]);
       setTodos(todosRes);
@@ -108,6 +130,7 @@ export function VaultHubView({
       setBentoLoading(false);
     }
   }, [
+    redacted,
     status.capabilities.photos,
     status.capabilities.timeline,
     status.capabilities.todos,
@@ -134,7 +157,7 @@ export function VaultHubView({
     setSearchError('');
     const timer = window.setTimeout(() => {
       twinVaultApi
-        .searchAll(trimmed, { limit: 8, includePrivate: unlocked })
+        .searchAll(trimmed, { limit: 8, includePrivate: unlocked, redact: redacted })
         .then(res => {
           if (searchSeqRef.current !== seq) return;
           setSearchResults(res);
@@ -151,7 +174,7 @@ export function VaultHubView({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [query, unlocked]);
+  }, [query, redacted, unlocked]);
 
   const openTodos = useMemo(
     () => (todos?.items || []).filter(item => item.status === 'open').slice(0, 8),
@@ -417,6 +440,8 @@ export function VaultHubView({
         </div>
 
         <div className="vault-topbar-right">
+          <VaultRedactToggle />
+
           <button
             type="button"
             className={`vault-pill-btn${unlocked ? ' is-active' : ''}`}
@@ -497,6 +522,97 @@ export function VaultHubView({
         </div>
       </section>
 
+      {/* One-Click Redact Share Mode Active Indicator */}
+      {redacted && (
+        <div className="vault-redact-banner" role="status">
+          <div className="vault-redact-banner-copy">
+            <ShieldLock />
+            <span>
+              {t(
+                '脱敏分享模式已开启：所有人物名称、联系方式、摘录已匿名化且影像缩略图已模糊，原始本地数据保持不变。',
+                'Redact Share Mode is active: names, contact handles, and excerpts are anonymized and thumbnails are blurred. Local data is untouched.',
+              )}
+            </span>
+          </div>
+          <VaultRedactToggle compact />
+        </div>
+      )}
+
+      {/* Apple Local Snapshot Cold-Start Status & Curation Banner */}
+      {isAppleLocal && (
+        <section
+          className="vault-apple-banner"
+          aria-label={t('Mac 本机记忆状态', 'Mac local memory status')}
+        >
+          <div className="vault-apple-banner-copy">
+            <strong>
+              <Sparkles />
+              <span>{t('Mac 本机记忆已只读开启', 'Mac local memory active (Read-Only)')}</span>
+              {typeof status.appleStoresReady === 'number' &&
+                typeof status.appleStoresTotal === 'number' && (
+                  <span className="vault-mini-badge">
+                    {status.appleStoresReady}/{status.appleStoresTotal} {t('项可读', 'ready')}
+                  </span>
+                )}
+            </strong>
+            <p>
+              {status.curationCounts
+                ? t(
+                    `系统推测与已确认事实严格分离：已确认 ${status.curationCounts.confirmed} 条事实，已忽略 ${status.curationCounts.dismissed} 条噪声。所有校准仅保存在 SecondU 本地空间，绝不改写系统数据。`,
+                    `System inferences and confirmed facts stay strictly separate: ${status.curationCounts.confirmed} confirmed facts, ${status.curationCounts.dismissed} dismissed noise. Curations are stored locally in SecondU only — never modifies macOS databases.`,
+                  )
+                : t(
+                    '所有数据均在本机以只读方式读取，你可以在「关系图谱」中一键确认为事实或忽略系统推测噪声。',
+                    'Read strictly on-device in read-only mode. Confirm facts or dismiss inferred noise anytime in Relationships.',
+                  )}
+            </p>
+          </div>
+          <div className="vault-apple-banner-actions">
+            <button
+              type="button"
+              className="vault-pill-btn is-active"
+              onClick={() => {
+                location.hash = 'relationships';
+              }}
+            >
+              <Users />
+              <span>{t('去校准人物事实', 'Curate people')}</span>
+            </button>
+            <button type="button" className="vault-pill-btn" onClick={() => setAuditOpen(true)}>
+              <ShieldCheck />
+              <span>{t('本机数据自检', 'Privacy self-audit')}</span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Quiet Editorial Privacy Exposure Self-Audit Entry Card (available in Custom mode too) */}
+      {!isAppleLocal && (
+        <section
+          className="vault-apple-banner"
+          aria-label={t('本机数据隐私自检入口', 'Local privacy self-audit entry')}
+        >
+          <div className="vault-apple-banner-copy">
+            <strong>
+              <ShieldCheck />
+              <span>{t('本机数据自检与脱敏分享', 'Local Privacy Self-Audit & Redact')}</span>
+            </strong>
+            <p>
+              {t(
+                '随时只读查看这台 Mac 上已记录的人物关系、通讯录、日历与相册概览，或一键开启脱敏模式安全截图演示。',
+                'Audit what this Mac stores locally across contacts, schedules, and photos (read-only, zero uploads), or enable one-click Redact Mode for safe sharing.',
+              )}
+            </p>
+          </div>
+          <div className="vault-apple-banner-actions">
+            <button type="button" className="vault-pill-btn" onClick={() => setAuditOpen(true)}>
+              <ShieldCheck />
+              <span>{t('查看本机自检', 'Open privacy audit')}</span>
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* Global Spotlight Memory Search */}
       <div className="vault-search-shell" role="search">
         <Search aria-hidden="true" />
@@ -568,12 +684,16 @@ export function VaultHubView({
                         <div className="vault-row-main">
                           <strong>
                             {person.name}
-                            {person.relation ? `（${person.relation}）` : ''}
+                            {person.relation
+                              ? `（${localizeRedactedLabel(person.relation, redacted)}）`
+                              : ''}
                           </strong>
                           {person.summary && <p>{person.summary}</p>}
                         </div>
                         <span className="vault-row-meta">
-                          {person.circle || t('人物', 'Person')}
+                          {person.circle
+                            ? localizeRedactedLabel(person.circle, redacted)
+                            : t('人物', 'Person')}
                         </span>
                       </button>
                     ))}
@@ -689,9 +809,11 @@ export function VaultHubView({
                     <span className="vault-mini-badge">{searchResults.photos.length}</span>
                   </div>
                   <VaultPhotoGrid
-                    photos={searchResults.photos}
+                    photos={redactPhotos(searchResults.photos)}
                     maxVisible={8}
-                    onSelect={idx => setLightbox({ photos: searchResults.photos, index: idx })}
+                    onSelect={idx =>
+                      setLightbox({ photos: redactPhotos(searchResults.photos), index: idx })
+                    }
                   />
                 </section>
               )}
@@ -828,9 +950,11 @@ export function VaultHubView({
                   </p>
                 ) : (
                   <VaultPhotoGrid
-                    photos={recentPhotos}
+                    photos={redactPhotos(recentPhotos)}
                     maxVisible={6}
-                    onSelect={idx => setLightbox({ photos: recentPhotos, index: idx })}
+                    onSelect={idx =>
+                      setLightbox({ photos: redactPhotos(recentPhotos), index: idx })
+                    }
                   />
                 )}
               </section>
@@ -903,6 +1027,23 @@ export function VaultHubView({
           onClose={() => setSettingsOpen(false)}
         >
           <VaultSettingsCard
+            status={status}
+            embedded
+            onUpdated={() => {
+              onRefreshStatus();
+              void loadBento();
+            }}
+          />
+        </Dialog>
+      )}
+
+      {/* Privacy Self-Audit Dialog */}
+      {auditOpen && (
+        <Dialog
+          title={t('本机数据隐私自检', 'Local Privacy Self-Audit')}
+          onClose={() => setAuditOpen(false)}
+        >
+          <ApplePrivacyAuditCard
             status={status}
             embedded
             onUpdated={() => {

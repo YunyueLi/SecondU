@@ -5,6 +5,7 @@ import { Busy, Empty, ErrorNotice, when } from '../../components';
 import { RichText } from '../../RichText';
 import { t, useLocale } from '../../i18n';
 import { twinVaultApi } from './useTwinVault';
+import { VaultRedactToggle, useVaultRedact } from './VaultRedactContext';
 import './VaultStyles.css';
 
 export function VaultProfileView({
@@ -13,6 +14,7 @@ export function VaultProfileView({
   onCreateTask?: (prompt: string) => void | Promise<void>;
 }) {
   useLocale();
+  const { redacted } = useVaultRedact();
   const [profile, setProfile] = useState<TwinVaultProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,7 +25,7 @@ export function VaultProfileView({
     setLoading(true);
     setError('');
     twinVaultApi
-      .getProfile()
+      .getProfile(redacted)
       .then(res => {
         if (!active) return;
         setProfile(res);
@@ -41,7 +43,7 @@ export function VaultProfileView({
     return () => {
       active = false;
     };
-  }, []);
+  }, [redacted]);
 
   // Track active section while scrolling
   useEffect(() => {
@@ -114,12 +116,13 @@ export function VaultProfileView({
         <div className="vault-topbar-left">
           <h1>{profile.title || t('个人档案', 'Profile')}</h1>
           <span className="vault-topbar-meta">
-            {profile.sourcePath}
+            {redacted ? t('脱敏视图', 'Redacted view') : profile.sourcePath}
             {profile.updatedAt ? `  ${when(profile.updatedAt)}` : ''}
           </span>
         </div>
 
         <div className="vault-topbar-right">
+          <VaultRedactToggle compact />
           {onCreateTask && (
             <button
               type="button"

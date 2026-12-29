@@ -5,15 +5,20 @@ import {
   Calendar,
   Chat,
   CheckCircle,
+  Desktop,
   Images,
   Link,
+  ShieldCheck,
   Sparkles,
   User,
   Users,
 } from '@openai/apps-sdk-ui/components/Icon';
-import type { TwinVaultStatus } from '../../../shared/contracts';
-import { Dialog } from '../../components';
+import type { TwinVaultStatusExtended } from '../../../shared/twin-vault-apple';
+import { Dialog, ErrorNotice } from '../../components';
 import { t, useLocale } from '../../i18n';
+import { ApplePrivacyAuditCard } from './ApplePrivacyAuditCard';
+import { twinVaultApi } from './useTwinVault';
+import { VaultRedactToggle } from './VaultRedactContext';
 import { VaultSettingsCard } from './VaultSettingsCard';
 import './VaultStyles.css';
 
@@ -23,8 +28,6 @@ export type VaultPlaceholderView =
 interface ViewCopy {
   titleZh: string;
   titleEn: string;
-  descZh: string;
-  descEn: string;
   emptyTitleZh: string;
   emptyTitleEn: string;
   emptyDescZh: string;
@@ -36,80 +39,68 @@ const VIEW_COPY: Record<VaultPlaceholderView, ViewCopy> = {
   building: {
     titleZh: '分身建设',
     titleEn: 'Twin setup',
-    descZh: '挂载本地记忆库后，统一浏览个人档案、待办近况、聊天记录、时间轴、视觉记忆与关系图谱。',
-    descEn:
-      'Mount a local memory vault to unify your profile, todos, conversations, timeline, visual memory, and relationships.',
-    emptyTitleZh: '连接你的本地记忆库',
-    emptyTitleEn: 'Connect your local memory vault',
-    emptyDescZh: '指向本地记忆库适配器脚本，所有记录保持在你的设备本机，绝不上传第三方服务。',
-    emptyDescEn:
-      'Point to a local vault adapter script. Every record remains strictly on your machine.',
+    emptyTitleZh: '开启你的本地数字分身',
+    emptyTitleEn: 'Start your local digital twin',
+    emptyDescZh: '全部资料仅在本机只读处理，绝不上传云端。',
+    emptyDescEn: 'Read-only on this Mac. Zero cloud uploads.',
     Icon: Sparkles,
   },
   self: {
     titleZh: '个人画像',
     titleEn: 'Profile',
-    descZh: '按主题章节阅读你的长期背景、经历、偏好与自我认知档案。',
-    descEn: 'Read your long-term background, preferences, and personal profile by section.',
-    emptyTitleZh: '尚未挂载个人档案',
+    emptyTitleZh: '尚未开启个人画像',
     emptyTitleEn: 'No profile vault connected',
-    emptyDescZh: '挂载本地记忆库后，这里会直接呈现你的结构化个人档案与章节目录。',
-    emptyDescEn: 'Mount your local memory vault to view your structured personal profile here.',
+    emptyDescZh: '开启 Mac 本机记忆或接入自有本地库，即可按章节阅读你的个人档案。',
+    emptyDescEn:
+      'Start with Mac local memory or connect your own local vault to view your profile.',
     Icon: User,
   },
   life: {
     titleZh: '待办与近况',
     titleEn: 'Todos & Life',
-    descZh: '按分组管理进行中与已完成事项，支持勾选与新增回写到本地记忆库。',
-    descEn: 'Manage open and completed items by list with direct local vault write-back.',
-    emptyTitleZh: '尚未挂载待办清单',
+    emptyTitleZh: '尚未开启待办与近况',
     emptyTitleEn: 'No todo vault connected',
-    emptyDescZh: '挂载本地记忆库后，可在这里按清单浏览、筛选、勾选和新增待办。',
-    emptyDescEn: 'Mount your local memory vault to browse, filter, toggle, and add todos here.',
+    emptyDescZh: '开启 Mac 本机记忆或接入自有本地库，集中管理日程与待办事项。',
+    emptyDescEn:
+      'Start with Mac local memory or connect a local vault to manage todos and schedule.',
     Icon: CheckCircle,
   },
   conversations: {
     titleZh: '聊天记录',
     titleEn: 'Conversations',
-    descZh: '以双浮岛阅读器检索与回看本地消息对话及朋友圈动态。',
-    descEn: 'Search and browse local message threads and moments in a split-island reader.',
-    emptyTitleZh: '尚未挂载聊天记录库',
+    emptyTitleZh: '尚未开启聊天记录',
     emptyTitleEn: 'No conversation vault connected',
-    emptyDescZh: '挂载本地记忆库后，可按联系人、关键词与时间浏览历史对话和朋友圈。',
-    emptyDescEn: 'Mount your local memory vault to search and read conversations and moments here.',
+    emptyDescZh: '开启 Mac 本机记忆即可只读回看本机消息与通话互动，或接入自有聊天库。',
+    emptyDescEn:
+      'Start with Mac local memory for read-only messages & calls, or connect a custom vault.',
     Icon: Chat,
   },
   timeline: {
     titleZh: '时间轴',
     titleEn: 'Timeline',
-    descZh: '按日聚合语音录音、活动轨迹、文档更新与每日精选照片。',
-    descEn: 'Aggregate voice episodes, daily activities, documents, and photos day by day.',
-    emptyTitleZh: '尚未挂载记忆时间轴',
+    emptyTitleZh: '尚未开启记忆时间轴',
     emptyTitleEn: 'No timeline vault connected',
-    emptyDescZh: '挂载本地记忆库后，每天的语音、活动与影像会自动汇成连续时间轴。',
-    emptyDescEn: 'Mount your local memory vault to see daily voice, activity, and photo feeds.',
+    emptyDescZh: '开启 Mac 本机记忆即可按日串联日程、听歌、照片与跨端节奏。',
+    emptyDescEn: 'Start with Mac local memory to unite daily schedules, music, photos, and rhythm.',
     Icon: Calendar,
   },
   photos: {
     titleZh: '视觉记忆',
     titleEn: 'Visual Memory',
-    descZh: '按年、月、日、人物、3D/2D 地点地图与语义搜索浏览相册记忆。',
-    descEn: 'Explore photos by years, months, people, 3D/2D places atlas, and semantic search.',
-    emptyTitleZh: '尚未挂载视觉记忆库',
+    emptyTitleZh: '尚未开启视觉记忆',
     emptyTitleEn: 'No photo vault connected',
-    emptyDescZh: '挂载本地记忆库或 Immich 相册后，即可浏览完整视觉记忆与地点足迹。',
-    emptyDescEn: 'Mount your local memory vault or Immich library to explore your visual memory.',
+    emptyDescZh: '开启 Mac 本机记忆即可按人物、时间与足迹浏览本机相册，或接入自有相册库。',
+    emptyDescEn: 'Start with Mac local memory to browse photos by people, time, and places.',
     Icon: Images,
   },
   relationships: {
     titleZh: '关系图谱',
     titleEn: 'Relationships',
-    descZh: '按人物档案、交互频次与拼音检索浏览你的人际关系网络。',
-    descEn: 'Explore people dossiers, interaction history, and your relationship network.',
-    emptyTitleZh: '尚未挂载人物与关系库',
+    emptyTitleZh: '尚未开启关系图谱',
     emptyTitleEn: 'No people vault connected',
-    emptyDescZh: '挂载本地记忆库后，这里会展示人物图谱、档案详情与往来线索。',
-    emptyDescEn: 'Mount your local memory vault to explore people dossiers and network graphs.',
+    emptyDescZh: '30 秒即可基于本机通讯录、合影与互动脉络点亮关系星图，并区分推测与确认事实。',
+    emptyDescEn:
+      'Light up your relationship graph in 30 seconds with provenance and shared circles.',
     Icon: Users,
   },
 };
@@ -129,47 +120,79 @@ export function VaultConnectPlaceholder({
   onRefreshStatus,
 }: {
   view: VaultPlaceholderView;
-  status: TwinVaultStatus | null;
+  status: TwinVaultStatusExtended | null;
   onRefreshStatus: () => void;
 }) {
   useLocale();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [quickConnecting, setQuickConnecting] = useState(false);
+  const [quickError, setQuickError] = useState('');
   const copy = VIEW_COPY[view] || VIEW_COPY.building;
   const Icon = copy.Icon;
   const isHub = view === 'building';
+
+  async function handleQuickConnectApple() {
+    if (quickConnecting) return;
+    setQuickConnecting(true);
+    setQuickError('');
+    try {
+      await twinVaultApi.updateConfig({ mode: 'apple-local' });
+      onRefreshStatus();
+    } catch (err) {
+      setQuickError(
+        err instanceof Error
+          ? err.message
+          : t('开启 Mac 本机记忆失败', 'Failed to start Mac local memory'),
+      );
+    } finally {
+      setQuickConnecting(false);
+    }
+  }
 
   return (
     <div className="vault-page">
       <header className="vault-topbar">
         <div className="vault-topbar-left">
           <h1>{t(copy.titleZh, copy.titleEn)}</h1>
-          <span className="vault-topbar-meta">
-            {t('未挂载本地记忆库', 'Local vault not connected')}
-          </span>
+          <span className="vault-topbar-meta">{t('本机就绪', 'Ready on this Mac')}</span>
         </div>
-        {!isHub && (
-          <div className="vault-topbar-right">
-            <Button
-              color="primary"
-              variant="solid"
-              size="sm"
-              pill
-              onClick={() => setSettingsOpen(true)}
-            >
-              <Link />
-              {t('挂载记忆库', 'Connect vault')}
-            </Button>
-          </div>
-        )}
+        <div className="vault-topbar-right">
+          <VaultRedactToggle compact />
+          {!isHub && (
+            <>
+              <button type="button" className="vault-pill-btn" onClick={() => setAuditOpen(true)}>
+                <ShieldCheck />
+                <span>{t('本机自检', 'Self-audit')}</span>
+              </button>
+              <Button
+                color="primary"
+                variant="solid"
+                size="sm"
+                pill
+                disabled={quickConnecting}
+                onClick={() => void handleQuickConnectApple()}
+              >
+                <Sparkles />
+                {quickConnecting
+                  ? t('正在开启…', 'Starting…')
+                  : t('开启本机记忆', 'Start Mac memory')}
+              </Button>
+            </>
+          )}
+        </div>
       </header>
 
-      <div className="vault-connect-stage">
-        <div className="vault-connect-hero">
+      <div className="vault-connect-stage is-minimal">
+        {/* Clean, airy editorial hero — zero badge clutter */}
+        <div className="vault-connect-hero is-minimal">
           <span className="vault-connect-icon" aria-hidden="true">
             <Icon />
           </span>
           <h2>{t(copy.emptyTitleZh, copy.emptyTitleEn)}</h2>
           <p>{t(copy.emptyDescZh, copy.emptyDescEn)}</p>
+          <ErrorNotice error={quickError || status?.error} />
+
           {!isHub && (
             <div className="vault-connect-actions">
               <Button
@@ -177,10 +200,23 @@ export function VaultConnectPlaceholder({
                 variant="solid"
                 size="md"
                 pill
+                disabled={quickConnecting}
+                onClick={() => void handleQuickConnectApple()}
+              >
+                <Sparkles />
+                {quickConnecting
+                  ? t('正在开启…', 'Starting…')
+                  : t('立即开启本机记忆', 'Start with Mac memory')}
+              </Button>
+              <Button
+                color="secondary"
+                variant="outline"
+                size="md"
+                pill
                 onClick={() => setSettingsOpen(true)}
               >
                 <Link />
-                {t('立即挂载本地记忆库', 'Connect local vault')}
+                {t('选择本地库', 'Choose local vault')}
               </Button>
               <Button
                 color="secondary"
@@ -191,21 +227,84 @@ export function VaultConnectPlaceholder({
                   location.hash = 'building';
                 }}
               >
-                {t('前往分身建设', 'Open Twin setup')}
+                {t('前往分身建设', 'Twin setup')}
                 <ArrowRight />
               </Button>
             </div>
           )}
         </div>
 
+        {/* Above-the-fold Two Clean Choices + Collapsible Privacy Self-Audit */}
         {isHub && (
-          <>
-            <VaultSettingsCard
+          <div className="vault-coldstart-column">
+            <div className="vault-choice-grid">
+              <div className="vault-choice-card is-primary">
+                <div className="vault-choice-head">
+                  <h3>
+                    <Sparkles aria-hidden="true" />
+                    <span>{t('Mac 本机快速开启', 'Quick Start on Mac')}</span>
+                  </h3>
+                  <span className="vault-choice-tag">{t('推荐', 'Recommended')}</span>
+                </div>
+                <p>
+                  {t(
+                    '直接读取通讯录、日历、相册与互动记录，30 秒生成初始分身。',
+                    'Read Contacts, Calendar, Photos, and interactions to build your twin in 30 seconds.',
+                  )}
+                </p>
+                <div className="vault-choice-cta">
+                  <Button
+                    color="primary"
+                    variant="solid"
+                    size="md"
+                    pill
+                    disabled={quickConnecting}
+                    onClick={() => void handleQuickConnectApple()}
+                  >
+                    {quickConnecting
+                      ? t('正在开启本机记忆…', 'Starting Mac memory…')
+                      : t('立即开启本机记忆', 'Start with Mac memory')}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="vault-choice-card">
+                <div className="vault-choice-head">
+                  <h3>
+                    <Desktop aria-hidden="true" />
+                    <span>{t('接入自有记忆库', 'Connect Local Vault')}</span>
+                  </h3>
+                </div>
+                <p>
+                  {t(
+                    '连接你已有的个人档案与本地目录，支持待办勾选与语音标注回写。',
+                    'Connect your existing personal archive and local directory with write-back support.',
+                  )}
+                </p>
+                <div className="vault-choice-cta">
+                  <Button
+                    color="secondary"
+                    variant="outline"
+                    size="md"
+                    pill
+                    onClick={() => setSettingsOpen(true)}
+                  >
+                    {t('选择本地库', 'Choose local vault')}
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Quiet collapsible Privacy Audit Strip right below — no heavy boxes */}
+            <ApplePrivacyAuditCard
               status={status}
+              compact
+              showConnectAction={false}
               onUpdated={() => {
                 onRefreshStatus();
               }}
             />
+
             <div
               className="vault-connect-modules"
               aria-label={t('已支持的数字分身模块', 'Supported digital twin modules')}
@@ -224,21 +323,38 @@ export function VaultConnectPlaceholder({
                 </button>
               ))}
             </div>
-          </>
+          </div>
         )}
       </div>
 
       {settingsOpen && (
         <Dialog
-          title={t('挂载本地记忆库', 'Connect local memory vault')}
+          title={t('接入自有本地记忆库', 'Connect local memory vault')}
           onClose={() => setSettingsOpen(false)}
         >
           <VaultSettingsCard
             status={status}
             embedded
+            initialTab="custom"
             onUpdated={next => {
               onRefreshStatus();
               if (next.connected) setSettingsOpen(false);
+            }}
+          />
+        </Dialog>
+      )}
+
+      {auditOpen && (
+        <Dialog
+          title={t('本机数据隐私自检', 'Local privacy self-audit')}
+          onClose={() => setAuditOpen(false)}
+        >
+          <ApplePrivacyAuditCard
+            status={status}
+            embedded
+            onUpdated={next => {
+              onRefreshStatus();
+              if (next.connected) setAuditOpen(false);
             }}
           />
         </Dialog>

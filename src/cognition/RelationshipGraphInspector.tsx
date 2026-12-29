@@ -7,7 +7,9 @@ import type {
 } from 'react';
 import { Button } from '@openai/apps-sdk-ui/components/Button';
 import { Badge } from '@openai/apps-sdk-ui/components/Badge';
+import { Check, Sparkles, X } from '@openai/apps-sdk-ui/components/Icon';
 import type { Bootstrap, Person, Relationship } from '../../shared/contracts';
+import type { TwinVaultCurationAction, TwinVaultProvenance } from '../../shared/twin-vault-apple';
 import { Empty } from '../components';
 import { t } from '../i18n';
 import { displayRole } from './display';
@@ -40,6 +42,7 @@ export type RelationshipGraphStageProps = {
   showLabels: boolean;
   linkWidth: number;
   nodeColors: Map<string, string | undefined>;
+  coOccurrenceEdgeIds?: Set<string>;
   svgLabelIds: Set<string>;
   radiusOf: (node: GraphNode, zoom?: number) => number;
   labelOpacity: (zoom: number, active?: boolean) => number;
@@ -81,6 +84,7 @@ export function RelationshipGraphStage({
   showLabels,
   linkWidth,
   nodeColors,
+  coOccurrenceEdgeIds,
   svgLabelIds,
   radiusOf,
   labelOpacity,
@@ -181,10 +185,11 @@ export function RelationshipGraphStage({
                   b = nodeMapRef.current.get(relation.to);
                 if (!a || !b) return null;
                 const active = relation.from === highlighted || relation.to === highlighted;
+                const isCoOccurrence = Boolean(coOccurrenceEdgeIds?.has(relation.id));
                 return (
                   <g
                     key={relation.id}
-                    className={`network-edge ${active ? 'is-highlighted' : ''} ${highlighted && !active ? 'is-muted' : ''}`}
+                    className={`network-edge ${isCoOccurrence ? 'is-cooccurrence' : ''} ${active ? 'is-highlighted' : ''} ${highlighted && !active ? 'is-muted' : ''}`}
                   >
                     <line
                       x1={a.x}
@@ -192,7 +197,9 @@ export function RelationshipGraphStage({
                       x2={b.x}
                       y2={b.y}
                       vectorEffect="non-scaling-stroke"
-                      style={{ strokeWidth: linkWidth * (active ? 1.25 : 0.8) }}
+                      style={{
+                        strokeWidth: linkWidth * (active ? 1.35 : isCoOccurrence ? 1.0 : 0.8),
+                      }}
                     />
                     {(showLabels || active) && (
                       <text
@@ -323,6 +330,15 @@ export function RelationshipGraphStage({
   );
 }
 
+export interface GraphInspectorCurationMeta {
+  provenance?: TwinVaultProvenance;
+  confidence?: number;
+  sourceLabels?: string[];
+  curating?: boolean;
+  redacted?: boolean;
+  onCurate?: (action: TwinVaultCurationAction) => void;
+}
+
 export function RelationshipGraphInspector({
   data,
   person,
@@ -332,6 +348,7 @@ export function RelationshipGraphInspector({
   refs,
   personForm,
   relationshipForm,
+  curationMeta,
   isSelf,
   onCloseDetails,
   onSelectFromInspector,
@@ -350,6 +367,7 @@ export function RelationshipGraphInspector({
   refs: (ids: string[], compact?: boolean) => ReactNode;
   personForm?: { person?: Person };
   relationshipForm?: { relationship?: Relationship };
+  curationMeta?: GraphInspectorCurationMeta;
   isSelf: (id: string) => boolean;
   onCloseDetails: () => void;
   onSelectFromInspector: (id: string) => void;
@@ -360,23 +378,101 @@ export function RelationshipGraphInspector({
   onCloseRelationshipForm: () => void;
   onRefresh: () => Promise<void>;
 }) {
+  const provenanceLabel =
+    curationMeta?.provenance === 'confirmed'
+      ? t('已确认事实', 'Confirmed fact')
+      : curationMeta?.provenance === 'given'
+        ? t('原始记录', 'Source given')
+        : curationMeta?.provenance === 'dismissed'
+          ? t('已忽略噪声', 'Dismissed noise')
+          : curationMeta?.provenance === 'inferred'
+            ? t('系统推断', 'System inferred')
+            : '';
+
   return (
     <>
       {detailsOpen && (
-        <PersonInspector
-          person={person}
-          isSelf={isSelf}
-          people={data.people}
-          relationships={data.relationships}
-          focused={focused}
-          readOnly={readOnly}
-          refs={refs}
-          onClose={onCloseDetails}
-          onSelect={onSelectFromInspector}
-          onFocus={onToggleFocus}
-          onEditPerson={onEditPerson}
-          onEditRelationship={onEditRelationship}
-        />
+        <div className="network-details-stack" style={{ display: 'contents' }}>
+          <PersonInspector
+            person={person}
+            isSelf={isSelf}
+            people={data.people}
+            relationships={data.relationships}
+            focused={focused}
+            readOnly={readOnly}
+            refs={refs}
+            onClose={onCloseDetails}
+            onSelect={onSelectFromInspector}
+            onFocus={onToggleFocus}
+            onEditPerson={onEditPerson}
+            onEditRelationship={onEditRelationship}
+          />
+          {person &&
+            curationMeta &&
+            (curationMeta.provenance === 'inferred' || curationMeta.provenance === 'dismissed') && (
+              <div
+                className="vault-curation-bar"
+                style={{
+                  position: 'absolute',
+                  right: 16,
+                  bottom: 16,
+                  zIndex: 12,
+                  maxWidth: 260,
+                }}
+                aria-label={t('待确认事实校准', 'Pending fact curation')}
+              >
+                <div className="vault-curation-meta">
+                  {provenanceLabel && (
+                    <span className={`vault-provenance-badge is-${curationMeta.provenance}`}>
+                      {curationMeta.provenance === 'inferred' && <Sparkles />}
+                      <span>
+                        {provenanceLabel}
+                        {typeof curationMeta.confidence === 'number'
+                          ? ` ${Math.round(curationMeta.confidence * 100)}%`
+                          : ''}
+                      </span>
+                    </span>
+                  )}
+                </div>
+                {curationMeta.onCurate && (
+                  <div className="vault-curation-actions">
+                    {curationMeta.provenance === 'inferred' && (
+                      <>
+                        <button
+                          type="button"
+                          className="vault-curation-btn is-confirm"
+                          disabled={curationMeta.curating}
+                          onClick={() => curationMeta.onCurate?.('confirm')}
+                        >
+                          <Check />
+                          <span>{t('确认事实', 'Confirm fact')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="vault-curation-btn is-dismiss"
+                          disabled={curationMeta.curating}
+                          onClick={() => curationMeta.onCurate?.('dismiss')}
+                        >
+                          <X />
+                          <span>{t('忽略噪声', 'Dismiss noise')}</span>
+                        </button>
+                      </>
+                    )}
+                    {curationMeta.provenance === 'dismissed' && (
+                      <button
+                        type="button"
+                        className="vault-curation-btn"
+                        disabled={curationMeta.curating}
+                        onClick={() => curationMeta.onCurate?.('restore')}
+                      >
+                        <span>{t('恢复显示', 'Restore')}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+        </div>
       )}
       {!readOnly && personForm && (
         <PersonForm

@@ -16,6 +16,7 @@ import {
   type AtlasPose,
 } from './atlas/atlasProjection';
 import type { AtlasSceneHandle } from './atlas/atlasScene';
+import { useVaultRedact } from './VaultRedactContext';
 
 export interface ActivePlaceFilter {
   id: string;
@@ -250,6 +251,7 @@ export function VaultPhotoPlaces({
   activePlace: ActivePlaceFilter | null;
   onSelectPlace: (place: ActivePlaceFilter | null) => void;
 }) {
+  const { redacted, appendRedact, mediaBlurClass } = useVaultRedact();
   const [mode, setMode] = useState<PlacesMode>(() => (spots.length > 0 ? 'map' : 'cards'));
   const [projection, setProjection] = useState<ProjectionMode>('globe');
   const [atlasReady, setAtlasReady] = useState(false);
@@ -879,10 +881,11 @@ export function VaultPhotoPlaces({
 
           {/* Dynamic Apple Photos-style Rounded Photo Cluster Pins */}
           <div className="vp-map-pins" aria-label={t('地图照片聚合点', 'Map photo clusters')}>
-            {clusters.map(cluster => {
+            {clusters.map((cluster, idx) => {
               const isSelected =
                 activePlace?.filterKind === cluster.filterKind &&
                 activePlace?.filterValue === cluster.filterValue;
+              const pinLabel = redacted ? t(`地点 ${idx + 1}`, `Place ${idx + 1}`) : cluster.label;
               return (
                 <button
                   key={cluster.id}
@@ -892,20 +895,25 @@ export function VaultPhotoPlaces({
                     transform: `translate3d(${Math.round(cluster.x)}px, ${Math.round(cluster.y)}px, 0)`,
                     opacity: isMorphing ? 0 : cluster.opacity,
                   }}
-                  title={`${cluster.label}（${cluster.spots.length} 处足迹）`}
+                  title={`${pinLabel}（${cluster.spots.length} 处足迹）`}
                   onClick={e => {
                     e.stopPropagation();
                     handleClusterClick(cluster);
                   }}
                 >
                   <span className="vp-map-pin-frame">
-                    <img src={cluster.coverUrl} alt="" loading="lazy" />
+                    <img
+                      src={appendRedact(cluster.coverUrl)}
+                      alt=""
+                      loading="lazy"
+                      className={mediaBlurClass}
+                    />
                     {cluster.spots.length > 1 && (
                       <span className="vp-map-pin-badge">{cluster.spots.length}</span>
                     )}
                   </span>
                   <span className="vp-map-pin-stem" aria-hidden="true" />
-                  <span className="vp-map-pin-label">{cluster.label}</span>
+                  <span className="vp-map-pin-label">{pinLabel}</span>
                 </button>
               );
             })}
@@ -982,14 +990,14 @@ export function VaultPhotoPlaces({
               >
                 {t(`全部（${places.length}）`, `All (${places.length})`)}
               </button>
-              {countries.map(c => (
+              {countries.map((c, idx) => (
                 <button
                   key={c.country}
                   type="button"
                   className={`vp-month-pill${countryFilter === c.country ? ' is-active' : ''}`}
                   onClick={() => setCountryFilter(prev => (prev === c.country ? 'all' : c.country))}
                 >
-                  <span>{c.label}</span>
+                  <span>{redacted ? t(`区域 ${idx + 1}`, `Region ${idx + 1}`) : c.label}</span>
                   <small>{c.count}</small>
                 </button>
               ))}
@@ -997,10 +1005,12 @@ export function VaultPhotoPlaces({
           )}
 
           <div className="vp-places-grid">
-            {filteredCards.map(place => {
+            {filteredCards.map((place, idx) => {
               const fk = place.filterKind || 'city';
               const fv = place.filterValue || place.city;
-              const displayLabel = place.label || place.city;
+              const displayLabel = redacted
+                ? t(`地点 ${idx + 1}`, `Place ${idx + 1}`)
+                : place.label || place.city;
               const isSelected = activePlace?.filterKind === fk && activePlace?.filterValue === fv;
               return (
                 <button
@@ -1014,7 +1024,7 @@ export function VaultPhotoPlaces({
                         : {
                             id: place.id || `${fk}:${fv}`,
                             label: displayLabel,
-                            sublabel: place.countryLabel,
+                            sublabel: redacted ? undefined : place.countryLabel,
                             filterKind: fk,
                             filterValue: fv,
                             spotCount: place.count,
@@ -1023,7 +1033,12 @@ export function VaultPhotoPlaces({
                   }
                 >
                   {place.coverUrl ? (
-                    <img src={place.coverUrl} alt="" loading="lazy" className="vp-place-card-img" />
+                    <img
+                      src={appendRedact(place.coverUrl)}
+                      alt=""
+                      loading="lazy"
+                      className={`vp-place-card-img${mediaBlurClass ? ` ${mediaBlurClass}` : ''}`}
+                    />
                   ) : (
                     <div className="vp-place-card-fallback">
                       <MapPin />
@@ -1033,7 +1048,7 @@ export function VaultPhotoPlaces({
                   <div className="vp-place-card-copy">
                     <strong>{displayLabel}</strong>
                     <span>
-                      {place.countryLabel && place.countryLabel !== displayLabel
+                      {!redacted && place.countryLabel && place.countryLabel !== displayLabel
                         ? `${place.countryLabel}，${place.count} ${t('处足迹', 'spots')}`
                         : `${place.count} ${t('处足迹', 'spots')}`}
                     </span>
