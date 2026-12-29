@@ -66,6 +66,22 @@ function sourceLabel(source: VoiceTimelineEpisodeSummary['source']): string {
   return t('示例', 'Sample');
 }
 
+function isPlaceholderSpeakerLabel(label: string): boolean {
+  return /^(?:说话人待确认|待确认|未知说话人|speaker\s*\d*|说话人\s*\d*|unknown)$/iu.test(
+    label.trim(),
+  );
+}
+
+function formatSpeakerPillText(label: string): string {
+  const trimmed = label.trim();
+  if (trimmed === '说话人待确认' || trimmed === '未知说话人') {
+    return t('待确认', 'Unassigned');
+  }
+  return trimmed;
+}
+
+const STALE_TRANSCRIBING_TAG_RE = /^(?:本机转写中|转写中|transcribing)$/iu;
+
 function HighlightedText({ text, query }: { text: string; query: string }) {
   const term = query.trim();
   if (!term) return <>{text}</>;
@@ -725,6 +741,45 @@ export function VoiceTimeline({
     });
   }, [detail, transcriptQuery, onlyMatches]);
 
+  const sanitizedDetail = useMemo(() => {
+    if (!detail) return null;
+    if (!detail.lines.length || !detail.tags?.length) return detail;
+    const filteredTags = detail.tags.filter(tag => !STALE_TRANSCRIBING_TAG_RE.test(tag.trim()));
+    if (filteredTags.length === detail.tags.length) return detail;
+    return { ...detail, tags: filteredTags };
+  }, [detail]);
+
+  const visibleSlice = useMemo(
+    () => visibleLines.slice(0, visibleLineLimit),
+    [visibleLines, visibleLineLimit],
+  );
+
+  const hasVisibleSpeakers = useMemo(
+    () =>
+      visibleSlice.some(line =>
+        Boolean((line.speaker && detail?.speakerNames?.[line.speaker]) || line.speaker),
+      ),
+    [visibleSlice, detail?.speakerNames],
+  );
+
+  const namedSpeakerRank = useMemo(() => {
+    const map = new Map<string, number>();
+    let rank = 0;
+    for (const line of visibleSlice) {
+      const resolved = (
+        (line.speaker && detail?.speakerNames?.[line.speaker]) ||
+        line.speaker ||
+        ''
+      ).trim();
+      if (!resolved || isPlaceholderSpeakerLabel(resolved)) continue;
+      if (!map.has(resolved)) {
+        map.set(resolved, rank);
+        rank += 1;
+      }
+    }
+    return map;
+  }, [visibleSlice, detail?.speakerNames]);
+
   const hasActiveFacetFilter = Boolean(personFilter || yearFilter);
 
   if (loading && !snapshot) {
@@ -1241,22 +1296,24 @@ export function VoiceTimeline({
                   </div>
                 </div>
 
-                <VoiceParticipantEditor
-                  episode={detail}
-                  peopleOptions={snapshot?.peopleOptions ?? []}
-                  quickPeople={snapshot?.quickPeople ?? []}
-                  speakerLabels={speakerLabels}
-                  focusSpeaker={focusSpeaker}
-                  hasNextPending={pendingCount > (detail.status === 'pending' ? 1 : 0)}
-                  saving={savingTag}
-                  savedStamp={savedStamp}
-                  onClearFocusSpeaker={() => setFocusSpeaker(null)}
-                  onFilterPerson={name => {
-                    setPersonFilter(name);
-                    setMobilePane('list');
-                  }}
-                  onSave={handleSaveAnnotation}
-                />
+                {sanitizedDetail && (
+                  <VoiceParticipantEditor
+                    episode={sanitizedDetail}
+                    peopleOptions={snapshot?.peopleOptions ?? []}
+                    quickPeople={snapshot?.quickPeople ?? []}
+                    speakerLabels={speakerLabels}
+                    focusSpeaker={focusSpeaker}
+                    hasNextPending={pendingCount > (detail.status === 'pending' ? 1 : 0)}
+                    saving={savingTag}
+                    savedStamp={savedStamp}
+                    onClearFocusSpeaker={() => setFocusSpeaker(null)}
+                    onFilterPerson={name => {
+                      setPersonFilter(name);
+                      setMobilePane('list');
+                    }}
+                    onSave={handleSaveAnnotation}
+                  />
+                )}
 
                 <div className="vt-detail-tabs-row">
                   <div
@@ -1482,12 +1539,36 @@ export function VoiceTimeline({
                       />
                     ) : (
                       <div
-                        className={`vt-lines-list${activeLineId ? ' has-live' : ''}${playback?.playing ? ' is-audio-playing' : ''}`}
+                        className={`vt-lines-list${hasVisibleSpeakers ? ' has-speakers' : ''}${activeLineId ? ' has-live' : ''}${playback?.playing ? ' is-audio-playing' : ''}`}
                       >
-                        {visibleLines.slice(0, visibleLineLimit).map(line => {
+                        {visibleSlice.map((line, idx) => {
                           const isPlayingLine = activeLineId === line.id;
-                          const displaySpeaker =
-                            (line.speaker && detail.speakerNames?.[line.speaker]) || line.speaker;
+                          const displaySpeaker = (
+                            (line.speaker && detail.speakerNames?.[line.speaker]) ||
+                            line.speaker ||
+                            ''
+                          ).trim();
+                          const prevLine = idx > 0 ? visibleSlice[idx - 1] : null;
+                          const prevSpeaker = prevLine
+                            ? (
+                                (prevLine.speaker && detail.speakerNames?.[prevLine.speaker]) ||
+                                prevLine.speaker ||
+                                ''
+                              ).trim()
+                            : '';
+                          const isNewTurn =
+                            hasVisibleSpeakers && (idx === 0 || displaySpeaker !== prevSpeaker);
+                          const isContinuation = hasVisibleSpeakers && !isNewTurn;
+                          const unassigned =
+                            Boolean(displaySpeaker) && isPlaceholderSpeakerLabel(displaySpeaker);
+                          const pillText = displaySpeaker
+                            ? formatSpeakerPillText(displaySpeaker)
+                            : '';
+                          const speakerTone = unassigned
+                            ? 'is-unassigned'
+                            : (namedSpeakerRank.get(displaySpeaker) ?? 1) === 0
+                              ? 'is-primary'
+                              : 'is-secondary';
                           return (
                             <div
                               key={line.id}
@@ -1495,7 +1576,7 @@ export function VoiceTimeline({
                                 if (node) lineRefs.current.set(line.id, node);
                                 else lineRefs.current.delete(line.id);
                               }}
-                              className={`vt-line-row${isPlayingLine ? ' is-playing' : ''}${detail.audioSegments.length ? ' is-playable' : ''}`}
+                              className={`vt-line-row${isNewTurn ? ' is-turn-start' : ''}${isContinuation ? ' is-turn-cont' : ''}${isPlayingLine ? ' is-playing' : ''}${detail.audioSegments.length ? ' is-playable' : ''}`}
                               onClick={() => {
                                 const sel = window.getSelection?.();
                                 if (sel && sel.toString().trim().length > 0) return;
@@ -1516,16 +1597,20 @@ export function VoiceTimeline({
                                 </span>
                                 <span>{line.clock}</span>
                               </span>
-                              <div className="vt-line-content">
-                                <p className="vt-line-text">
-                                  {line.speaker && (
+                              {hasVisibleSpeakers && (
+                                <span className="vt-line-speaker-cell">
+                                  {line.speaker && pillText ? (
                                     <button
                                       type="button"
-                                      className="vt-line-speaker vt-line-speaker-btn"
-                                      title={t(
-                                        `点击标注「${line.speaker}」对应的姓名`,
-                                        `Click to assign name for ${line.speaker}`,
-                                      )}
+                                      className={`vt-line-speaker-pill ${speakerTone}${isContinuation ? ' is-continuation' : ''}`}
+                                      title={
+                                        unassigned
+                                          ? t('点击标注说话人', 'Click to assign speaker')
+                                          : t(
+                                              `点击修改「${displaySpeaker}」的标注`,
+                                              `Click to reassign ${displaySpeaker}`,
+                                            )
+                                      }
                                       onClick={event => {
                                         event.stopPropagation();
                                         setFocusSpeaker(line.speaker || null);
@@ -1535,9 +1620,13 @@ export function VoiceTimeline({
                                         });
                                       }}
                                     >
-                                      {displaySpeaker}
+                                      {pillText}
                                     </button>
-                                  )}
+                                  ) : null}
+                                </span>
+                              )}
+                              <div className="vt-line-content">
+                                <p className="vt-line-text">
                                   <HighlightedText text={line.text} query={transcriptQuery} />
                                 </p>
                               </div>
